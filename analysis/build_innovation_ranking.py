@@ -1,0 +1,899 @@
+#!/usr/bin/env python3
+"""Build a player innovation ranking for the 3 Card Blind Tableau workbook.
+
+A submission is one player's three-card deck in one league-month. A deck is
+considered innovative when few earlier-month submissions used the exact same
+three-card list. The player ranking aggregates those per-deck novelty weights.
+
+Usage:
+    python analysis/build_innovation_ranking.py
+"""
+
+from __future__ import annotations
+
+import re
+import shutil
+import urllib.request
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKBOOK_URL = "https://public.tableau.com/workbooks/3CardBlind.twb"
+WORKBOOK_PATH = ROOT / "3CardBlind.twb"
+EXTRACT_DIR = ROOT / "wb"
+DATA_DIR = ROOT / "data"
+OUTPUT_DIR = ROOT / "output"
+
+MIN_SUBMISSIONS = 10
+RECENCY_HALF_LIFE_MONTHS = 24
+Z_ONE_SIDED_95 = 1.645
+
+SUBMISSION_COLUMNS = [
+    "submission_id",
+    "player_id",
+    "username",
+    "month",
+    "grp",
+    "decklist",
+]
+
+
+def download_and_extract() -> Path:
+    """Download the packaged workbook and return the main Hyper extract path."""
+    EXTRACT_DIR.mkdir(exist_ok=True)
+    if not WORKBOOK_PATH.exists():
+        print(f"Downloading {WORKBOOK_URL} ...")
+        request = urllib.request.Request(
+            WORKBOOK_URL, headers={"User-Agent": "Mozilla/5.0"}
+        )
+        with urllib.request.urlopen(request, timeout=180) as response:
+            with WORKBOOK_PATH.open("wb") as handle:
+                shutil.copyfileobj(response, handle)
+
+    if zipfile.is_zipfile(WORKBOOK_PATH):
+        with zipfile.ZipFile(WORKBOOK_PATH) as archive:
+            archive.extractall(EXTRACT_DIR)
+
+    hypers = sorted(
+        EXTRACT_DIR.glob("Data/Extracts/*.hyper"),
+        key=lambda path: path.stat().st_size,
+        reverse=True,
+    )
+    if not hypers:
+        raise FileNotFoundError(
+            "No .hyper extract found. Expected Data/Extracts/*.hyper in the workbook."
+        )
+    return hypers[0]
+
+
+def load_submissions(hyper_path: Path) -> pd.DataFrame:
+    """Read the distinct player-month submissions from the Hyper extract."""
+    from tableauhyperapi import Connection, HyperProcess, Telemetry
+
+    query = """
+        SELECT
+            "Submission ID" AS submission_id,
+            "Player ID2" AS player_id,
+            "Username2" AS username,
+            "Date1" AS submission_month,
+            "Group" AS grp,
+            "Decklist" AS decklist
+        FROM "Extract"."Extract"
+        WHERE "Submission ID" IS NOT NULL
+          AND "Player ID2" IS NOT NULL
+          AND "Date1" IS NOT NULL
+          AND "Decklist" IS NOT NULL
+        GROUP BY 1, 2, 3, 4, 5, 6
+    """
+    with HyperProcess(
+        telemetry=Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU
+    ) as hyper:
+        with Connection(hyper.endpoint, str(hyper_path)) as connection:
+            rows = [list(row) for row in connection.execute_list_query(query)]
+
+    submissions = pd.DataFrame(rows, columns=SUBMISSION_COLUMNS)
+    submissions["month"] = pd.to_datetime(submissions["month"].map(str))
+    submissions["player_id"] = submissions["player_id"].astype("int64")
+    submissions["username"] = submissions["username"].astype(str)
+    submissions["grp"] = submissions["grp"].astype(str)
+    submissions["decklist"] = submissions["decklist"].astype(str)
+
+    if submissions["submission_id"].duplicated().any():
+        raise ValueError("Submission IDs are not unique after extraction.")
+    return submissions.sort_values(["month", "submission_id"]).reset_index(drop=True)
+
+
+def normalize_deck(decklist: str) -> str:
+    """Return a canonical deck identity: whitespace-normalized, sorted cards."""
+    cards = [
+        re.sub(r"\s+", " ", card.strip()).lower()
+        for card in str(decklist).split("|")
+    ]
+    return " | ".join(sorted(cards))
+
+
+def add_prior_use_counts(submissions: pd.DataFrame) -> pd.DataFrame:
+    """Count earlier-month uses and assign novelty with split debut credit.
+
+    Sorting by deck and month makes cumulative row counts equal to the number
+    of prior submissions. Subtracting the within-month cumulative count removes
+    same-month submissions, because the prompt defines "previous months".
+
+    A deck's debut month receives one unit of total novelty credit, split
+    equally among all players who submitted that deck in its debut month. This
+    prevents a crowd that copies a new deck in its first month from each
+    receiving full first-ever credit.
+    """
+    frame = submissions.copy()
+    frame["deck_norm"] = frame["decklist"].map(normalize_deck)
+
+    frame = frame.sort_values(["deck_norm", "month", "submission_id"])
+    frame["prior_any"] = (
+        frame.groupby("deck_norm").cumcount()
+        - frame.groupby(["deck_norm", "month"]).cumcount()
+    )
+
+    frame = frame.sort_values(
+        ["player_id", "deck_norm", "month", "submission_id"]
+    )
+    frame["prior_self"] = (
+        frame.groupby(["player_id", "deck_norm"]).cumcount()
+        - frame.groupby(["player_id", "deck_norm", "month"]).cumcount()
+    )
+
+    frame["prior_other"] = frame["prior_any"] - frame["prior_self"]
+    frame = frame.sort_values(["month", "submission_id"]).reset_index(drop=True)
+
+    first_month = frame.groupby("deck_norm")["month"].transform("min")
+    frame["is_debut"] = frame["month"] == first_month
+    debut_counts = (
+        frame[frame["is_debut"]]
+        .groupby("deck_norm")
+        .size()
+        .rename("deck_debut_submissions")
+    )
+    frame = frame.merge(debut_counts, on="deck_norm", how="left")
+    frame["same_month_copies"] = np.where(
+        frame["is_debut"], frame["deck_debut_submissions"] - 1, 0
+    )
+
+    frame["novelty"] = 1.0 / (
+        1.0 + frame["prior_any"] + frame["same_month_copies"]
+    )
+    frame["personal_novelty"] = 1.0 / (1.0 + frame["prior_self"])
+    frame["is_solo_debut"] = frame["is_debut"] & (
+        frame["deck_debut_submissions"] == 1
+    )
+    frame["debut_credit"] = np.where(
+        frame["is_debut"], 1.0 / frame["deck_debut_submissions"], 0.0
+    )
+
+    return frame.sort_values(["month", "submission_id"]).reset_index(drop=True)
+
+
+def add_recency_weights(submissions: pd.DataFrame) -> pd.DataFrame:
+    """Weight each submission by a 24-month half-life from the latest month."""
+    frame = submissions.copy()
+    latest = frame["month"].max()
+    frame["months_ago"] = (
+        (latest.year - frame["month"].dt.year) * 12
+        + (latest.month - frame["month"].dt.month)
+    )
+    frame["recency_weight"] = 0.5 ** (
+        frame["months_ago"] / RECENCY_HALF_LIFE_MONTHS
+    )
+    frame["decayed_novelty"] = frame["novelty"] * frame["recency_weight"]
+    return frame
+
+
+def add_deck_pioneer_metrics(submissions: pd.DataFrame) -> pd.DataFrame:
+    """Add per-deck total and later-use counts to each submission."""
+    frame = submissions.copy()
+    deck_totals = frame.groupby("deck_norm").size().rename("deck_total_submissions")
+    debut_counts = frame.groupby("deck_norm")["deck_debut_submissions"].first()
+    later_uses = (deck_totals - debut_counts).rename("deck_later_uses")
+
+    frame = frame.merge(deck_totals, on="deck_norm", how="left")
+    frame = frame.merge(later_uses, on="deck_norm", how="left")
+    return frame
+
+
+def aggregate_players(submissions: pd.DataFrame) -> pd.DataFrame:
+    """Aggregate submission-level novelty into one row per player."""
+    ordered = submissions.sort_values(["month", "submission_id"])
+    players = ordered.groupby("player_id").agg(
+        username=("username", "last"),
+        submissions=("submission_id", "size"),
+        unique_decks=("deck_norm", "nunique"),
+        debut_decks=("is_debut", "sum"),
+        solo_debuts=("is_solo_debut", "sum"),
+        debut_credit=("debut_credit", "sum"),
+        novelty_points=("novelty", "sum"),
+        novelty_mean=("novelty", "mean"),
+        novelty_std=("novelty", "std"),
+        decayed_novelty_points=("decayed_novelty", "sum"),
+        decayed_novelty_std=("decayed_novelty", "std"),
+        avg_prior_uses=("prior_any", "mean"),
+        median_prior_uses=("prior_any", "median"),
+        avg_prior_self=("prior_self", "mean"),
+        self_reuse_rate=("prior_self", lambda values: (values > 0).mean()),
+        personal_novelty_mean=("personal_novelty", "mean"),
+        first_month=("month", "min"),
+        last_month=("month", "max"),
+        primary_group=("grp", lambda values: values.value_counts().index[0]),
+    )
+
+    players["debut_rate"] = players["debut_decks"] / players["submissions"]
+    players["solo_debut_rate"] = players["solo_debuts"] / players["submissions"]
+    players["innovation_score"] = (
+        players["novelty_points"]
+        - Z_ONE_SIDED_95
+        * players["novelty_std"].fillna(0.0)
+        * np.sqrt(players["submissions"])
+    )
+    players["recent_innovation_score"] = (
+        players["decayed_novelty_points"]
+        - Z_ONE_SIDED_95
+        * players["decayed_novelty_std"].fillna(0.0)
+        * np.sqrt(players["submissions"])
+    )
+
+    pioneers = (
+        submissions[submissions["is_debut"]]
+        .groupby("player_id")
+        .agg(
+            decks_pioneered=("deck_norm", "nunique"),
+            later_uses_of_pioneered_decks=("deck_later_uses", "sum"),
+        )
+    )
+    players = players.join(pioneers, how="left")
+    players[["decks_pioneered", "later_uses_of_pioneered_decks"]] = players[
+        ["decks_pioneered", "later_uses_of_pioneered_decks"]
+    ].fillna(0).astype(int)
+    for column in ["debut_decks", "solo_debuts"]:
+        players[column] = players[column].astype(int)
+
+    players["qualified"] = players["submissions"] >= MIN_SUBMISSIONS
+
+    all_order = players.sort_values(
+        [
+            "innovation_score",
+            "solo_debuts",
+            "debut_decks",
+            "novelty_mean",
+            "submissions",
+            "username",
+        ],
+        ascending=[False, False, False, False, False, True],
+    )
+    players["rank_all"] = np.arange(1, len(players) + 1)
+    players.loc[all_order.index, "rank_all"] = np.arange(1, len(all_order) + 1)
+
+    qualified = players[players["qualified"]].copy()
+    qualified = qualified.sort_values(
+        [
+            "innovation_score",
+            "solo_debuts",
+            "debut_decks",
+            "novelty_mean",
+            "submissions",
+            "username",
+        ],
+        ascending=[False, False, False, False, False, True],
+    )
+    qualified["rank"] = np.arange(1, len(qualified) + 1)
+
+    recent_order = qualified.sort_values(
+        [
+            "recent_innovation_score",
+            "solo_debuts",
+            "debut_decks",
+            "novelty_mean",
+            "submissions",
+            "username",
+        ],
+        ascending=[False, False, False, False, False, True],
+    )
+    qualified["recent_rank"] = np.arange(1, len(qualified) + 1)
+    qualified.loc[recent_order.index, "recent_rank"] = np.arange(
+        1, len(recent_order) + 1
+    )
+
+    rate_order = qualified.sort_values(
+        ["novelty_mean", "solo_debuts", "debut_decks", "submissions", "username"],
+        ascending=[False, False, False, False, True],
+    )
+    qualified["rate_rank"] = np.arange(1, len(qualified) + 1)
+    qualified.loc[rate_order.index, "rate_rank"] = np.arange(
+        1, len(rate_order) + 1
+    )
+
+    players = players.reset_index().merge(
+        qualified.reset_index()[
+            ["player_id", "rank", "recent_rank", "rate_rank"]
+        ],
+        on="player_id",
+        how="left",
+    )
+    players[["rank", "recent_rank", "rate_rank"]] = players[
+        ["rank", "recent_rank", "rate_rank"]
+    ].astype("Int64")
+
+    players = players.sort_values(
+        ["qualified", "rank", "innovation_score"],
+        ascending=[False, True, False],
+    ).reset_index(drop=True)
+    return players
+
+
+def aggregate_decks(submissions: pd.DataFrame) -> pd.DataFrame:
+    """Build a deck-level view with first appearance and reuse counts."""
+    first_rows = submissions[submissions["is_debut"]]
+    first_submitters = (
+        first_rows.groupby("deck_norm")["username"]
+        .agg(lambda names: "; ".join(sorted(set(names))))
+        .rename("first_submitters")
+    )
+    first_submission_ids = (
+        first_rows.sort_values("submission_id")
+        .groupby("deck_norm")["submission_id"]
+        .first()
+        .rename("first_submission_id")
+    )
+
+    decks = submissions.groupby("deck_norm").agg(
+        decklist=("decklist", "first"),
+        first_month=("month", "min"),
+        last_month=("month", "max"),
+        total_submissions=("submission_id", "size"),
+        unique_players=("player_id", "nunique"),
+        avg_prior_uses=("prior_any", "mean"),
+        avg_novelty=("novelty", "mean"),
+        debut_submissions=("deck_debut_submissions", "first"),
+        later_uses=("deck_later_uses", "first"),
+    )
+    decks = decks.join(first_submitters).join(first_submission_ids)
+    decks["display_deck"] = decks["decklist"].str.replace(" | ", " / ", regex=False)
+    return decks.reset_index().sort_values(
+        ["total_submissions", "first_month"], ascending=[False, True]
+    )
+
+
+def monthly_summary(submissions: pd.DataFrame) -> pd.DataFrame:
+    """Summarize each monthly submission period."""
+    monthly = submissions.groupby("month").agg(
+        submissions=("submission_id", "size"),
+        players=("player_id", "nunique"),
+        unique_decks=("deck_norm", "nunique"),
+        debut_submissions=("is_debut", "sum"),
+        solo_debuts=("is_solo_debut", "sum"),
+        avg_prior_uses=("prior_any", "mean"),
+        median_prior_uses=("prior_any", "median"),
+    )
+    monthly["debut_share"] = monthly["debut_submissions"] / monthly["submissions"]
+    return monthly.reset_index()
+
+
+def _format_csv(frame: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
+    """Select output columns and round floating-point values for readability."""
+    output = frame[columns].copy()
+    for column in output.columns:
+        if pd.api.types.is_float_dtype(output[column]):
+            output[column] = output[column].round(4)
+    return output
+
+
+def _summarize_names(names: str, limit: int = 5) -> str:
+    parts = names.split("; ")
+    if len(parts) <= limit:
+        return names
+    return "; ".join(parts[:limit]) + f" +{len(parts) - limit} more"
+
+
+def _markdown_table(frame: pd.DataFrame, columns: list[str], headers: list[str]) -> str:
+    lines = [
+        "| " + " | ".join(headers) + " |",
+        "|" + "|".join(["---"] * len(headers)) + "|",
+    ]
+    for _, row in frame.iterrows():
+        values = []
+        for column in columns:
+            value = row[column]
+            if isinstance(value, pd.Timestamp):
+                values.append(value.strftime("%Y-%m"))
+            elif isinstance(value, (float, np.floating)):
+                values.append(f"{value:.3f}")
+            else:
+                values.append(str(value))
+        lines.append("| " + " | ".join(values) + " |")
+    return "\n".join(lines)
+
+
+def write_report(
+    submissions: pd.DataFrame,
+    players: pd.DataFrame,
+    decks: pd.DataFrame,
+    monthly: pd.DataFrame,
+) -> str:
+    qualified = players[players["qualified"]].copy()
+    latest_month = submissions["month"].max().strftime("%B %Y")
+    earliest_month = submissions["month"].min().strftime("%B %Y")
+    busiest = monthly.loc[monthly["submissions"].idxmax()]
+
+    top_all_time = qualified.sort_values("rank").head(25)
+    top_recent = qualified.sort_values("recent_rank").head(15)
+    top_rate = qualified.sort_values("rate_rank").head(10)
+    top_influence = qualified.sort_values(
+        ["later_uses_of_pioneered_decks", "decks_pioneered"],
+        ascending=[False, False],
+    ).head(10)
+    top_decks = decks.head(10).copy()
+    top_decks["first_submitters"] = top_decks["first_submitters"].map(
+        _summarize_names
+    )
+
+    debut_submissions = int(submissions["is_debut"].sum())
+    debut_share = debut_submissions / len(submissions)
+    solo_debut_count = int(submissions["is_solo_debut"].sum())
+    debut_credit_total = float(submissions["debut_credit"].sum())
+    median_prior = int(submissions["prior_any"].median())
+    median_prior_label = (
+        f"{median_prior} prior use" + ("" if median_prior == 1 else "s")
+    )
+    debut_counts = (
+        submissions[submissions["is_debut"]]
+        .groupby("deck_norm")
+        .size()
+    )
+    co_discovery_share = float((debut_counts > 1).mean())
+
+    lines = [
+        "# 3 Card Blind — Player Innovation Ranking",
+        "",
+        f"Data snapshot: **{len(submissions):,} submissions** from "
+        f"**{submissions['player_id'].nunique():,} players** across "
+        f"**{submissions['month'].nunique()} monthly periods** "
+        f"({earliest_month} – {latest_month}). "
+        f"**{submissions['deck_norm'].nunique():,} distinct decks** were submitted. "
+        f"The busiest month was {busiest['month'].strftime('%B %Y')} with "
+        f"{int(busiest['submissions']):,} submissions.",
+        "",
+        "## How the ranking works",
+        "",
+        "Each row in the source data is a player-month submission of a three-card deck. "
+        "For every submission I count how many earlier-month submissions used the exact "
+        "same three-card list. A deck that had never appeared before is maximally "
+        "innovative; a deck that had already been submitted many times is not.",
+        "",
+        "- **Deck novelty.** A deck's debut month is worth one unit of novelty credit, "
+        "split equally among everyone who submitted that deck in its debut month. A "
+        "later submission is worth `1 / (1 + prior_uses)`, where `prior_uses` counts "
+        "submissions of the same deck in strictly earlier months by any player.",
+        "- **Innovation score** = a conservative estimate of a player's total novelty: "
+        "`sum(novelty) - 1.645 * SD(novelty) * sqrt(submissions)`. This is a 95% "
+        "one-sided lower confidence bound. It rewards both the number of innovative "
+        "decks and a consistent record, and it keeps small samples from topping the table.",
+        f"- Players need at least **{MIN_SUBMISSIONS} submissions** to be ranked. "
+        f"That leaves **{len(qualified):,} qualified players** out of "
+        f"{len(players):,}.",
+        "",
+        "## All-time innovation ranking (top 25)",
+        "",
+        _markdown_table(
+            top_all_time,
+            [
+                "rank",
+                "username",
+                "innovation_score",
+                "submissions",
+                "debut_decks",
+                "solo_debuts",
+                "avg_prior_uses",
+                "novelty_mean",
+            ],
+            [
+                "Rank",
+                "Player",
+                "Innovation score",
+                "Submissions",
+                "Debut decks",
+                "Solo debuts",
+                "Avg prior uses",
+                "Avg novelty",
+            ],
+        ),
+        "",
+        "## Recent form (24-month half-life, top 15)",
+        "",
+        "The all-time score gives early pioneers full credit for exploring a young card "
+        "pool. The recent score applies the same logic but halves a submission's weight "
+        "every 24 months, so it reflects who is innovating now.",
+        "",
+        _markdown_table(
+            top_recent,
+            [
+                "recent_rank",
+                "username",
+                "recent_innovation_score",
+                "submissions",
+                "debut_decks",
+                "solo_debuts",
+                "avg_prior_uses",
+                "novelty_mean",
+            ],
+            [
+                "Rank",
+                "Player",
+                "Recent score",
+                "Submissions",
+                "Debut decks",
+                "Solo debuts",
+                "Avg prior uses",
+                "Avg novelty",
+            ],
+        ),
+        "",
+        "## Highest innovation rate (top 10, minimum 10 submissions)",
+        "",
+        "The main score rewards volume as well as novelty. This view instead ranks by "
+        "average novelty per submission, which favors players who almost always bring "
+        "something new.",
+        "",
+        _markdown_table(
+            top_rate,
+            [
+                "rate_rank",
+                "username",
+                "novelty_mean",
+                "submissions",
+                "debut_decks",
+                "solo_debuts",
+                "avg_prior_uses",
+            ],
+            [
+                "Rank",
+                "Player",
+                "Avg novelty",
+                "Submissions",
+                "Debut decks",
+                "Solo debuts",
+                "Avg prior uses",
+            ],
+        ),
+        "",
+        "## Most influential pioneers (top 10)",
+        "",
+        "Innovation is not only about being first; it is also about changing the "
+        "metagame. This table counts later submissions of decks a player was first to "
+        "submit. It uses the same qualified-player pool.",
+        "",
+        _markdown_table(
+            top_influence,
+            [
+                "username",
+                "decks_pioneered",
+                "later_uses_of_pioneered_decks",
+                "submissions",
+                "innovation_score",
+            ],
+            [
+                "Player",
+                "Decks pioneered",
+                "Later uses of those decks",
+                "Submissions",
+                "Innovation score",
+            ],
+        ),
+        "",
+        "## Most-submitted decks (top 10)",
+        "",
+        "For context, these are the decks that spread most widely. The first "
+        "submitter(s) listed below were the earliest players to use the deck.",
+        "",
+        _markdown_table(
+            top_decks,
+            [
+                "display_deck",
+                "first_month",
+                "total_submissions",
+                "unique_players",
+                "first_submitters",
+            ],
+            [
+                "Deck",
+                "First month",
+                "Submissions",
+                "Unique players",
+                "First submitter(s)",
+            ],
+        ),
+        "",
+        "## Methodology details",
+        "",
+        "1. **Unit of analysis.** A submission is one player's deck in one league-month. "
+        "The workbook's `Decklist` field identifies the three cards; I normalize "
+        "whitespace, lowercase the names, and sort the cards so that ordering and "
+        "capitalization cannot create false novelty.",
+        "2. **Prior uses.** Submissions are grouped by normalized deck and month. "
+        "`prior_uses` is the number of rows for the same deck in earlier months. "
+        "Same-month submissions do not count as prior uses, following the brief's "
+        "wording.",
+        "3. **Per-deck novelty.** A deck's debut month is worth 1.0 unit of credit in "
+        "total, split equally among the k players who submitted it that month. A later "
+        "submission is worth `1 / (1 + prior_uses)`: 0.5 after one earlier-month use, "
+        "0.33 after two, and so on. Splitting the debut credit keeps a deck's total "
+        "first-credit at exactly 1.0 and avoids rewarding a crowd that copies a new "
+        "deck in its debut month.",
+        "4. **Player aggregation.** The innovation score is the 95% one-sided lower "
+        "confidence bound on the sum of per-deck novelty. It is calculated as "
+        "`sum - 1.645 * standard_deviation * sqrt(n)`. The lower bound is a deliberate "
+        "conservative choice: a player with a short record needs a stronger signal to "
+        "reach the top.",
+        "5. **Tie-breakers.** Ties are broken by solo debut count, total debut count, "
+        "average novelty, submission count, then username.",
+        "",
+        "## Caveats and design choices",
+        "",
+        "- **Exact deck identity.** Two decks that differ by even one card are treated "
+        "as different decks. This matches the brief's 'that deck' wording, but it means "
+        "small card substitutions count as innovation.",
+        "- **Same-month co-discovery.** If several players submit the same new deck in "
+        "the same month, the debut credit is split equally rather than given in full to "
+        f"each player. Only {co_discovery_share:.1%} of decks had more than one "
+        "debut-month submitter, so this affects a small share of the data.",
+        "- **Early-era advantage.** The card pool was smaller and less explored in "
+        "2022–2023. The all-time ranking therefore rewards early pioneers; the recent "
+        "ranking is the better view of current innovation.",
+        "- **All leagues included.** Novice, Aspirant, Contender, and Exemplar "
+        "submissions are pooled. The `primary_group` column in the player CSV lets you "
+        "slice by league.",
+        "- **No legality filter.** Decks are scored as submitted. Cards that were "
+        "banned later are not removed retroactively.",
+        "",
+        "## Files",
+        "",
+        "- `output/player_innovation_ranking.csv` — one row per player, with ranks and "
+        "all supporting metrics.",
+        "- `output/submissions_scored.csv` — one row per submission, with prior-use "
+        "counts and novelty weights.",
+        "- `output/decks.csv` — one row per distinct deck, with first appearance, "
+        "reuse counts, and first submitter(s).",
+        "- `output/monthly_summary.csv` — submissions, unique decks, and debut "
+        "share by month.",
+        "- `output/top_innovators.png` and `output/top_recent_innovators.png` — charts.",
+        "",
+        f"At the deck level, {submissions['deck_norm'].nunique():,} decks debuted "
+        f"across {debut_submissions:,} debut-month submissions ({debut_share:.1%} of "
+        f"all submissions). Of those, {solo_debut_count:,} were solo debuts. Total "
+        f"debut credit is {debut_credit_total:,.0f}, equal to the number of distinct "
+        f"decks. The median submission had {median_prior_label}.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def write_charts(players: pd.DataFrame) -> None:
+    """Write horizontal bar charts for the all-time and recent top 15."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    qualified = players[players["qualified"]].copy()
+
+    def chart(frame: pd.DataFrame, score: str, title: str, path: Path) -> None:
+        top = frame.sort_values(score, ascending=False).head(15).iloc[::-1]
+        fig, ax = plt.subplots(figsize=(11, 7))
+        colors = plt.cm.viridis(np.linspace(0.15, 0.85, len(top)))
+        bars = ax.barh(top["username"], top[score], color=colors, height=0.72)
+        ax.set_xlabel("Innovation score (95% lower bound on total novelty)")
+        ax.set_title(title, loc="left", fontsize=15, fontweight="bold")
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.grid(axis="x", alpha=0.25, linewidth=0.8)
+        ax.set_axisbelow(True)
+
+        max_score = top[score].max()
+        for bar, (_, row) in zip(bars, top.iterrows()):
+            label = (
+                f"{row[score]:.1f}  "
+                f"({int(row['debut_decks'])} debuts / "
+                f"{int(row['submissions'])} subs)"
+            )
+            ax.text(
+                bar.get_width() + max_score * 0.012,
+                bar.get_y() + bar.get_height() / 2,
+                label,
+                va="center",
+                fontsize=8.5,
+                color="#333333",
+            )
+        ax.set_xlim(0, max_score * 1.38)
+        fig.text(
+            0.01,
+            0.01,
+            f"Minimum {MIN_SUBMISSIONS} submissions. "
+            "Debut credit is split among same-month co-discoverers; later novelty "
+            "= 1 / (1 + prior-month uses).",
+            fontsize=8,
+            color="#666666",
+        )
+        fig.tight_layout(rect=(0, 0.03, 1, 1))
+        fig.savefig(path, dpi=200, bbox_inches="tight")
+        plt.close(fig)
+
+    chart(
+        qualified,
+        "innovation_score",
+        "3 Card Blind — Top 15 innovators, all time",
+        OUTPUT_DIR / "top_innovators.png",
+    )
+    chart(
+        qualified,
+        "recent_innovation_score",
+        "3 Card Blind — Top 15 innovators, recent form (24-month half-life)",
+        OUTPUT_DIR / "top_recent_innovators.png",
+    )
+
+
+def main() -> None:
+    DATA_DIR.mkdir(exist_ok=True)
+    OUTPUT_DIR.mkdir(exist_ok=True)
+
+    hyper_path = download_and_extract()
+    print(f"Using extract: {hyper_path}")
+
+    raw_submissions = load_submissions(hyper_path)
+    raw_submissions.to_csv(DATA_DIR / "submissions_raw.csv", index=False)
+
+    submissions = add_prior_use_counts(raw_submissions)
+    submissions = add_recency_weights(submissions)
+    submissions = add_deck_pioneer_metrics(submissions)
+
+    players = aggregate_players(submissions)
+    decks = aggregate_decks(submissions)
+    monthly = monthly_summary(submissions)
+
+    submission_columns = [
+        "submission_id",
+        "month",
+        "player_id",
+        "username",
+        "grp",
+        "decklist",
+        "deck_norm",
+        "prior_any",
+        "prior_self",
+        "prior_other",
+        "is_debut",
+        "deck_debut_submissions",
+        "same_month_copies",
+        "is_solo_debut",
+        "debut_credit",
+        "novelty",
+        "personal_novelty",
+        "months_ago",
+        "recency_weight",
+        "decayed_novelty",
+        "deck_total_submissions",
+        "deck_later_uses",
+    ]
+    player_columns = [
+        "rank",
+        "rank_all",
+        "qualified",
+        "player_id",
+        "username",
+        "innovation_score",
+        "recent_innovation_score",
+        "submissions",
+        "unique_decks",
+        "debut_decks",
+        "solo_debuts",
+        "debut_credit",
+        "debut_rate",
+        "solo_debut_rate",
+        "novelty_points",
+        "novelty_mean",
+        "novelty_std",
+        "avg_prior_uses",
+        "median_prior_uses",
+        "avg_prior_self",
+        "self_reuse_rate",
+        "personal_novelty_mean",
+        "decks_pioneered",
+        "later_uses_of_pioneered_decks",
+        "first_month",
+        "last_month",
+        "primary_group",
+        "recent_rank",
+        "rate_rank",
+        "decayed_novelty_points",
+        "decayed_novelty_std",
+    ]
+    deck_columns = [
+        "deck_norm",
+        "display_deck",
+        "first_month",
+        "last_month",
+        "total_submissions",
+        "unique_players",
+        "debut_submissions",
+        "later_uses",
+        "avg_prior_uses",
+        "avg_novelty",
+        "first_submitters",
+        "first_submission_id",
+    ]
+    monthly_columns = [
+        "month",
+        "submissions",
+        "players",
+        "unique_decks",
+        "debut_submissions",
+        "solo_debuts",
+        "debut_share",
+        "avg_prior_uses",
+        "median_prior_uses",
+    ]
+
+    _format_csv(submissions, submission_columns).to_csv(
+        OUTPUT_DIR / "submissions_scored.csv", index=False
+    )
+    _format_csv(players, player_columns).to_csv(
+        OUTPUT_DIR / "player_innovation_ranking.csv", index=False
+    )
+    _format_csv(decks, deck_columns).to_csv(
+        OUTPUT_DIR / "decks.csv", index=False
+    )
+    _format_csv(monthly, monthly_columns).to_csv(
+        OUTPUT_DIR / "monthly_summary.csv", index=False
+    )
+
+    report = write_report(submissions, players, decks, monthly)
+    (OUTPUT_DIR / "ranking_report.md").write_text(report, encoding="utf-8")
+    write_charts(players)
+
+    qualified = players[players["qualified"]]
+    print(
+        f"Scored {len(submissions):,} submissions from {len(players):,} players "
+        f"and {len(decks):,} decks."
+    )
+    print(f"Qualified players (>= {MIN_SUBMISSIONS} submissions): {len(qualified):,}")
+    print("\nTop 10 all-time:")
+    print(
+        qualified.sort_values("rank")
+        .head(10)[
+            [
+                "rank",
+                "username",
+                "innovation_score",
+                "submissions",
+                "debut_decks",
+                "solo_debuts",
+                "avg_prior_uses",
+            ]
+        ]
+        .to_string(index=False)
+    )
+    print("\nTop 5 recent:")
+    print(
+        qualified.sort_values("recent_rank")
+        .head(5)[
+            [
+                "recent_rank",
+                "username",
+                "recent_innovation_score",
+                "submissions",
+                "debut_decks",
+                "solo_debuts",
+            ]
+        ]
+        .to_string(index=False)
+    )
+
+
+if __name__ == "__main__":
+    main()
