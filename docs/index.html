@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3CB Innovators — First to the deck</title>
+  <meta name="description" content="A data-driven ranking of the players who discovered the most novel three-card decks in 3 Card Blind.">
+  <meta name="theme-color" content="#14231c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Spline+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#rankings">Skip to rankings</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="3CB Innovators home">
+      <span class="brand-mark">3CB</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-name">Innovators</span>
+    </a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="#rankings">Rankings</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#decks">Decks</a>
+      <a href="#method">Method</a>
+    </nav>
+    <a class="header-link" href="https://github.com/barbuz/3cb-innovators" target="_blank" rel="noreferrer">
+      GitHub <span aria-hidden="true">↗</span>
+    </a>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> 3 Card Blind · Innovation Index · 2022—2026</p>
+        <h1 id="hero-title">First to<br><em>the deck.</em></h1>
+        <p class="lede">A ranking of the players who kept 3 Card Blind moving forward — measured by how often they submitted a three-card list nobody had used before.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#rankings">Explore the ranking <span aria-hidden="true">↓</span></a>
+          <a class="button button-quiet" href="#method">How it works</a>
+        </div>
+        <p class="hero-footnote">10,407 submissions · 4,439 decks · 280 ranked players</p>
+      </div>
+
+      <aside class="leader-wrap" aria-label="All-time leader">
+        <div class="leader-card" id="leader-card">
+          <div class="leader-skeleton" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="leader-caption">
+          <span class="caption-line"></span>
+          <span>All-time leader, minimum 10 submissions</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="stat-strip" id="stat-strip" aria-label="Dataset summary">
+      <div class="stat"><span class="stat-value" data-stat="submissions">—</span><span class="stat-label">submissions</span></div>
+      <div class="stat"><span class="stat-value" data-stat="players">—</span><span class="stat-label">players</span></div>
+      <div class="stat"><span class="stat-value" data-stat="decks">—</span><span class="stat-label">distinct decks</span></div>
+      <div class="stat"><span class="stat-value" data-stat="qualified">—</span><span class="stat-label">ranked players</span></div>
+      <div class="stat"><span class="stat-value" data-stat="debutShare">—</span><span class="stat-label">debut share</span></div>
+    </section>
+
+    <section class="section" id="rankings" aria-labelledby="rankings-title">
+      <div class="section-head">
+        <div>
+          <p class="section-index">01 / The ranking</p>
+          <h2 id="rankings-title">Who found it first?</h2>
+        </div>
+        <p class="section-note">Players are ranked by a conservative estimate of total deck novelty. The score rewards a long record of first discoveries and penalises one-off luck.</p>
+      </div>
+
+      <div class="toolbar" role="search">
+        <label class="field field-search">
+          <span class="field-label">Search players</span>
+          <span class="input-wrap">
+            <span class="input-icon" aria-hidden="true">⌕</span>
+            <input id="ranking-search" type="search" placeholder="Name…" autocomplete="off">
+          </span>
+        </label>
+        <label class="field">
+          <span class="field-label">Ranking view</span>
+          <select id="view-select">
+            <option value="alltime">All-time score</option>
+            <option value="recent">Recent form</option>
+            <option value="rate">Innovation rate</option>
+            <option value="influence">Influence</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">League tier</span>
+          <select id="tier-select">
+            <option value="all">All tiers</option>
+            <option value="Exemplar">Exemplar</option>
+            <option value="Contender">Contender</option>
+            <option value="Aspirant">Aspirant</option>
+            <option value="Novice">Novice</option>
+          </select>
+        </label>
+        <label class="check-field">
+          <input id="include-unranked" type="checkbox">
+          <span>Include unranked players</span>
+        </label>
+      </div>
+      <p class="view-note" id="view-note">Conservative lower bound on total novelty across all submissions.</p>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="data-table" id="ranking-table">
+            <thead id="ranking-thead"></thead>
+            <tbody id="ranking-tbody">
+              <tr><td class="table-loading" colspan="9">Loading the ranking…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <p id="ranking-count" aria-live="polite">Loading…</p>
+          <div class="pager">
+            <button class="pager-btn" id="page-prev" type="button" aria-label="Previous page">←</button>
+            <span id="page-label" class="pager-label">Page 1</span>
+            <button class="pager-btn" id="page-next" type="button" aria-label="Next page">→</button>
+          </div>
+        </div>
+      </div>
+      <p class="fine-print">Click a player to open their card. Players with fewer than 10 submissions are unranked but still searchable.</p>
+    </section>
+
+    <section class="section" id="timeline" aria-labelledby="timeline-title">
+      <div class="section-head">
+        <div>
+          <p class="section-index">02 / The pulse</p>
+          <h2 id="timeline-title">A young format gets less innocent.</h2>
+        </div>
+        <p class="section-note">Early months were almost entirely new decks. As the card pool and the metagame filled in, the share of first-ever submissions settled down.</p>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <div class="legend" aria-label="Chart legend">
+            <span class="legend-item"><span class="legend-bar"></span> submissions</span>
+            <span class="legend-item"><span class="legend-line"></span> debut share</span>
+          </div>
+          <p class="chart-note" id="timeline-note">Busiest month: —</p>
+        </div>
+        <div id="timeline-chart" class="timeline-chart" role="img" aria-label="Monthly submissions and share of first-ever decks">
+          <div class="chart-loading">Drawing the timeline…</div>
+        </div>
+        <p class="chart-caption">Each bar is one month of league submissions. The line is the percentage of those submissions that were first-ever decks.</p>
+      </div>
+    </section>
+
+    <section class="section" id="decks" aria-labelledby="decks-title">
+      <div class="section-head">
+        <div>
+          <p class="section-index">03 / The decks</p>
+          <h2 id="decks-title">The lists that spread.</h2>
+        </div>
+        <p class="section-note">A deck is an exact three-card list. One card changed makes a new deck. Search for a card, a player, or a familiar archetype.</p>
+      </div>
+
+      <div class="toolbar toolbar-decks">
+        <label class="field field-search">
+          <span class="field-label">Search decks</span>
+          <span class="input-wrap">
+            <span class="input-icon" aria-hidden="true">⌕</span>
+            <input id="deck-search" type="search" placeholder="Card or player…" autocomplete="off">
+          </span>
+        </label>
+        <label class="field">
+          <span class="field-label">Sort decks</span>
+          <select id="deck-sort">
+            <option value="submissions">Most submitted</option>
+            <option value="newest">Newest first</option>
+            <option value="novelty">Highest novelty</option>
+            <option value="players">Most players</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="data-table deck-table">
+            <thead>
+              <tr>
+                <th>Deck</th>
+                <th class="col-optional">First seen</th>
+                <th>Submissions</th>
+                <th class="col-optional">Players</th>
+                <th>Avg novelty</th>
+                <th class="col-optional">First submitter(s)</th>
+              </tr>
+            </thead>
+            <tbody id="deck-tbody">
+              <tr><td class="table-loading" colspan="6">Loading decks…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <p id="deck-count" aria-live="polite">Loading…</p>
+          <button class="button button-small" id="deck-more" type="button">Show more</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section method" id="method" aria-labelledby="method-title">
+      <div class="section-head">
+        <div>
+          <p class="section-index">04 / The method</p>
+          <h2 id="method-title">How the score works.</h2>
+        </div>
+        <p class="section-note">The goal is to reward genuine first discoveries, not volume or one lucky month. Every choice below is deliberate.</p>
+      </div>
+
+      <div class="method-grid">
+        <article class="method-card">
+          <span class="method-num">01</span>
+          <h3>Count earlier uses</h3>
+          <p>For every submission, count how many submissions of the exact same three-card list appeared in strictly earlier months. Same-month copies do not count as prior uses.</p>
+        </article>
+        <article class="method-card">
+          <span class="method-num">02</span>
+          <h3>Weight the novelty</h3>
+          <p>A deck’s debut month is worth <code>1.0</code>, split among everyone who submitted it that month. A later submission is worth <code>1 / (1 + prior uses)</code>.</p>
+        </article>
+        <article class="method-card">
+          <span class="method-num">03</span>
+          <h3>Score the player</h3>
+          <p>The player score is a 95% one-sided lower bound on total novelty: <code>sum − 1.645 × SD × √n</code>. It rewards a consistent record and keeps small samples honest.</p>
+        </article>
+        <article class="method-card">
+          <span class="method-num">04</span>
+          <h3>Qualify the sample</h3>
+          <p>Players need at least <strong>10 submissions</strong> to be ranked. That leaves 280 qualified players out of 2,464. Ties break on solo debuts, debuts, average novelty, then volume.</p>
+        </article>
+      </div>
+
+      <div class="method-notes">
+        <div>
+          <h3>What “innovative” means here</h3>
+          <p>It means <em>first to a list</em>, not “best deck.” A player can be highly innovative with a losing deck. The ranking measures discovery and diffusion, not win rate.</p>
+        </div>
+        <div>
+          <h3>Known limits</h3>
+          <ul>
+            <li>Exact deck identity: a one-card change is a new deck.</li>
+            <li>The all-time view favours early pioneers because the card pool was smaller.</li>
+            <li>All league tiers are pooled; the league filter lets you slice them.</li>
+            <li>No retroactive legality filter: decks are scored as submitted.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="method-links">
+        <a class="text-link" href="https://github.com/barbuz/3cb-innovators/blob/main/README.md" target="_blank" rel="noreferrer">Read the full methodology <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="https://public.tableau.com/workbooks/3CardBlind.twb" target="_blank" rel="noreferrer">Source Tableau workbook <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <span class="footer-mark">3CB / Innovators</span>
+      <p>Built from the public 3 Card Blind Tableau workbook. Data snapshot: August 2022 – November 2026.</p>
+    </div>
+    <div class="footer-right">
+      <a href="https://github.com/barbuz/3cb-innovators" target="_blank" rel="noreferrer">GitHub</a>
+      <span>Not affiliated with Wizards of the Coast.</span>
+    </div>
+  </footer>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="player-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-name" hidden>
+    <button class="drawer-close" id="drawer-close" type="button" aria-label="Close player card">×</button>
+    <div id="drawer-content"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">This explorer needs JavaScript to load the ranking data. The CSV files in the repository contain the same results.</div>
+  </noscript>
+
+  <script src="app.js"></script>
+</body>
+</html>

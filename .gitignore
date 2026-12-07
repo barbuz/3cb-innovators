@@ -1,6 +1,6 @@
 3CardBlind.twb
 wb/
-data/
+/data/
 __pycache__/
 *.pyc
 .venv/

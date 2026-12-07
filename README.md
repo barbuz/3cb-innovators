@@ -4,6 +4,22 @@ This project turns the [3 Card Blind Tableau Public workbook](https://public.tab
 
 A **submission** is one player's three-card deck in one league-month. A deck is innovative when few earlier-month submissions used the exact same three-card list. Players rise in the ranking by submitting more novel decks, not by copying established ones.
 
+## Explore the rankings
+
+The interactive explorer is in [`docs/`](docs/) and is ready to publish with GitHub Pages. It includes:
+
+- All-time, recent-form, innovation-rate, and influence rankings
+- Search and league-tier filters
+- Player cards with novelty profiles and full submission histories
+- A monthly timeline of submissions and debut share
+- A searchable deck index with copyable decklists
+
+To publish it, make the repository public, then open **Settings → Pages**, set **Source** to **Deploy from a branch**, choose **Branch: `main`** and **Folder: `/docs`**, and save. The site will be available at:
+
+```text
+https://barbuz.github.io/3cb-innovators/
+```
+
 ## Data snapshot
 
 - **10,407 submissions** from **2,464 players**
@@ -51,6 +67,8 @@ If ten players submit the same brand-new deck in the same month, giving each a f
 ## Files
 
 - `analysis/build_innovation_ranking.py` — end-to-end pipeline: download, unpack, score, rank, report, charts.
+- `analysis/build_web_data.py` — builds the compact JSON files used by the static explorer.
+- `docs/` — the GitHub Pages site: rankings, player cards, timeline, deck index, and methodology.
 - `output/ranking_report.md` — methodology, top 25 all-time, recent form, innovation-rate leaders, influential pioneers, caveats.
 - `output/player_innovation_ranking.csv` — one row per player with ranks and all supporting metrics.
 - `output/submissions_scored.csv` — one row per submission with prior-use counts and novelty weights.
@@ -65,9 +83,10 @@ If ten players submit the same brand-new deck in the same month, giving each a f
 ```bash
 pip install -r requirements.txt
 python analysis/build_innovation_ranking.py
+python analysis/build_web_data.py
 ```
 
-The script downloads `3CardBlind.twb`, unpacks its Hyper extracts into `wb/`, and writes everything to `output/`.
+The first script downloads `3CardBlind.twb`, unpacks its Hyper extracts into `wb/`, and writes everything to `output/`. The second turns those outputs into the compact JSON files under `docs/data/`.
 
 ## Caveats
 
