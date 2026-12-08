@@ -6,7 +6,7 @@ A **submission** is one player's three-card deck in one league-month. A deck is 
 
 ## Explore the rankings
 
-The interactive explorer is in [`docs/`](docs/) and is ready to publish with GitHub Pages. It includes:
+The interactive explorer is in [`docs/`](docs/) and is ready to publish with GitHub Pages. It uses the barbuz night palette and Bricolage/JetBrains Mono type system, with 3 Card Blind's triangle mark and gold accent. It includes:
 
 - All-time, recent-form, innovation-rate, and influence rankings
 - Search and league-tier filters

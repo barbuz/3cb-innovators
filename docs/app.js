@@ -530,7 +530,7 @@
         <div class="drawer-section">
           <h3>Novelty profile</h3>
           <div class="novelty-strip" id="novelty-strip"><span class="drawer-empty">Loading submissions…</span></div>
-          <p class="chart-caption">Each bar is one submission; height is its novelty weight. Lime = debut, rust = solo debut.</p>
+          <p class="chart-caption">Each bar is one submission; height is its novelty weight. Gold = debut, blue = solo debut.</p>
         </div>
         <div class="drawer-section">
           <h3>Submissions</h3>

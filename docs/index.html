@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>3CB Innovators — First to the deck</title>
   <meta name="description" content="A data-driven ranking of the players who discovered the most novel three-card decks in 3 Card Blind.">
-  <meta name="theme-color" content="#14231c">
+  <meta name="theme-color" content="#0a0e17">
+  <meta name="author" content="barbuz">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Spline+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,10 +18,16 @@
   <div class="grain" aria-hidden="true"></div>
 
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="3CB Innovators home">
-      <span class="brand-mark">3CB</span>
+    <a class="brand" href="#top" aria-label="3 Card Blind Innovation Index home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" focusable="false">
+          <path d="M16 3.5 29 27H3L16 3.5Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M16 12.5 22.4 24H9.6L16 12.5Z" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-name">3 Card Blind</span>
       <span class="brand-slash">/</span>
-      <span class="brand-name">Innovators</span>
+      <span class="brand-sub">Innovation Index</span>
     </a>
     <nav class="site-nav" aria-label="Sections">
       <a href="#rankings">Rankings</a>
@@ -28,13 +35,24 @@
       <a href="#decks">Decks</a>
       <a href="#method">Method</a>
     </nav>
-    <a class="header-link" href="https://github.com/barbuz/3cb-innovators" target="_blank" rel="noreferrer">
-      GitHub <span aria-hidden="true">↗</span>
-    </a>
+    <div class="header-actions">
+      <span class="maker-credit">made by <a href="https://barbuz.github.io" target="_blank" rel="noreferrer">barbuz</a></span>
+      <a class="header-link" href="https://github.com/barbuz/3cb-innovators" target="_blank" rel="noreferrer">
+        GitHub <span aria-hidden="true">↗</span>
+      </a>
+    </div>
   </header>
 
   <main id="top">
     <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art" aria-hidden="true">
+        <span class="tri tri-1"></span>
+        <span class="tri tri-2"></span>
+        <span class="tri tri-3"></span>
+        <span class="tri tri-4"></span>
+        <span class="tri tri-5"></span>
+        <span class="tri tri-6"></span>
+      </div>
       <div class="hero-copy">
         <p class="eyebrow"><span class="eyebrow-dot"></span> 3 Card Blind · Innovation Index · 2022—2026</p>
         <h1 id="hero-title">First to<br><em>the deck.</em></h1>
@@ -265,11 +283,27 @@
 
   <footer class="site-footer">
     <div>
-      <span class="footer-mark">3CB / Innovators</span>
+      <span class="footer-mark"><span class="mini-triangle" aria-hidden="true"></span> 3CB / Innovators</span>
       <p>Built from the public 3 Card Blind Tableau workbook. Data snapshot: August 2022 – November 2026.</p>
     </div>
     <div class="footer-right">
-      <a href="https://github.com/barbuz/3cb-innovators" target="_blank" rel="noreferrer">GitHub</a>
+      <div class="footer-barbuz">
+        <span>made by</span>
+        <a href="https://barbuz.github.io" class="barbuz-wordmark" target="_blank" rel="noreferrer" aria-label="barbuz">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="-7.636 -3.636 355.455 111.273" role="img" aria-hidden="true">
+            <mask id="bz-footer-mark" maskUnits="userSpaceOnUse" x="-7.636" y="-3.636" width="355.455" height="111.273"><rect x="-7.636" y="-3.636" width="355.455" height="111.273" fill="#fff"/><circle cx="0" cy="100" r="6.415" fill="#000"/><circle cx="0" cy="52" r="6.415" fill="#000"/><circle cx="50.182" cy="52" r="6.415" fill="#000"/><circle cx="0" cy="4" r="6.415" fill="#000"/></mask>
+            <mask id="bz-footer-word" maskUnits="userSpaceOnUse" x="-7.636" y="-3.636" width="355.455" height="111.273"><rect x="-7.636" y="-3.636" width="355.455" height="111.273" fill="#fff"/><circle cx="71.318" cy="100" r="3.78" fill="#000"/><circle cx="129.318" cy="100" r="3.78" fill="#000"/><circle cx="187.318" cy="100" r="3.78" fill="#000"/><circle cx="245.318" cy="100" r="3.78" fill="#000"/><circle cx="303.318" cy="100" r="3.78" fill="#000"/><circle cx="71.318" cy="52" r="3.78" fill="#000"/><circle cx="111.318" cy="52" r="3.78" fill="#000"/><circle cx="129.318" cy="52" r="3.78" fill="#000"/><circle cx="169.318" cy="52" r="3.78" fill="#000"/><circle cx="187.318" cy="52" r="3.78" fill="#000"/><circle cx="227.318" cy="52" r="3.78" fill="#000"/><circle cx="245.318" cy="52" r="3.78" fill="#000"/><circle cx="285.318" cy="52" r="3.78" fill="#000"/><circle cx="303.318" cy="52" r="3.78" fill="#000"/><circle cx="343.318" cy="52" r="3.78" fill="#000"/><circle cx="187.318" cy="8" r="3.78" fill="#000"/></mask>
+            <g mask="url(#bz-footer-mark)"><path d="M0,4 L0,100 Q32.771,84.029 50.182,52 L0,52" fill="none" stroke-width="15.273" stroke-linecap="round" stroke-linejoin="round" stroke="#3d7bff"/></g>
+            <g mask="url(#bz-footer-word)"><path d="M303.318,100 L343.318,100" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke="#3d7bff"/><path d="M71.318,52 L71.318,100 Q98.998,82.4 111.318,52 L71.318,52 M129.318,100 L129.318,52 L169.318,52 M187.318,8 L187.318,100 Q214.998,82.4 227.318,52 L187.318,52 M245.318,52 L245.318,100 Q272.998,82.4 285.318,52 M303.318,52 L343.318,52 Q330.998,82.4 303.318,100" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke="#e7eaf2"/></g>
+            <circle cx="0" cy="100" r="6.415" fill="none" stroke="#3d7bff" stroke-width="3.055"/><circle cx="0" cy="52" r="6.415" fill="none" stroke="#3d7bff" stroke-width="3.055"/><circle cx="50.182" cy="52" r="6.415" fill="none" stroke="#3d7bff" stroke-width="3.055"/><circle cx="0" cy="4" r="6.415" fill="none" stroke="#3d7bff" stroke-width="3.055"/>
+            <circle cx="71.318" cy="100" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="129.318" cy="100" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="187.318" cy="100" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="245.318" cy="100" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="303.318" cy="100" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="71.318" cy="52" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="111.318" cy="52" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="129.318" cy="52" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="169.318" cy="52" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="187.318" cy="52" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="227.318" cy="52" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="245.318" cy="52" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="285.318" cy="52" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="303.318" cy="52" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="343.318" cy="52" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/><circle cx="187.318" cy="8" r="3.78" fill="none" stroke="#e7eaf2" stroke-width="1.8"/>
+          </svg>
+        </a>
+      </div>
+      <div class="footer-links">
+        <a href="https://www.3cardblind.com/home" target="_blank" rel="noreferrer">3cardblind.com ↗</a>
+        <a href="https://github.com/barbuz/3cb-innovators" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </div>
       <span>Not affiliated with Wizards of the Coast.</span>
     </div>
   </footer>
