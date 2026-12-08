@@ -112,7 +112,8 @@
         columns: [
           { key: "rank", label: "#", type: "rank", value: (p) => p.rank, sortable: true, defaultDir: "asc", className: "col-rank" },
           { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
-          { key: "score", label: "12-month score", type: "score", value: (p) => p.score, format: 2, barMax: maxima.score, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
+          { key: "score", label: "Smoothed rate", type: "score", value: (p) => p.score, format: 3, barMax: 1, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
+          { key: "conservativeScore", label: "Conservative", type: "number", value: (p) => p.conservativeScore, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
           { key: "careerScore", label: "Career", type: "number", value: (p) => p.careerScore, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "debuts", label: "Debuts", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
@@ -129,7 +130,7 @@
           { key: "rank", label: "#", type: "rank", value: (p) => p.careerRank, sortable: true, defaultDir: "asc", className: "col-rank" },
           { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
           { key: "score", label: "Career score", type: "score", value: (p) => p.careerScore, format: 2, barMax: maxima.careerScore, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
-          { key: "mainScore", label: "12-month", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
+          { key: "mainScore", label: "Smoothed rate", type: "number", value: (p) => p.score, format: 3, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "debuts", label: "Debuts", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "soloDebuts", label: "Solo", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
@@ -144,12 +145,12 @@
         columns: [
           { key: "rank", label: "#", type: "rank", value: (p) => p.rateRank, sortable: true, defaultDir: "asc", className: "col-rank" },
           { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
-          { key: "score", label: "Avg novelty", type: "score", value: (p) => p.avgNovelty, format: 3, barMax: 1, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
+          { key: "score", label: "Raw rate", type: "score", value: (p) => p.avgNovelty, format: 3, barMax: 1, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "debuts", label: "Debuts", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "soloDebuts", label: "Solo", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "avgPrior", label: "Avg prior", type: "number", value: (p) => p.avgPrior, format: 2, sortable: true, defaultDir: "asc", className: "col-num col-optional" },
-          { key: "mainScore", label: "12-month score", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
+          { key: "mainScore", label: "Smoothed rate", type: "number", value: (p) => p.score, format: 3, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
         ],
       },
       influence: {
@@ -164,7 +165,7 @@
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "debuts", label: "Debuts", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "soloDebuts", label: "Solo", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "mainScore", label: "12-month score", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
+          { key: "mainScore", label: "Smoothed rate", type: "number", value: (p) => p.score, format: 3, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
         ],
       },
     };
@@ -172,9 +173,9 @@
   }
 
   const VIEW_NOTES = {
-    main: "12-month half-life with a corrected weighted standard error. The primary ranking.",
+    main: "Empirical Bayes smoothed 12-month novelty rate. Small samples shrink toward the global mean.",
     career: "Unweighted career total. Every submission counts equally.",
-    rate: "Average novelty per submission. Volume-agnostic: a small perfect record can lead.",
+    rate: "Raw unweighted novelty per submission. No recency weighting and no shrinkage.",
     influence: "Total later uses of decks the player debuted. Measures reach, not just firsts.",
   };
 
@@ -319,8 +320,8 @@
       <h2 class="leader-name">${escapeHTML(leader.name)}</h2>
       <p class="leader-group">${escapeHTML(leader.group)} · ${formatNumber(leader.submissions)} submissions</p>
       <div class="leader-score">
-        <span>${formatNumber(leader.score, 2)}</span>
-        <small>innovation score</small>
+        <span>${formatNumber(leader.score, 3)}</span>
+        <small>smoothed rate</small>
       </div>
       <div class="leader-stats">
         <div><b>${formatNumber(leader.soloDebuts)}</b><span>solo debuts</span></div>
@@ -514,7 +515,7 @@
   }
 
   function renderDrawerHeader(player) {
-    const rankLabel = player.rank ? `#${player.rank} innovation` : "Unranked";
+    const rankLabel = player.rank ? `#${player.rank} smoothed rate` : "Unranked";
     $("#drawer-content").innerHTML = `
       <div class="drawer-header">
         <div class="drawer-rank">${escapeHTML(rankLabel)} · ${escapeHTML(player.tier)}</div>
@@ -523,7 +524,8 @@
       </div>
       <div class="drawer-body">
         <div class="drawer-stats">
-          <div class="drawer-stat"><b>${formatNumber(player.score, 2)}</b><span>12-month score</span></div>
+          <div class="drawer-stat"><b>${formatNumber(player.score, 3)}</b><span>smoothed rate</span></div>
+          <div class="drawer-stat"><b>${formatNumber(player.conservativeScore, 2)}</b><span>conservative score</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.careerScore, 2)}</b><span>career score</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.submissions)}</b><span>submissions</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.debuts)}</b><span>debut decks</span></div>
@@ -827,7 +829,8 @@
       state.monthly = monthly;
       state.meta = meta;
       state.maxima = {
-        score: Math.max(1, ...players.map((player) => Number(player.score) || 0)),
+        score: 1,
+        conservativeScore: Math.max(1, ...players.map((player) => Math.abs(Number(player.conservativeScore) || 0))),
         careerScore: Math.max(1, ...players.map((player) => Number(player.careerScore) || 0)),
         laterUses: Math.max(1, ...players.map((player) => Number(player.laterUses) || 0)),
       };

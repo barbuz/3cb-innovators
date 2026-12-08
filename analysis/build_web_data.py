@@ -72,7 +72,9 @@ def main() -> None:
         "rank": "rank",
         "rankAll": "rank_all",
         "qualified": "qualified",
-        "score": "innovation_score",
+        "score": "smoothed_rate",
+        "conservativeScore": "conservative_score",
+        "conservativeRank": "conservative_rank",
         "careerScore": "career_innovation_score",
         "careerRank": "career_rank",
         "rateRank": "rate_rank",
@@ -162,6 +164,10 @@ def main() -> None:
         "busiestSubmissions": int(busiest["submissions"]),
         "halfLifeMonths": 12,
         "minSubmissions": 2,
+        "priorMean": round(float(players["prior_mean"].iloc[0]), 4),
+        "priorStrength": round(float(players["prior_strength"].iloc[0]), 4),
+        "withinVariance": round(float(players["within_variance"].iloc[0]), 4),
+        "betweenVariance": round(float(players["between_variance"].iloc[0]), 4),
         "source": "https://public.tableau.com/workbooks/3CardBlind.twb",
     }
     write_json(WEB_DATA_DIR / "meta.json", meta)
