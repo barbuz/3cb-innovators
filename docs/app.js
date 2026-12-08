@@ -11,18 +11,16 @@
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
   ];
 
-  const requestedView = new URLSearchParams(window.location.search).get("view");
+  const requestedParams = new URLSearchParams(window.location.search);
+  const requestedView = requestedParams.get("view");
+  const requestedPlayer = requestedParams.get("player");
   const validViews = ["main", "career", "rate", "influence"];
   const initialView = validViews.includes(requestedView) ? requestedView : "main";
 
   const state = {
     players: [],
-    monthly: [],
     meta: null,
-    decks: [],
     submissions: [],
-    decksLoaded: false,
-    decksLoading: false,
     submissionsLoaded: false,
     submissionsLoading: false,
     submissionsPromise: null,
@@ -33,10 +31,6 @@
     sort: { key: "rank", dir: "asc" },
     page: 1,
     pageSize: 25,
-    deckQuery: "",
-    deckSort: "submissions",
-    deckLimit: 25,
-    shownDecks: [],
     selectedPlayer: null,
     drawerTimer: null,
     toastTimer: null,
@@ -45,8 +39,6 @@
   };
 
   state.sort = { ...getViewDef(state.view).defaultSort };
-
-  const idle = window.requestIdleCallback || ((callback) => setTimeout(callback, 1200));
 
   function escapeHTML(value) {
     return String(value)
@@ -209,7 +201,7 @@
       return `<td class="${className}">${rankMarkup(rank)}</td>`;
     }
     if (column.type === "player") {
-      return `<td class="player-cell ${className}"><button class="player-link" type="button" data-player-id="${player.id}">${escapeHTML(player.name)}</button></td>`;
+      return `<td class="player-cell ${className}"><a class="player-link" href="?player=${player.id}" data-player-id="${player.id}">${escapeHTML(player.name)}</a></td>`;
     }
     if (column.type === "score") {
       const value = column.value(player);
@@ -336,7 +328,7 @@
         <div><b>${formatNumber(leader.avgPrior, 2)}</b><span>avg prior uses</span></div>
       </div>
       <p class="leader-note">${formatNumber(leader.soloDebuts)} solo discoveries across ${formatNumber(leader.submissions)} submissions — first to ${formatNumber(leader.debuts)} decks. ${formatNumber(leader.months)} tracked months, ${formatNumber(leader.missedMonths)} missed.</p>
-      <button class="text-link" type="button" data-player="${leader.id}">View player card →</button>
+      <a class="text-link" href="?player=${leader.id}" data-player="${leader.id}">View player card →</a>
       <div class="leader-stamp" aria-hidden="true">#1<br>12-MONTH</div>
     `;
   }
@@ -357,148 +349,10 @@
     });
   }
 
-  function niceCeil(value) {
-    if (value <= 10) return 10;
-    const power = 10 ** Math.floor(Math.log10(value));
-    const fraction = value / power;
-    let nice;
-    if (fraction <= 1) nice = 1;
-    else if (fraction <= 2) nice = 2;
-    else if (fraction <= 5) nice = 5;
-    else nice = 10;
-    return nice * power;
-  }
-
-  function renderTimeline() {
-    const container = $("#timeline-chart");
-    const data = state.monthly;
-    if (!container || !data.length) return;
-
-    const width = Math.max(container.clientWidth || 0, 680);
-    const height = 360;
-    const margin = { top: 28, right: 56, bottom: 44, left: 56 };
-    const innerWidth = width - margin.left - margin.right;
-    const innerHeight = height - margin.top - margin.bottom;
-    const maxSubmissions = Math.max(...data.map((item) => item.submissions), 1);
-    const niceMax = niceCeil(maxSubmissions);
-    const slot = innerWidth / data.length;
-    const barWidth = Math.max(2, Math.min(16, slot * 0.55));
-    const x = (index) => margin.left + slot * (index + 0.5);
-    const ySubmissions = (value) => margin.top + innerHeight - (value / niceMax) * innerHeight;
-    const yShare = (value) => margin.top + innerHeight - value * innerHeight;
-
-    let svg = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Monthly submissions and share of first-ever decks">`;
-
-    for (let step = 0; step <= 4; step += 1) {
-      const value = (niceMax * step) / 4;
-      const y = ySubmissions(value);
-      svg += `<line class="grid-line" x1="${margin.left}" x2="${width - margin.right}" y1="${y}" y2="${y}"/>`;
-      svg += `<text class="axis-label" x="${margin.left - 10}" y="${y + 3}" text-anchor="end">${formatNumber(value)}</text>`;
-    }
-
-    [0, 0.5, 1].forEach((value) => {
-      const y = yShare(value);
-      svg += `<text class="axis-label" x="${width - margin.right + 10}" y="${y + 3}" text-anchor="start">${value * 100}%</text>`;
-    });
-
-    data.forEach((item, index) => {
-      const y = ySubmissions(item.submissions);
-      const barHeight = margin.top + innerHeight - y;
-      svg += `<rect class="bar" x="${x(index) - barWidth / 2}" y="${y}" width="${barWidth}" height="${barHeight}" data-index="${index}"><title>${formatMonth(item.month)} — ${formatNumber(item.submissions)} submissions; ${formatPct(item.debutShare)} debuts</title></rect>`;
-    });
-
-    const points = data.map((item, index) => [x(index), yShare(item.debutShare)]);
-    const path = points.map((point, index) => `${index ? "L" : "M"}${point[0].toFixed(2)},${point[1].toFixed(2)}`).join(" ");
-    svg += `<path class="share-line" d="${path}"/>`;
-
-    data.forEach((item, index) => {
-      svg += `<circle class="share-point" cx="${x(index)}" cy="${yShare(item.debutShare)}" r="3"><title>${formatMonth(item.month)} — ${formatPct(item.debutShare)} debut share</title></circle>`;
-    });
-
-    data.forEach((item, index) => {
-      if (index % 6 === 0) {
-        svg += `<text class="axis-label" x="${x(index)}" y="${height - margin.bottom + 20}" text-anchor="middle">${formatMonth(item.month, true)}</text>`;
-      }
-    });
-
-    let busiestIndex = 0;
-    data.forEach((item, index) => {
-      if (item.submissions > data[busiestIndex].submissions) busiestIndex = index;
-    });
-    const busiest = data[busiestIndex];
-    svg += `<text class="chart-annotation" x="${x(busiestIndex)}" y="${ySubmissions(busiest.submissions) - 9}" text-anchor="middle">${formatNumber(busiest.submissions)}</text>`;
-    svg += "</svg>";
-
-    container.innerHTML = svg;
-    $("#timeline-note").textContent = `Busiest month: ${formatMonth(busiest.month)} · ${formatNumber(busiest.submissions)} submissions`;
-  }
-
-  async function loadDecks() {
-    if (state.decksLoaded || state.decksLoading) return;
-    state.decksLoading = true;
-    try {
-      state.decks = await fetchJSON("data/decks.json");
-      state.decksLoaded = true;
-      renderDecks();
-    } catch (error) {
-      console.error(error);
-      $("#deck-tbody").innerHTML = '<tr><td class="table-loading" colspan="6">Could not load deck data.</td></tr>';
-      $("#deck-count").textContent = "Deck data unavailable.";
-    } finally {
-      state.decksLoading = false;
-    }
-  }
-
-  function renderDecks() {
-    if (!state.decksLoaded) return;
-    const query = state.deckQuery.trim().toLowerCase();
-    let rows = [...state.decks];
-    if (query) {
-      rows = rows.filter((deck) => {
-        return deck.deck.toLowerCase().includes(query)
-          || deck.firstSubmitters.toLowerCase().includes(query);
-      });
-    }
-    switch (state.deckSort) {
-      case "newest":
-        rows.sort((a, b) => b.firstMonth.localeCompare(a.firstMonth) || b.submissions - a.submissions);
-        break;
-      case "novelty":
-        rows.sort((a, b) => b.avgNovelty - a.avgNovelty || b.submissions - a.submissions);
-        break;
-      case "players":
-        rows.sort((a, b) => b.players - a.players || b.submissions - a.submissions);
-        break;
-      default:
-        rows.sort((a, b) => b.submissions - a.submissions || a.firstMonth.localeCompare(b.firstMonth));
-    }
-
-    const total = rows.length;
-    state.shownDecks = rows.slice(0, state.deckLimit);
-    const tbody = $("#deck-tbody");
-    if (!state.shownDecks.length) {
-      tbody.innerHTML = '<tr><td class="table-loading" colspan="6">No decks match that search.</td></tr>';
-    } else {
-      tbody.innerHTML = state.shownDecks.map((deck, index) => {
-        const meter = Math.max(0, Math.min(100, Math.round(deck.avgNovelty * 100)));
-        return `<tr>
-          <td class="deck-name">${escapeHTML(deck.deck)} <button class="deck-copy" type="button" data-deck-index="${index}" title="Copy decklist" aria-label="Copy decklist">copy</button></td>
-          <td class="num col-optional">${formatMonth(deck.firstMonth)}</td>
-          <td class="num">${formatNumber(deck.submissions)}</td>
-          <td class="num col-optional">${formatNumber(deck.players)}</td>
-          <td><span class="novelty-meter" aria-hidden="true"><span style="width:${meter}%"></span></span><span class="num">${formatNumber(deck.avgNovelty, 3)}</span></td>
-          <td class="col-optional deck-first" title="${escapeHTML(deck.firstSubmitters)}">${escapeHTML(deck.firstSubmitters)}</td>
-        </tr>`;
-      }).join("");
-    }
-    $("#deck-count").textContent = `Showing ${formatNumber(state.shownDecks.length)} of ${formatNumber(total)} decks`;
-    $("#deck-more").hidden = state.shownDecks.length >= total;
-  }
-
-  async function copyText(text) {
+  async function copyText(text, message = "Copied") {
     try {
       await navigator.clipboard.writeText(text);
-      showToast("Decklist copied");
+      showToast(message);
     } catch (error) {
       const area = document.createElement("textarea");
       area.value = text;
@@ -509,7 +363,7 @@
       area.select();
       document.execCommand("copy");
       area.remove();
-      showToast("Decklist copied");
+      showToast(message);
     }
   }
 
@@ -528,6 +382,7 @@
         <div class="drawer-rank">${escapeHTML(rankLabel)} · ${escapeHTML(player.tier)}</div>
         <h2 class="drawer-name" id="drawer-name">${escapeHTML(player.name)}</h2>
         <div class="drawer-sub">${escapeHTML(player.group)} · ${formatMonth(player.firstMonth)}–${formatMonth(player.lastMonth)}</div>
+        <button class="text-link drawer-share" type="button" data-copy-player-link>Copy player link</button>
       </div>
       <div class="drawer-body">
         <div class="drawer-stats">
@@ -612,10 +467,24 @@
     return state.submissionsPromise;
   }
 
+  function setPlayerParam(playerId) {
+    const url = new URL(window.location.href);
+    if (playerId == null) {
+      url.searchParams.delete("player");
+    } else {
+      url.searchParams.set("player", String(playerId));
+    }
+    history.replaceState(null, "", url);
+  }
+
   async function openPlayer(playerId) {
     const player = state.players.find((item) => item.id === playerId);
-    if (!player) return;
+    if (!player) {
+      setPlayerParam(null);
+      return;
+    }
     state.selectedPlayer = player;
+    setPlayerParam(player.id);
     state.lastFocused = document.activeElement;
     renderDrawerHeader(player);
     showDrawer();
@@ -648,6 +517,8 @@
   function hideDrawer() {
     const drawer = $("#player-drawer");
     const scrim = $("#scrim");
+    state.selectedPlayer = null;
+    setPlayerParam(null);
     drawer.classList.remove("is-open");
     scrim.classList.remove("is-open");
     document.body.classList.remove("drawer-open");
@@ -720,6 +591,7 @@
     $("#ranking-tbody").addEventListener("click", (event) => {
       const row = event.target.closest("tr[data-player-id]");
       if (!row) return;
+      event.preventDefault();
       openPlayer(Number(row.dataset.playerId));
     });
 
@@ -733,32 +605,16 @@
 
     document.addEventListener("click", (event) => {
       const trigger = event.target.closest("[data-player]");
-      if (trigger) openPlayer(Number(trigger.dataset.player));
+      if (trigger) {
+        event.preventDefault();
+        openPlayer(Number(trigger.dataset.player));
+      }
     });
 
-    $("#deck-search").addEventListener("input", debounce((event) => {
-      state.deckQuery = event.target.value;
-      state.deckLimit = 50;
-      renderDecks();
-    }, 120));
-
-    $("#deck-sort").addEventListener("change", (event) => {
-      state.deckSort = event.target.value;
-      state.deckLimit = 50;
-      renderDecks();
-    });
-
-    $("#deck-more").addEventListener("click", () => {
-      state.deckLimit += 25;
-      renderDecks();
-    });
-
-    $("#deck-tbody").addEventListener("click", (event) => {
-      const button = event.target.closest(".deck-copy");
-      if (!button) return;
-      event.stopPropagation();
-      const deck = state.shownDecks[Number(button.dataset.deckIndex)];
-      if (deck) copyText(deck.decklist || deck.deck.split(" / ").join(" | "));
+    $("#drawer-content").addEventListener("click", (event) => {
+      const trigger = event.target.closest("[data-copy-player-link]");
+      if (!trigger) return;
+      copyText(window.location.href, "Player link copied");
     });
 
     $("#drawer-close").addEventListener("click", hideDrawer);
@@ -785,15 +641,6 @@
       }
     });
 
-    $$(".site-nav a").forEach((link) => {
-      link.addEventListener("click", () => {
-        if (link.getAttribute("href") === "#decks") loadDecks();
-      });
-    });
-
-    window.addEventListener("resize", debounce(() => {
-      if (state.monthly.length) renderTimeline();
-    }, 150));
   }
 
   function setupReveal() {
@@ -829,13 +676,11 @@
     const viewSelect = $("#view-select");
     if (viewSelect) viewSelect.value = state.view;
     try {
-      const [players, monthly, meta] = await Promise.all([
+      const [players, meta] = await Promise.all([
         fetchJSON("data/players.json"),
-        fetchJSON("data/monthly.json"),
         fetchJSON("data/meta.json"),
       ]);
       state.players = players;
-      state.monthly = monthly;
       state.meta = meta;
       state.maxima = {
         score: Math.max(1, ...players.map((player) => Number(player.score) || 0)),
@@ -845,8 +690,8 @@
       renderLeader();
       renderStats();
       renderRankings();
-      renderTimeline();
-      idle(() => loadDecks());
+      const playerId = Number(requestedPlayer);
+      if (Number.isInteger(playerId) && playerId > 0) openPlayer(playerId);
       if (window.location.hash) {
         requestAnimationFrame(() => {
           const target = document.getElementById(window.location.hash.slice(1));

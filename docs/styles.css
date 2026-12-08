@@ -993,6 +993,8 @@ select:focus {
   font: inherit;
   font-weight: 600;
   text-align: left;
+  text-decoration: none;
+  cursor: pointer;
   transition: color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -1655,6 +1657,10 @@ code {
   font-size: 0.62rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.drawer-share {
+  margin-top: 0.9rem;
 }
 
 .drawer-body {

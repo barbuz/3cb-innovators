@@ -11,14 +11,23 @@ The interactive explorer is in [`docs/`](docs/) and is ready to publish with Git
 - 12-month, career-total, monthly-rate, and influence rankings
 - Search and league-tier filters
 - Player cards with novelty profiles and full submission histories
-- A monthly timeline of submissions and debut share
-- A searchable deck index with copyable decklists
+- Shareable player card links (`?player=<id>`)
 
 To publish it, make the repository public, then open **Settings → Pages**, set **Source** to **Deploy from a branch**, choose **Branch: `main`** and **Folder: `/docs`**, and save. The site will be available at:
 
 ```text
 https://barbuz.github.io/3cb-innovators/
 ```
+
+### Linking to a player
+
+Each player card has a stable URL based on the player ID. The ranking table also links player names directly. For example:
+
+```text
+https://barbuz.github.io/3cb-innovators/?player=741
+```
+
+Opening that URL loads the ranking data and opens the player card. The **Copy player link** button in the card copies the current URL.
 
 ## Data snapshot
 
@@ -70,7 +79,7 @@ If ten players submit the same brand-new deck in the same month, giving each a f
 
 - `analysis/build_innovation_ranking.py` — end-to-end pipeline: download, unpack, score, rank, report, charts.
 - `analysis/build_web_data.py` — builds the compact JSON files used by the static explorer.
-- `docs/` — the GitHub Pages site: rankings, player cards, timeline, deck index, and methodology.
+- `docs/` — the GitHub Pages site: rankings, player cards, methodology, and shareable player links.
 - `output/ranking_report.md` — methodology, top 25 12-month, career total, monthly-rate leaders, influential pioneers, threshold sensitivity, caveats.
 - `output/player_innovation_ranking.csv` — one row per player with ranks and all supporting metrics.
 - `output/submissions_scored.csv` — one row per submission with prior-use counts and novelty weights.

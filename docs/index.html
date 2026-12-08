@@ -31,8 +31,6 @@
     </a>
     <nav class="site-nav" aria-label="Sections">
       <a href="#rankings">Rankings</a>
-      <a href="#timeline">Timeline</a>
-      <a href="#decks">Decks</a>
       <a href="#method">Method</a>
     </nav>
     <div class="header-actions">
@@ -146,90 +144,13 @@
           </div>
         </div>
       </div>
-      <p class="fine-print">Click a player to open their card. Players with only one submission are unranked but still searchable.</p>
-    </section>
-
-    <section class="section" id="timeline" aria-labelledby="timeline-title">
-      <div class="section-head">
-        <div>
-          <p class="section-index">02 / The pulse</p>
-          <h2 id="timeline-title">A young format gets less innocent.</h2>
-        </div>
-        <p class="section-note">Early months were almost entirely new decks. As the card pool and the metagame filled in, the share of first-ever submissions settled down.</p>
-      </div>
-
-      <div class="chart-card">
-        <div class="chart-head">
-          <div class="legend" aria-label="Chart legend">
-            <span class="legend-item"><span class="legend-bar"></span> submissions</span>
-            <span class="legend-item"><span class="legend-line"></span> debut share</span>
-          </div>
-          <p class="chart-note" id="timeline-note">Busiest month: —</p>
-        </div>
-        <div id="timeline-chart" class="timeline-chart" role="img" aria-label="Monthly submissions and share of first-ever decks">
-          <div class="chart-loading">Drawing the timeline…</div>
-        </div>
-        <p class="chart-caption">Each bar is one month of league submissions. The line is the percentage of those submissions that were first-ever decks.</p>
-      </div>
-    </section>
-
-    <section class="section" id="decks" aria-labelledby="decks-title">
-      <div class="section-head">
-        <div>
-          <p class="section-index">03 / The decks</p>
-          <h2 id="decks-title">The lists that spread.</h2>
-        </div>
-        <p class="section-note">A deck is an exact three-card list. One card changed makes a new deck. Search for a card, a player, or a familiar archetype.</p>
-      </div>
-
-      <div class="toolbar toolbar-decks">
-        <label class="field field-search">
-          <span class="field-label">Search decks</span>
-          <span class="input-wrap">
-            <span class="input-icon" aria-hidden="true">⌕</span>
-            <input id="deck-search" type="search" placeholder="Card or player…" autocomplete="off">
-          </span>
-        </label>
-        <label class="field">
-          <span class="field-label">Sort decks</span>
-          <select id="deck-sort">
-            <option value="submissions">Most submitted</option>
-            <option value="newest">Newest first</option>
-            <option value="novelty">Highest novelty</option>
-            <option value="players">Most players</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="table-card">
-        <div class="table-scroll">
-          <table class="data-table deck-table">
-            <thead>
-              <tr>
-                <th>Deck</th>
-                <th class="col-optional">First seen</th>
-                <th>Submissions</th>
-                <th class="col-optional">Players</th>
-                <th>Avg novelty</th>
-                <th class="col-optional">First submitter(s)</th>
-              </tr>
-            </thead>
-            <tbody id="deck-tbody">
-              <tr><td class="table-loading" colspan="6">Loading decks…</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="table-footer">
-          <p id="deck-count" aria-live="polite">Loading…</p>
-          <button class="button button-small" id="deck-more" type="button">Show more</button>
-        </div>
-      </div>
+      <p class="fine-print">Click a player to open their card. Use “Copy player link” in the card to share it. Players with only one submission are unranked but still searchable.</p>
     </section>
 
     <section class="section method" id="method" aria-labelledby="method-title">
       <div class="section-head">
         <div>
-          <p class="section-index">04 / The method</p>
+          <p class="section-index">02 / The method</p>
           <h2 id="method-title">How the score works.</h2>
         </div>
         <p class="section-note">The goal is to reward a repeatable record of first discoveries, not volume or one lucky month. Every choice below is deliberate.</p>
