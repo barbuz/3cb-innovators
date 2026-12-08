@@ -56,7 +56,7 @@
       <div class="hero-copy">
         <p class="eyebrow"><span class="eyebrow-dot"></span> 3 Card Blind · Innovation Index · 2022—2026</p>
         <h1 id="hero-title">First to<br><em>the deck.</em></h1>
-        <p class="lede">A ranking of the players who kept 3 Card Blind moving forward — measured by a smoothed rate of first-ever three-card lists.</p>
+        <p class="lede">A ranking of the players who kept 3 Card Blind moving forward — measured by first-ever three-card lists, with missed months after a player starts counted as zero.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="#rankings">Explore the ranking <span aria-hidden="true">↓</span></a>
           <a class="button button-quiet" href="#method">How it works</a>
@@ -91,7 +91,7 @@
           <p class="section-index">01 / The ranking</p>
           <h2 id="rankings-title">Who found it first?</h2>
         </div>
-        <p class="section-note">Players are ranked by an empirical Bayes smoothed rate of 12-month weighted novelty. Recent first discoveries count more, and small samples shrink toward the global average.</p>
+        <p class="section-note">Players are ranked by a conservative 12-month estimate. Each league month from a player's first submission to the latest data month counts; missed months are zeros.</p>
       </div>
 
       <div class="toolbar" role="search">
@@ -105,9 +105,9 @@
         <label class="field">
           <span class="field-label">Ranking view</span>
           <select id="view-select">
-            <option value="main">Smoothed rate</option>
+            <option value="main">Innovation score</option>
             <option value="career">Career total</option>
-            <option value="rate">Raw rate</option>
+            <option value="rate">Monthly rate</option>
             <option value="influence">Influence</option>
           </select>
         </label>
@@ -232,7 +232,7 @@
           <p class="section-index">04 / The method</p>
           <h2 id="method-title">How the score works.</h2>
         </div>
-        <p class="section-note">The goal is to estimate a repeatable first-discovery rate, not to reward volume or one lucky month. Every choice below is deliberate.</p>
+        <p class="section-note">The goal is to reward a repeatable record of first discoveries, not volume or one lucky month. Every choice below is deliberate.</p>
       </div>
 
       <div class="method-grid">
@@ -248,13 +248,13 @@
         </article>
         <article class="method-card">
           <span class="method-num">03</span>
-          <h3>Estimate the prior</h3>
-          <p>Each player gets a 12-month weighted novelty rate. The global weighted mean and the between-player variance set an empirical Bayes prior, so the prior strength is estimated from the data rather than picked by hand.</p>
+          <h3>Fill the timeline</h3>
+          <p>From a player's first submission through the latest data month, every league month is one observation. A month with submissions but none from the player scores <strong>0</strong>; months before the first submission are excluded.</p>
         </article>
         <article class="method-card">
           <span class="method-num">04</span>
-          <h3>Shrink and rank</h3>
-          <p>The smoothed rate is <code>(sum(w × novelty) + prior mean × prior strength) / (sum(w) + prior strength)</code>. Small samples move toward the global mean. Players need at least <strong>2 submissions</strong>; ties break on solo debuts, debuts, then volume.</p>
+          <h3>Score and rank</h3>
+          <p>Each month is weighted by a 12-month half-life. The score is a 95% one-sided lower bound: <code>Σwx − 1.645 × SD(x) × √(Σw²)</code>, where <code>x</code> is the month's novelty or 0. Players need at least <strong>2 submissions</strong>; ties break on solo debuts, debuts, monthly average, then volume.</p>
         </article>
       </div>
 
@@ -268,7 +268,7 @@
           <ul>
             <li>Exact deck identity: a one-card change is a new deck.</li>
             <li>The 12-month view favours current form; the career view favours early pioneers.</li>
-            <li>The smoothed rate shrinks small samples toward the global mean; the conservative score remains a volume-sensitive lower bound.</li>
+            <li>A league month with submissions but none from the player counts as zero; months before the first submission are excluded.</li>
             <li>All league tiers are pooled; the league filter uses each player's most recent tier.</li>
             <li>No retroactive legality filter: decks are scored as submitted.</li>
           </ul>

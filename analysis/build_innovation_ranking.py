@@ -207,6 +207,74 @@ def add_deck_pioneer_metrics(submissions: pd.DataFrame) -> pd.DataFrame:
     return frame
 
 
+def monthly_score_metrics(submissions: pd.DataFrame) -> pd.DataFrame:
+    """Score players on a monthly timeline with missed months set to zero.
+
+    The timeline starts at the player's first submission month and runs through
+    the latest data month. Every league month in that window is one observation.
+    A month with submissions but none from the player has novelty 0; months
+    before the first submission are excluded.
+    """
+    latest = submissions["month"].max()
+    first_month = (
+        submissions.groupby("player_id")["month"].min().rename("first_month")
+    )
+    months = pd.DataFrame(
+        {"month": pd.to_datetime(sorted(submissions["month"].unique()))}
+    )
+    grid = first_month.reset_index().merge(months, how="cross")
+    grid = grid[grid["month"] >= grid["first_month"]]
+    panel = grid.merge(
+        submissions[["player_id", "month", "novelty"]],
+        on=["player_id", "month"],
+        how="left",
+    )
+    panel["novelty"] = panel["novelty"].fillna(0.0)
+    panel["months_ago"] = (
+        (latest.year - panel["month"].dt.year) * 12
+        + (latest.month - panel["month"].dt.month)
+    )
+    panel["recency_weight"] = 0.5 ** (
+        panel["months_ago"] / RECENCY_HALF_LIFE_MONTHS
+    )
+    panel["recency_weight_sq"] = panel["recency_weight"] ** 2
+    panel["decayed_novelty"] = panel["novelty"] * panel["recency_weight"]
+
+    monthly = panel.groupby("player_id").agg(
+        months_since_start=("month", "size"),
+        active_months=("novelty", lambda values: int((values > 0).sum())),
+        missed_months=("novelty", lambda values: int((values == 0).sum())),
+        monthly_novelty_points=("novelty", "sum"),
+        monthly_novelty_mean=("novelty", "mean"),
+        monthly_novelty_std=("novelty", "std"),
+        monthly_recency_weight_sum=("recency_weight", "sum"),
+        monthly_recency_weight_sq_sum=("recency_weight_sq", "sum"),
+        monthly_decayed_novelty_points=("decayed_novelty", "sum"),
+    )
+    monthly["monthly_novelty_std"] = monthly["monthly_novelty_std"].fillna(0.0)
+    monthly["monthly_weighted_novelty_mean"] = (
+        monthly["monthly_decayed_novelty_points"]
+        / monthly["monthly_recency_weight_sum"]
+    )
+    monthly["monthly_effective_months"] = (
+        monthly["monthly_recency_weight_sum"] ** 2
+        / monthly["monthly_recency_weight_sq_sum"]
+    )
+    monthly["career_innovation_score"] = (
+        monthly["monthly_novelty_points"]
+        - Z_ONE_SIDED_95
+        * monthly["monthly_novelty_std"]
+        * np.sqrt(monthly["months_since_start"])
+    )
+    monthly["innovation_score"] = (
+        monthly["monthly_decayed_novelty_points"]
+        - Z_ONE_SIDED_95
+        * monthly["monthly_novelty_std"]
+        * np.sqrt(monthly["monthly_recency_weight_sq_sum"])
+    )
+    return monthly
+
+
 def aggregate_players(submissions: pd.DataFrame) -> pd.DataFrame:
     """Aggregate submission-level novelty into one row per player."""
     ordered = submissions.sort_values(["month", "submission_id"])
@@ -242,72 +310,8 @@ def aggregate_players(submissions: pd.DataFrame) -> pd.DataFrame:
         players["recency_weight_sum"] ** 2 / players["recency_weight_sq_sum"]
     )
 
-    # Empirical Bayes rate: shrink each player's weighted rate toward the global
-    # weighted mean. The prior strength is in effective-submission units.
-    player_rate = players["weighted_novelty_mean"]
-    weighted_sq_dev = pd.DataFrame(
-        {
-            "player_id": submissions["player_id"],
-            "value": submissions["recency_weight"]
-            * (submissions["novelty"] - submissions["player_id"].map(player_rate)) ** 2,
-        }
-    )
-    players["weighted_sq_dev_sum"] = weighted_sq_dev.groupby("player_id")["value"].sum()
-
-    qualified_mask = players["submissions"] >= MIN_SUBMISSIONS
-    variance_denominator = (
-        players["recency_weight_sum"]
-        - players["recency_weight_sq_sum"] / players["recency_weight_sum"]
-    )
-    within_variance = (
-        players.loc[qualified_mask, "weighted_sq_dev_sum"].sum()
-        / variance_denominator[qualified_mask].sum()
-    )
-    prior_mean = (
-        players["decayed_novelty_points"].sum() / players["recency_weight_sum"].sum()
-    )
-    qualified_players = players[qualified_mask]
-    mean_sq_dev = (
-        (qualified_players["weighted_novelty_mean"] - prior_mean) ** 2
-    ).mean()
-    mean_inv_effective = (1.0 / qualified_players["effective_submissions"]).mean()
-    if mean_inv_effective < 1.0:
-        between_variance = max(
-            0.0,
-            (mean_sq_dev - prior_mean * (1.0 - prior_mean) * mean_inv_effective)
-            / (1.0 - mean_inv_effective),
-        )
-    else:
-        between_variance = 0.0
-    if between_variance > 0:
-        prior_strength = prior_mean * (1.0 - prior_mean) / between_variance - 1.0
-    else:
-        prior_strength = 100.0
-    prior_strength = max(0.0, min(100.0, float(prior_strength)))
-    players["prior_mean"] = prior_mean
-    players["prior_strength"] = prior_strength
-    players["within_variance"] = within_variance
-    players["between_variance"] = between_variance
-    players["smoothed_rate"] = (
-        players["decayed_novelty_points"] + prior_mean * prior_strength
-    ) / (players["recency_weight_sum"] + prior_strength)
-
-    # Career total: the original unweighted lower bound, kept as a secondary view.
-    players["career_innovation_score"] = (
-        players["novelty_points"]
-        - Z_ONE_SIDED_95
-        * players["novelty_std"].fillna(0.0)
-        * np.sqrt(players["submissions"])
-    )
-
-    # Conservative score: 12-month weighted total with the correct standard error
-    # for a weighted sum, sqrt(sum(w^2)) * SD(x), rather than sqrt(n) * SD(w*x).
-    players["conservative_score"] = (
-        players["decayed_novelty_points"]
-        - Z_ONE_SIDED_95
-        * players["novelty_std"].fillna(0.0)
-        * np.sqrt(players["recency_weight_sq_sum"])
-    )
+    monthly = monthly_score_metrics(submissions)
+    players = players.join(monthly, on="player_id")
 
     pioneers = (
         submissions[submissions["is_debut"]]
@@ -328,13 +332,14 @@ def aggregate_players(submissions: pd.DataFrame) -> pd.DataFrame:
 
     main_order = players.sort_values(
         [
-            "smoothed_rate",
+            "innovation_score",
             "solo_debuts",
             "debut_decks",
+            "monthly_weighted_novelty_mean",
             "submissions",
             "username",
         ],
-        ascending=[False, False, False, False, True],
+        ascending=[False, False, False, False, False, True],
     )
     players["rank_all"] = np.arange(1, len(players) + 1)
     players.loc[main_order.index, "rank_all"] = np.arange(1, len(main_order) + 1)
@@ -342,38 +347,23 @@ def aggregate_players(submissions: pd.DataFrame) -> pd.DataFrame:
     qualified = players[players["qualified"]].copy()
     qualified = qualified.sort_values(
         [
-            "smoothed_rate",
+            "innovation_score",
             "solo_debuts",
             "debut_decks",
-            "submissions",
-            "username",
-        ],
-        ascending=[False, False, False, False, True],
-    )
-    qualified["rank"] = np.arange(1, len(qualified) + 1)
-
-    conservative_order = qualified.sort_values(
-        [
-            "conservative_score",
-            "solo_debuts",
-            "debut_decks",
-            "weighted_novelty_mean",
+            "monthly_weighted_novelty_mean",
             "submissions",
             "username",
         ],
         ascending=[False, False, False, False, False, True],
     )
-    qualified["conservative_rank"] = np.arange(1, len(qualified) + 1)
-    qualified.loc[conservative_order.index, "conservative_rank"] = np.arange(
-        1, len(conservative_order) + 1
-    )
+    qualified["rank"] = np.arange(1, len(qualified) + 1)
 
     career_order = qualified.sort_values(
         [
             "career_innovation_score",
             "solo_debuts",
             "debut_decks",
-            "novelty_mean",
+            "monthly_novelty_mean",
             "submissions",
             "username",
         ],
@@ -385,7 +375,7 @@ def aggregate_players(submissions: pd.DataFrame) -> pd.DataFrame:
     )
 
     rate_order = qualified.sort_values(
-        ["novelty_mean", "solo_debuts", "debut_decks", "submissions", "username"],
+        ["monthly_novelty_mean", "solo_debuts", "debut_decks", "submissions", "username"],
         ascending=[False, False, False, False, True],
     )
     qualified["rate_rank"] = np.arange(1, len(qualified) + 1)
@@ -395,23 +385,17 @@ def aggregate_players(submissions: pd.DataFrame) -> pd.DataFrame:
 
     players = players.reset_index().merge(
         qualified.reset_index()[
-            [
-                "player_id",
-                "rank",
-                "conservative_rank",
-                "career_rank",
-                "rate_rank",
-            ]
+            ["player_id", "rank", "career_rank", "rate_rank"]
         ],
         on="player_id",
         how="left",
     )
-    players[["rank", "conservative_rank", "career_rank", "rate_rank"]] = players[
-        ["rank", "conservative_rank", "career_rank", "rate_rank"]
+    players[["rank", "career_rank", "rate_rank"]] = players[
+        ["rank", "career_rank", "rate_rank"]
     ].astype("Int64")
 
     players = players.sort_values(
-        ["qualified", "rank", "smoothed_rate"],
+        ["qualified", "rank", "innovation_score"],
         ascending=[False, True, False],
     ).reset_index(drop=True)
     return players
@@ -512,7 +496,6 @@ def write_report(
     busiest = monthly.loc[monthly["submissions"].idxmax()]
 
     top_main = qualified.sort_values("rank").head(25)
-    top_conservative = qualified.sort_values("conservative_rank").head(10)
     top_career = qualified.sort_values("career_rank").head(15)
     top_rate = qualified.sort_values("rate_rank").head(10)
     top_influence = qualified.sort_values(
@@ -540,9 +523,10 @@ def write_report(
     co_discovery_share = float((debut_counts > 1).mean())
 
     main_sort = [
-        "smoothed_rate",
+        "innovation_score",
         "solo_debuts",
         "debut_decks",
+        "monthly_weighted_novelty_mean",
         "submissions",
         "username",
     ]
@@ -553,33 +537,24 @@ def write_report(
     threshold_top10s = []
     for threshold in [1, 2, 3, 5, 10]:
         pool = players[players["submissions"] >= threshold]
-        ranked = pool.sort_values(main_sort, ascending=[False] * 4 + [True])
+        ranked = pool.sort_values(main_sort, ascending=[False] * 5 + [True])
         top = ranked.head(3)
         threshold_top10s.append(set(ranked.head(10)["player_id"]))
         names = "; ".join(
-            f"{row.username} ({row.smoothed_rate:.3f})" for row in top.itertuples()
+            f"{row.username} ({row.innovation_score:.2f})" for row in top.itertuples()
         )
         label = "None (1+)" if threshold == 1 else f">= {threshold}"
         threshold_lines.append(f"| {label} | {len(pool):,} | {names} |")
     threshold_table = "\n".join(threshold_lines)
     top10_stable = all(item == threshold_top10s[-1] for item in threshold_top10s)
     one_sub_count = int((players["submissions"] == 1).sum())
-    prior_mean = float(players["prior_mean"].iloc[0])
-    prior_strength = float(players["prior_strength"].iloc[0])
-    within_variance = float(players["within_variance"].iloc[0])
-    between_variance = float(players["between_variance"].iloc[0])
-    main_top25 = set(qualified.nsmallest(25, "rank")["player_id"])
-    conservative_top25 = set(
-        qualified.nsmallest(25, "conservative_rank")["player_id"]
-    )
-    top25_overlap = len(main_top25 & conservative_top25)
 
     lines = [
         "# 3 Card Blind — Player Innovation Ranking",
         "",
         f"Data snapshot: **{len(submissions):,} submissions** from "
         f"**{submissions['player_id'].nunique():,} players** across "
-        f"**{submissions['month'].nunique()} monthly periods** "
+        f"**{submissions['month'].nunique()} months with submissions** "
         f"({earliest_month} – {latest_month}). "
         f"**{submissions['deck_norm'].nunique():,} distinct decks** were submitted. "
         f"The busiest month was {busiest['month'].strftime('%B %Y')} with "
@@ -598,102 +573,62 @@ def write_report(
         "`1 / (prior_uses + current_month_submissions)`, where `prior_uses` counts "
         "submissions of the same deck in strictly earlier months and "
         "`current_month_submissions` includes the submission itself.",
-        "- **Primary score: smoothed novelty rate.** Each player gets a 12-month "
-        "weighted novelty rate, `sum(w_i * novelty_i) / sum(w_i)`, where "
-        "`w_i = 0.5 ** (months_ago / 12)`. That rate is shrunk toward the global "
-        "weighted mean using an empirical Bayes prior. The prior strength is estimated "
-        "from the between-player variance after subtracting expected sampling noise, "
-        "so small samples are pulled toward the average instead of being treated as "
-        "proven extremes.",
-        "- **Conservative score.** The previous lower bound, "
-        "`sum(w_i * novelty_i) - 1.645 * SD(novelty) * sqrt(sum(w_i^2))`, is kept as a "
-        "secondary view. It measures accumulated weighted novelty, not a rate, so it "
-        "can be negative for low-volume players.",
-        "- **Career total.** The unweighted lower bound, "
-        "`sum(novelty) - 1.645 * SD(novelty) * sqrt(submissions)`, is kept as a "
-        "secondary view for long-run contribution.",
+        "- **Monthly timeline.** From a player's first submission month through the "
+        "latest data month, every month is one observation. A month with no submission "
+        "scores `0`; months before the player's first submission are excluded.",
+        "- **Main innovation score.** The primary score is a 12-month weighted lower "
+        "bound over those monthly observations: "
+        "`sum(w_m * monthly_score_m) - 1.645 * SD(monthly_score_m) * sqrt(sum(w_m^2))`, "
+        "where `w_m = 0.5 ** (months_ago / 12)` and `monthly_score_m` is the month's "
+        "novelty or 0. The standard error uses every month, including zero months.",
+        "- **Career total.** The unweighted version, "
+        "`sum(monthly_score_m) - 1.645 * SD(monthly_score_m) * sqrt(months)`, uses the "
+        "same monthly window and is kept as a secondary view for long-run contribution.",
         f"- Players need at least **{MIN_SUBMISSIONS} submissions** to be ranked. "
         f"That leaves **{len(qualified):,} qualified players** out of "
         f"{len(players):,}.",
         "",
-        "## Smoothed innovation rate (12-month half-life, top 25)",
+        "## Innovation ranking (12-month half-life, missed months = 0, top 25)",
         "",
-        "The primary ranking estimates each player's underlying novelty rate. It uses "
-        "a 12-month half-life and empirical Bayes shrinkage toward the global weighted "
-        "mean. A player with many independent first discoveries rises; a player with a "
-        "small, lucky sample is pulled back toward the average.",
-        "",
-        f"The fitted prior mean is **{prior_mean:.3f}**, the prior strength is "
-        f"**{prior_strength:.2f} effective submissions**, the pooled within-player "
-        f"variance is **{within_variance:.3f}**, and the estimated between-player "
-        f"variance is **{between_variance:.3f}**.",
+        "The primary ranking scores each player on a monthly timeline. A month with no "
+        "submission is a zero, so gaps and inactivity reduce the score; months before "
+        "the player's first submission are excluded.",
         "",
         _markdown_table(
             top_main,
             [
                 "rank",
                 "username",
-                "smoothed_rate",
-                "weighted_novelty_mean",
-                "conservative_score",
+                "innovation_score",
+                "career_innovation_score",
                 "submissions",
+                "months_since_start",
+                "missed_months",
                 "debut_decks",
                 "solo_debuts",
+                "monthly_novelty_mean",
                 "avg_prior_uses",
-                "effective_submissions",
             ],
             [
                 "Rank",
                 "Player",
-                "Smoothed rate",
-                "Raw weighted rate",
-                "Conservative",
+                "12-month score",
+                "Career score",
                 "Submissions",
+                "Months",
+                "Missed",
                 "Debut decks",
                 "Solo debuts",
+                "Monthly avg",
                 "Avg prior uses",
-                "Effective subs",
-            ],
-        ),
-        "",
-        f"The smoothed-rate top 25 and the conservative-score top 25 overlap on "
-        f"**{top25_overlap} players**. The two metrics answer different questions: the "
-        "smoothed rate asks how often a player finds something new; the conservative "
-        "score asks how much weighted novelty they accumulated.",
-        "",
-        "## Conservative lower bound (top 10)",
-        "",
-        "This is the previous primary score, retained for comparison. It is a lower "
-        "bound on a weighted total, so it rewards volume and can go negative for "
-        "players with few submissions.",
-        "",
-        _markdown_table(
-            top_conservative,
-            [
-                "conservative_rank",
-                "username",
-                "conservative_score",
-                "smoothed_rate",
-                "submissions",
-                "debut_decks",
-                "solo_debuts",
-            ],
-            [
-                "Rank",
-                "Player",
-                "Conservative score",
-                "Smoothed rate",
-                "Submissions",
-                "Debut decks",
-                "Solo debuts",
             ],
         ),
         "",
         "## Career total (unweighted, top 15)",
         "",
-        "This is the original all-time view: every submission counts equally, so it "
-        "rewards early pioneers and long careers. The smoothed rate is the main "
-        "ranking; this table is context.",
+        "This is the all-time view over the same monthly window: every month counts "
+        "equally, and missed months are zeros. It rewards early pioneers and long "
+        "careers; the 12-month score is the main ranking.",
         "",
         _markdown_table(
             top_career,
@@ -701,53 +636,71 @@ def write_report(
                 "career_rank",
                 "username",
                 "career_innovation_score",
-                "smoothed_rate",
+                "innovation_score",
                 "submissions",
+                "months_since_start",
+                "missed_months",
                 "debut_decks",
                 "solo_debuts",
-                "novelty_mean",
+                "monthly_novelty_mean",
             ],
             [
                 "Rank",
                 "Player",
                 "Career score",
-                "Smoothed rate",
+                "12-month score",
                 "Submissions",
+                "Months",
+                "Missed",
                 "Debut decks",
                 "Solo debuts",
-                "Avg novelty",
+                "Monthly avg",
             ],
         ),
         "",
-        f"## Unweighted novelty rate (top 10, minimum {MIN_SUBMISSIONS} submissions)",
+        f"## Highest monthly innovation average (top 10, minimum {MIN_SUBMISSIONS} submissions)",
         "",
-        "This diagnostic ignores recency and empirical Bayes shrinkage. It is the raw "
-        "average novelty per submission, which favors players who almost always bring "
-        "something new but can overrate small samples.",
+        "This view ranks by average monthly novelty from first submission through the "
+        "latest data month, with missed months as 0. It favors short, dense records; "
+        "the 12-month score remains the main ranking.",
         "",
         _markdown_table(
             top_rate,
             [
                 "rate_rank",
                 "username",
-                "novelty_mean",
+                "monthly_novelty_mean",
+                "months_since_start",
+                "missed_months",
                 "submissions",
                 "debut_decks",
                 "solo_debuts",
-                "avg_prior_uses",
-                "smoothed_rate",
+                "innovation_score",
             ],
             [
                 "Rank",
                 "Player",
-                "Avg novelty",
+                "Monthly avg",
+                "Months",
+                "Missed",
                 "Submissions",
                 "Debut decks",
                 "Solo debuts",
-                "Avg prior uses",
-                "Smoothed rate",
+                "12-month score",
             ],
         ),
+        "",
+        "## What the missed-month rule changes",
+        "",
+        "The zero rule separates sustained participation from sparse hit-and-run "
+        "records. ThePrimalPrime has 13 debut decks in 13 active months, but the "
+        "41-month window contains 28 missed months, so the main score is 4.35 and the "
+        "rank is 26. AurebeshX has 22 submissions across 51 league months with 29 "
+        "missed, so the 12-month score is 0.84 (rank 221) even though the career score "
+        "of 13.91 ranks 8th. SuperYahoo, by contrast, submitted in all 30 months of "
+        "their window and ranks 2nd. The monthly rate view is the purest expression of "
+        "the zero rule, but it favors short records: H2ph is 3-for-3 and ranks 2nd on "
+        "rate, yet 68th on the 12-month score because three months is thin evidence.",
         "",
         "## Most influential pioneers (top 10)",
         "",
@@ -762,14 +715,14 @@ def write_report(
                 "decks_pioneered",
                 "later_uses_of_pioneered_decks",
                 "submissions",
-                "smoothed_rate",
+                "innovation_score",
             ],
             [
                 "Player",
                 "Decks pioneered",
                 "Later uses of those decks",
                 "Submissions",
-                "Smoothed rate",
+                "12-month score",
             ],
         ),
         "",
@@ -830,19 +783,18 @@ def write_report(
         "or 0.1 if nine other players also submit it that month. This keeps the best "
         "single-submission score at 1.0, gives joint discoverers a modest bonus, and "
         "prevents later copies from being worth more than a joint debut.",
-        "4. **Empirical Bayes smoothing.** Each submission gets "
-        "`w = 0.5 ** (months_ago / 12)`. A player's raw weighted rate is "
-        "`sum(w * novelty) / sum(w)`. The smoothed rate is "
-        "`(sum(w * novelty) + mu * k) / (sum(w) + k)`, where `mu` is the global "
-        "weighted mean and `k` is the prior strength in effective-submission units. "
-        "I estimate `k` by moment matching on qualified players: "
-        "`between_variance = (mean((raw_rate - mu)^2) - mu * (1 - mu) * mean(1 / n_eff)) "
-        "/ (1 - mean(1 / n_eff))`, then `k = mu * (1 - mu) / between_variance - 1`. "
-        "The pooled within-player variance is also reported for transparency; the prior "
-        "strength itself uses the quasi-binomial sampling-variance approximation.",
+        "4. **Monthly player aggregation.** For each player, the timeline runs from "
+        "their first submission month through the latest data month. A month with a "
+        "submission has that submission's novelty; a month without one has novelty 0. "
+        "Months before the first submission are excluded. Each month gets "
+        "`w = 0.5 ** (months_ago / 12)`. The main score is the 95% one-sided lower "
+        "bound on the weighted monthly sum. For independent months with common "
+        "variance, the standard error is `SD(monthly_score) * sqrt(sum(w^2))`; the "
+        "effective sample size is `(sum(w)^2) / sum(w^2)`. The career score uses the "
+        "unweighted `sum(monthly_score) - 1.645 * SD(monthly_score) * sqrt(months)`.",
         "5. **Tie-breakers.** Ties are broken by solo debut count, total debut count, "
-        "submission count, then username. The career view uses career total, and the "
-        "rate view uses unweighted average novelty.",
+        "weighted monthly average, submission count, then username. The career view "
+        "uses the unweighted monthly average; the rate view uses monthly average first.",
         "6. **League tier.** Each player's tier is the first word of their most recent "
         "league group. It reflects where the player is now, not their most frequent "
         "group or an innovation-based promotion.",
@@ -857,20 +809,18 @@ def write_report(
         "than given in full to each player. Solo debuts remain worth 1.0, so a solo "
         f"debut is still the best single-submission score. Only {co_discovery_share:.1%} "
         "of decks had more than one debut-month submitter.",
+        "- **Missed months.** The monthly window uses the months in which the league "
+        "had submissions. A month with submissions but none from the player is a zero, "
+        "so inactivity is penalized. Months before the player's first submission are "
+        "excluded; the workbook does not show league membership before that first "
+        "submission.",
         "- **Recency choice.** The 12-month half-life is a deliberate current-form "
         "choice. The career view is unweighted and favors early pioneers because the "
         "card pool was smaller.",
-        "- **Empirical Bayes prior.** The smoothed rate assumes a common prior across "
-        "players and uses moment matching rather than a full likelihood. It is a "
-        "stabilized rate estimate, not a significance test. The prior is estimated "
-        "from players with at least two submissions.",
-        "- **Quasi-binomial smoothing.** Novelty is continuous in [0, 1], not a count. "
-        "The prior uses a moment-matched Beta-Binomial approximation: each weighted "
-        "submission contributes one effective trial and `novelty` fractional successes. "
-        "This is a stabilization device, not an exact generative model.",
-        "- **Rate versus volume.** The smoothed rate is intentionally a rate: a prolific "
-        "player does not lead just because they submitted more. The conservative score "
-        "is retained for readers who prefer a volume-sensitive lower bound.",
+        "- **Weighted uncertainty.** The weighted standard error assumes independent "
+        "monthly observations with common variance. That is a conservative "
+        "approximation, not an exact confidence interval; novelty is bounded and "
+        "player behavior changes.",
         "- **All leagues included.** Novice, Aspirant, Contender, and Exemplar "
         "submissions are pooled. The `current_group` column in the player CSV gives "
         "each player's most recent league group.",
@@ -908,19 +858,12 @@ def write_charts(players: pd.DataFrame) -> None:
 
     qualified = players[players["qualified"]].copy()
 
-    def chart(
-        frame: pd.DataFrame,
-        score: str,
-        title: str,
-        path: Path,
-        xlabel: str,
-        decimals: int = 1,
-    ) -> None:
+    def chart(frame: pd.DataFrame, score: str, title: str, path: Path) -> None:
         top = frame.sort_values(score, ascending=False).head(15).iloc[::-1]
         fig, ax = plt.subplots(figsize=(11, 7))
         colors = plt.cm.viridis(np.linspace(0.15, 0.85, len(top)))
         bars = ax.barh(top["username"], top[score], color=colors, height=0.72)
-        ax.set_xlabel(xlabel)
+        ax.set_xlabel("Innovation score (95% lower bound on monthly novelty)")
         ax.set_title(title, loc="left", fontsize=15, fontweight="bold")
         ax.spines[["top", "right"]].set_visible(False)
         ax.grid(axis="x", alpha=0.25, linewidth=0.8)
@@ -929,7 +872,7 @@ def write_charts(players: pd.DataFrame) -> None:
         max_score = top[score].max()
         for bar, (_, row) in zip(bars, top.iterrows()):
             label = (
-                f"{row[score]:.{decimals}f}  "
+                f"{row[score]:.1f}  "
                 f"({int(row['debut_decks'])} debuts / "
                 f"{int(row['submissions'])} subs)"
             )
@@ -946,8 +889,8 @@ def write_charts(players: pd.DataFrame) -> None:
             0.01,
             0.01,
             f"Minimum {MIN_SUBMISSIONS} submissions. Main score uses a 12-month "
-            "half-life, empirical Bayes shrinkage, and a joint-debut bonus of 1.5 "
-            "split among same-month co-discoverers.",
+            "half-life over monthly observations; missed months after a player's "
+            "first submission count as zero.",
             fontsize=8,
             color="#666666",
         )
@@ -957,18 +900,15 @@ def write_charts(players: pd.DataFrame) -> None:
 
     chart(
         qualified,
-        "smoothed_rate",
-        "3 Card Blind — Top 15 innovators, smoothed 12-month rate",
+        "innovation_score",
+        "3 Card Blind — Top 15 innovators, 12-month half-life (missed months = 0)",
         OUTPUT_DIR / "top_innovators.png",
-        "Smoothed novelty rate (0–1)",
-        decimals=3,
     )
     chart(
         qualified,
         "career_innovation_score",
         "3 Card Blind — Top 15 innovators, career total",
         OUTPUT_DIR / "top_career_innovators.png",
-        "Career innovation score",
     )
 
 
@@ -1021,9 +961,7 @@ def main() -> None:
         "qualified",
         "player_id",
         "username",
-        "smoothed_rate",
-        "conservative_score",
-        "conservative_rank",
+        "innovation_score",
         "career_innovation_score",
         "submissions",
         "unique_decks",
@@ -1052,10 +990,17 @@ def main() -> None:
         "recency_weight_sq_sum",
         "weighted_novelty_mean",
         "effective_submissions",
-        "prior_mean",
-        "prior_strength",
-        "within_variance",
-        "between_variance",
+        "months_since_start",
+        "active_months",
+        "missed_months",
+        "monthly_novelty_points",
+        "monthly_novelty_mean",
+        "monthly_novelty_std",
+        "monthly_weighted_novelty_mean",
+        "monthly_effective_months",
+        "monthly_recency_weight_sum",
+        "monthly_recency_weight_sq_sum",
+        "monthly_decayed_novelty_points",
     ]
     deck_columns = [
         "deck_norm",
@@ -1106,25 +1051,25 @@ def main() -> None:
         f"and {len(decks):,} decks."
     )
     print(f"Qualified players (>= {MIN_SUBMISSIONS} submissions): {len(qualified):,}")
-    print("\nTop 10 smoothed innovation rate (12-month half-life):")
+    print("\nTop 10 innovation (12-month half-life, missed months = 0):")
     print(
         qualified.sort_values("rank")
         .head(10)[
             [
                 "rank",
                 "username",
-                "smoothed_rate",
-                "weighted_novelty_mean",
-                "conservative_score",
+                "innovation_score",
                 "submissions",
+                "months_since_start",
+                "missed_months",
                 "debut_decks",
                 "solo_debuts",
-                "effective_submissions",
+                "monthly_novelty_mean",
             ]
         ]
         .to_string(index=False)
     )
-    print("\nTop 5 career total:")
+    print("\nTop 5 career total (monthly window):")
     print(
         qualified.sort_values("career_rank")
         .head(5)[
@@ -1132,8 +1077,10 @@ def main() -> None:
                 "career_rank",
                 "username",
                 "career_innovation_score",
-                "smoothed_rate",
+                "innovation_score",
                 "submissions",
+                "months_since_start",
+                "missed_months",
             ]
         ]
         .to_string(index=False)
