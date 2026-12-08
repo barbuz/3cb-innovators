@@ -122,10 +122,11 @@ def add_prior_use_counts(submissions: pd.DataFrame) -> pd.DataFrame:
     of prior submissions. Subtracting the within-month cumulative count removes
     same-month submissions, because the prompt defines "previous months".
 
-    A deck's debut month receives one unit of total novelty credit, split
-    equally among all players who submitted that deck in its debut month. This
-    prevents a crowd that copies a new deck in its first month from each
-    receiving full first-ever credit.
+    A solo debut is worth 1.0. A joint debut is worth 1.5 in total, split
+    equally among the players who submitted that deck in its debut month. This
+    gives co-discoverers a modest bonus without letting a large group create
+    unbounded credit. Later submissions are diluted by everyone who submitted
+    the same deck that month, so a copy is never worth more than a joint debut.
     """
     frame = submissions.copy()
     frame["deck_norm"] = frame["decklist"].map(normalize_deck)
@@ -156,20 +157,24 @@ def add_prior_use_counts(submissions: pd.DataFrame) -> pd.DataFrame:
         .rename("deck_debut_submissions")
     )
     frame = frame.merge(debut_counts, on="deck_norm", how="left")
-    frame["same_month_copies"] = np.where(
-        frame["is_debut"], frame["deck_debut_submissions"] - 1, 0
+    month_counts = (
+        frame.groupby(["deck_norm", "month"])
+        .size()
+        .rename("same_month_submissions")
     )
-
-    frame["novelty"] = 1.0 / (
-        1.0 + frame["prior_any"] + frame["same_month_copies"]
+    frame = frame.merge(month_counts, on=["deck_norm", "month"], how="left")
+    frame["same_month_copies"] = frame["same_month_submissions"] - 1
+    frame["is_solo_debut"] = frame["is_debut"] & (
+        frame["same_month_submissions"] == 1
+    )
+    frame["novelty"] = np.where(
+        frame["is_debut"],
+        np.where(frame["is_solo_debut"], 1.0, 1.5)
+        / frame["same_month_submissions"],
+        1.0 / (frame["prior_any"] + frame["same_month_submissions"]),
     )
     frame["personal_novelty"] = 1.0 / (1.0 + frame["prior_self"])
-    frame["is_solo_debut"] = frame["is_debut"] & (
-        frame["deck_debut_submissions"] == 1
-    )
-    frame["debut_credit"] = np.where(
-        frame["is_debut"], 1.0 / frame["deck_debut_submissions"], 0.0
-    )
+    frame["debut_credit"] = np.where(frame["is_debut"], frame["novelty"], 0.0)
 
     return frame.sort_values(["month", "submission_id"]).reset_index(drop=True)
 
@@ -508,10 +513,12 @@ def write_report(
         "same three-card list. A deck that had never appeared before is maximally "
         "innovative; a deck that had already been submitted many times is not.",
         "",
-        "- **Deck novelty.** A deck's debut month is worth one unit of novelty credit, "
-        "split equally among everyone who submitted that deck in its debut month. A "
-        "later submission is worth `1 / (1 + prior_uses)`, where `prior_uses` counts "
-        "submissions of the same deck in strictly earlier months by any player.",
+        "- **Deck novelty.** A solo debut is worth `1.0`. A joint debut is worth "
+        "`1.5` in total, split equally among everyone who submitted that deck in its "
+        "debut month. A later submission is worth "
+        "`1 / (prior_uses + current_month_submissions)`, where `prior_uses` counts "
+        "submissions of the same deck in strictly earlier months and "
+        "`current_month_submissions` includes the submission itself.",
         "- **Main innovation score.** The primary score is a 12-month weighted lower "
         "bound: `sum(w_i * novelty_i) - 1.645 * SD(novelty) * sqrt(sum(w_i^2))`, where "
         "`w_i = 0.5 ** (months_ago / 12)`. The standard error uses the weights, not "
@@ -685,12 +692,13 @@ def write_report(
         "`prior_uses` is the number of rows for the same deck in earlier months. "
         "Same-month submissions do not count as prior uses, following the brief's "
         "wording.",
-        "3. **Per-deck novelty.** A deck's debut month is worth 1.0 unit of credit in "
-        "total, split equally among the k players who submitted it that month. A later "
-        "submission is worth `1 / (1 + prior_uses)`: 0.5 after one earlier-month use, "
-        "0.33 after two, and so on. Splitting the debut credit keeps a deck's total "
-        "first-credit at exactly 1.0 and avoids rewarding a crowd that copies a new "
-        "deck in its debut month.",
+        "3. **Per-deck novelty.** A solo debut is worth 1.0. A joint debut is worth "
+        "1.5 in total, split equally among the k players who submitted it that month. "
+        "A later submission is worth `1 / (prior_uses + current_month_submissions)`: "
+        "for example, 0.5 after one earlier-month use if submitted alone that month, "
+        "or 0.1 if nine other players also submit it that month. This keeps the best "
+        "single-submission score at 1.0, gives joint discoverers a modest bonus, and "
+        "prevents later copies from being worth more than a joint debut.",
         "4. **Weighted player aggregation.** Each submission gets "
         "`w = 0.5 ** (months_ago / 12)`. The main score is the 95% one-sided lower "
         "bound on the weighted sum. For independent submissions with common variance, "
@@ -707,9 +715,10 @@ def write_report(
         "as different decks. This matches the brief's 'that deck' wording, but it means "
         "small card substitutions count as innovation.",
         "- **Same-month co-discovery.** If several players submit the same new deck in "
-        "the same month, the debut credit is split equally rather than given in full to "
-        f"each player. Only {co_discovery_share:.1%} of decks had more than one "
-        "debut-month submitter, so this affects a small share of the data.",
+        "the same month, the joint debut's 1.5 total credit is split equally rather "
+        "than given in full to each player. Solo debuts remain worth 1.0, so a solo "
+        f"debut is still the best single-submission score. Only {co_discovery_share:.1%} "
+        "of decks had more than one debut-month submitter.",
         "- **Recency choice.** The 12-month half-life is a deliberate current-form "
         "choice. The career view is unweighted and favors early pioneers because the "
         "card pool was smaller.",
@@ -737,8 +746,9 @@ def write_report(
         f"At the deck level, {submissions['deck_norm'].nunique():,} decks debuted "
         f"across {debut_submissions:,} debut-month submissions ({debut_share:.1%} of "
         f"all submissions). Of those, {solo_debut_count:,} were solo debuts. Total "
-        f"debut credit is {debut_credit_total:,.0f}, equal to the number of distinct "
-        f"decks. The median submission had {median_prior_label}.",
+        f"debut credit is {debut_credit_total:,.0f}: 1.0 for each solo debut and 1.5 "
+        "for each joint-debut deck in total. The median submission had "
+        f"{median_prior_label}.",
         "",
     ]
     return "\n".join(lines)
@@ -783,8 +793,8 @@ def write_charts(players: pd.DataFrame) -> None:
             0.01,
             0.01,
             f"Minimum {MIN_SUBMISSIONS} submissions. Main score uses a "
-            "12-month half-life and a weighted standard error; debut credit is "
-            "split among same-month co-discoverers.",
+            "12-month half-life and a weighted standard error; a joint debut is "
+            "worth 1.5, split among same-month co-discoverers.",
             fontsize=8,
             color="#666666",
         )

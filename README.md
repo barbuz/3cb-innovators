@@ -34,23 +34,23 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 | Rank | Player | 12-month score | Career score | Subs | Debut decks | Solo debuts | Avg prior | Avg novelty |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|
 | 1 | Storm Crow Go | 8.909 | 12.000 | 12 | 12 | 12 | 0.000 | 1.000 |
-| 2 | SuperYahoo | 7.844 | 17.594 | 30 | 17 | 16 | 2.067 | 0.694 |
-| 3 | Meriadoctor | 7.162 | 14.182 | 28 | 17 | 14 | 5.214 | 0.630 |
+| 2 | SuperYahoo | 7.903 | 17.781 | 30 | 17 | 16 | 2.067 | 0.700 |
+| 3 | Meriadoctor | 7.191 | 14.464 | 28 | 17 | 14 | 5.214 | 0.640 |
 | 4 | ChesseTheWasp | 6.950 | 19.056 | 31 | 17 | 17 | 1.065 | 0.714 |
-| 5 | Izzle42 | 6.848 | 11.157 | 20 | 13 | 10 | 0.700 | 0.684 |
-| 6 | Dryad of the Cycle | 6.713 | 13.255 | 21 | 14 | 12 | 0.524 | 0.745 |
-| 7 | ThePrimalPrime | 6.690 | 13.000 | 13 | 13 | 13 | 0.000 | 1.000 |
-| 8 | Lucassis | 6.057 | 14.002 | 23 | 16 | 13 | 0.739 | 0.724 |
-| 9 | Sea-Kay | 5.723 | 17.295 | 42 | 20 | 11 | 2.452 | 0.497 |
-| 10 | possibility-storm | 5.662 | 7.538 | 10 | 10 | 8 | 0.000 | 0.883 |
+| 5 | Izzle42 | 6.902 | 11.133 | 20 | 13 | 10 | 0.700 | 0.689 |
+| 6 | ThePrimalPrime | 6.690 | 13.000 | 13 | 13 | 13 | 0.000 | 1.000 |
+| 7 | Dryad of the Cycle | 6.605 | 13.174 | 21 | 14 | 12 | 0.524 | 0.744 |
+| 8 | possibility-storm | 6.400 | 8.372 | 10 | 10 | 8 | 0.000 | 0.925 |
+| 9 | Lucassis | 6.353 | 14.716 | 23 | 16 | 13 | 0.739 | 0.750 |
+| 10 | Sea-Kay | 5.662 | 17.502 | 42 | 20 | 11 | 2.452 | 0.508 |
 
-**Career total (unweighted):** ChesseTheWasp, SuperYahoo, Sea-Kay, AurebeshX, yumyum36. See `output/ranking_report.md` for the full tables.
+**Career total (unweighted):** ChesseTheWasp, SuperYahoo, AurebeshX, Sea-Kay, yumyum36. See `output/ranking_report.md` for the full tables.
 
 ## How it works
 
 1. **Normalize deck identity.** Split the `Decklist` field on `|`, trim whitespace, lowercase, and sort the three cards. The source lists are already canonical, but this prevents ordering or capitalization from creating false novelty.
 2. **Count prior uses.** For each submission, count submissions of the same normalized deck in strictly earlier calendar months by any player. Same-month submissions do not count as prior uses.
-3. **Assign deck novelty.** A deck's debut month is worth one unit of novelty credit, split equally among the *k* players who submitted that deck in its debut month. A later submission is worth `1 / (1 + prior_uses)`.
+3. **Assign deck novelty.** A solo debut is worth 1.0. A joint debut is worth 1.5 in total, split equally among the *k* players who submitted that deck in its debut month. A later submission is worth `1 / (prior_uses + current_month_submissions)`.
 4. **Score players with a 12-month half-life.** Each submission gets `w = 0.5 ** (months_ago / 12)`. The main score is a conservative weighted total:
 
    ```text
@@ -63,7 +63,7 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 
 ### Why split debut credit?
 
-If ten players submit the same brand-new deck in the same month, giving each a full first-ever point would reward copying. Splitting the debut month's one unit of credit keeps the total first-credit for each deck at exactly 1.0. Only 6.8% of decks had more than one debut-month submitter, so this is a small correction, but it makes the ranking more defensible.
+If ten players submit the same brand-new deck in the same month, giving each a full first-ever point would reward copying. A solo debut stays at 1.0; a joint debut is worth 1.5 in total, split equally. That gives co-discoverers a modest boost without letting a large group create unbounded credit. Only 6.8% of decks had more than one debut-month submitter, so this is a small correction, but it makes the ranking more defensible.
 
 ## Files
 
