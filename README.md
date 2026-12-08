@@ -1,16 +1,16 @@
-# 3 Card Blind — Player Innovation Ranking
+# The Unofficial 3CB Whimsy Ranking
 
-This project turns the [3 Card Blind Tableau Public workbook](https://public.tableau.com/workbooks/3CardBlind.twb) into a player innovation ranking.
+This project turns the [3 Card Blind Tableau Public workbook](https://public.tableau.com/workbooks/3CardBlind.twb) into a player whimsy ranking.
 
-A **submission** is one player's three-card deck in one league-month. A deck is innovative when few earlier-month submissions used the exact same three-card list. Players rise by submitting novel decks; months they miss after their first submission are scored as zero.
+A **submission** is one player's three-card deck in one league-month. A deck is whimsical when few earlier-month submissions used the exact same three-card list. Players rise by submitting novel decks; months they miss after their first submission are scored as zero.
 
-## Explore the rankings
+## Explore the whimsy
 
-The interactive explorer is in [`docs/`](docs/) and is ready to publish with GitHub Pages. It uses the barbuz night palette and Bricolage/JetBrains Mono type system, with 3 Card Blind's triangle mark and a cool blue accent. It includes:
+The interactive explorer is in [`docs/`](docs/) and is ready to publish with GitHub Pages. It uses the barbuz night palette and Bricolage/JetBrains Mono type system, with 3 Card Blind's triangle mark, a cool blue base, and a sparing hot-pink whimsy accent. It includes:
 
-- 12-month, career-total, monthly-rate, and influence rankings
+- 12-month, career-total, monthly-rate, and influence whimsy rankings
 - Search and league-tier filters
-- Player cards with novelty profiles and full submission histories
+- Player cards with whimsy profiles and full submission histories
 - Shareable player card links (`?player=<id>`)
 
 To publish it, make the repository public, then open **Settings → Pages**, set **Source** to **Deploy from a branch**, choose **Branch: `main`** and **Folder: `/docs`**, and save. The site will be available at:
@@ -101,7 +101,7 @@ The first script downloads `3CardBlind.twb`, unpacks its Hyper extracts into `wb
 
 ## Caveats
 
-- **Exact deck identity.** A one-card change makes a new deck. This matches the brief's "that deck" wording, but small substitutions count as innovation.
+- **Exact deck identity.** A one-card change makes a new deck. This matches the brief's "that deck" wording, but small substitutions count as whimsy.
 - **Missed months.** The monthly window uses the months in which the league had submissions. A month with submissions but none from the player is a zero, so gaps and inactivity are penalized. Months before the first submission are excluded; the workbook does not show league membership before that first submission.
 - **Recency choice.** The 12-month half-life is a deliberate current-form choice. The career view is unweighted and rewards early pioneers because the card pool was smaller.
 - **Weighted uncertainty.** The weighted standard error assumes independent monthly observations with common variance. That is a conservative approximation, not an exact confidence interval.

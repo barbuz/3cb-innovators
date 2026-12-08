@@ -104,7 +104,7 @@
         columns: [
           { key: "rank", label: "#", type: "rank", value: (p) => p.rank, sortable: true, defaultDir: "asc", className: "col-rank" },
           { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
-          { key: "score", label: "12-month score", type: "score", value: (p) => p.score, format: 2, barMax: maxima.score, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
+          { key: "score", label: "Whimsy score", type: "score", value: (p) => p.score, format: 2, barMax: maxima.score, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
           { key: "careerScore", label: "Career", type: "number", value: (p) => p.careerScore, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "months", label: "Months", type: "number", value: (p) => p.months, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
@@ -122,8 +122,8 @@
         columns: [
           { key: "rank", label: "#", type: "rank", value: (p) => p.careerRank, sortable: true, defaultDir: "asc", className: "col-rank" },
           { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
-          { key: "score", label: "Career score", type: "score", value: (p) => p.careerScore, format: 2, barMax: maxima.careerScore, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
-          { key: "mainScore", label: "12-month", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
+          { key: "score", label: "Career whimsy", type: "score", value: (p) => p.careerScore, format: 2, barMax: maxima.careerScore, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
+          { key: "mainScore", label: "12-month whimsy", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "months", label: "Months", type: "number", value: (p) => p.months, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "missed", label: "Missed", type: "number", value: (p) => p.missedMonths, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
@@ -140,14 +140,14 @@
         columns: [
           { key: "rank", label: "#", type: "rank", value: (p) => p.rateRank, sortable: true, defaultDir: "asc", className: "col-rank" },
           { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
-          { key: "score", label: "Monthly avg", type: "score", value: (p) => p.avgNovelty, format: 3, barMax: 1, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
+          { key: "score", label: "Monthly whimsy", type: "score", value: (p) => p.avgNovelty, format: 3, barMax: 1, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
           { key: "months", label: "Months", type: "number", value: (p) => p.months, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "missed", label: "Missed", type: "number", value: (p) => p.missedMonths, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "debuts", label: "Debuts", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "soloDebuts", label: "Solo", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "avgPrior", label: "Avg prior", type: "number", value: (p) => p.avgPrior, format: 2, sortable: true, defaultDir: "asc", className: "col-num col-optional" },
-          { key: "mainScore", label: "12-month score", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
+          { key: "mainScore", label: "12-month whimsy", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
         ],
       },
       influence: {
@@ -164,7 +164,7 @@
           { key: "missed", label: "Missed", type: "number", value: (p) => p.missedMonths, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
           { key: "debuts", label: "Debuts", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "soloDebuts", label: "Solo", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "mainScore", label: "12-month score", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
+          { key: "mainScore", label: "12-month whimsy", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
         ],
       },
     };
@@ -172,10 +172,10 @@
   }
 
   const VIEW_NOTES = {
-    main: "12-month half-life with a 95% lower bound. Missed league months after a player's first submission count as 0.",
-    career: "Unweighted monthly lower bound. Every month counts equally; missed months are 0.",
-    rate: "Average monthly novelty including zero months. Short, dense records lead.",
-    influence: "Total later uses of decks the player debuted. Measures reach, not just firsts.",
+    main: "Conservative 12-month whimsy. Missed league months count as zero.",
+    career: "Career-long whimsy with every month equal. Missed months are 0.",
+    rate: "Average monthly whimsy, zeros included. Short, dense records lead.",
+    influence: "Later uses of decks the player debuted. Reach, not just firsts.",
   };
 
   function formatCellValue(value, column) {
@@ -313,23 +313,23 @@
     if (!leader) return;
     container.innerHTML = `
       <div class="leader-top">
-        <span class="leader-kicker">Innovation leader</span>
+        <span class="leader-kicker">Most Whimsical Player</span>
         <span class="leader-rank">01</span>
       </div>
       <h2 class="leader-name">${escapeHTML(leader.name)}</h2>
       <p class="leader-group">${escapeHTML(leader.group)} · ${formatNumber(leader.submissions)} submissions</p>
       <div class="leader-score">
         <span>${formatNumber(leader.score, 2)}</span>
-        <small>innovation score</small>
+        <small>whimsy score</small>
       </div>
       <div class="leader-stats">
         <div><b>${formatNumber(leader.soloDebuts)}</b><span>solo debuts</span></div>
         <div><b>${formatNumber(leader.debuts)}</b><span>debut decks</span></div>
         <div><b>${formatNumber(leader.avgPrior, 2)}</b><span>avg prior uses</span></div>
       </div>
-      <p class="leader-note">${formatNumber(leader.soloDebuts)} solo discoveries across ${formatNumber(leader.submissions)} submissions — first to ${formatNumber(leader.debuts)} decks. ${formatNumber(leader.months)} tracked months, ${formatNumber(leader.missedMonths)} missed.</p>
+      <p class="leader-note">Peak whimsy: ${formatNumber(leader.soloDebuts)} solo discoveries across ${formatNumber(leader.submissions)} submissions — first to ${formatNumber(leader.debuts)} decks. ${formatNumber(leader.months)} tracked months, ${formatNumber(leader.missedMonths)} missed.</p>
       <a class="text-link" href="?player=${leader.id}" data-player="${leader.id}">View player card →</a>
-      <div class="leader-stamp" aria-hidden="true">#1<br>12-MONTH</div>
+      <div class="leader-stamp" role="img" aria-label="Most Whimsical Player" title="Most Whimsical Player"><span>MWP</span><small>most whimsical</small></div>
     `;
   }
 
@@ -376,7 +376,7 @@
   }
 
   function renderDrawerHeader(player) {
-    const rankLabel = player.rank ? `#${player.rank} innovation` : "Unranked";
+    const rankLabel = player.rank ? `#${player.rank} whimsy` : "Unranked";
     $("#drawer-content").innerHTML = `
       <div class="drawer-header">
         <div class="drawer-rank">${escapeHTML(rankLabel)} · ${escapeHTML(player.tier)}</div>
@@ -386,8 +386,8 @@
       </div>
       <div class="drawer-body">
         <div class="drawer-stats">
-          <div class="drawer-stat"><b>${formatNumber(player.score, 2)}</b><span>12-month score</span></div>
-          <div class="drawer-stat"><b>${formatNumber(player.careerScore, 2)}</b><span>career score</span></div>
+          <div class="drawer-stat"><b>${formatNumber(player.score, 2)}</b><span>whimsy score</span></div>
+          <div class="drawer-stat"><b>${formatNumber(player.careerScore, 2)}</b><span>career whimsy</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.submissions)}</b><span>submissions</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.months)}</b><span>months tracked</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.missedMonths)}</b><span>missed months</span></div>
@@ -400,9 +400,9 @@
           <div class="drawer-stat"><b>${formatNumber(player.laterUses)}</b><span>later uses</span></div>
         </div>
         <div class="drawer-section">
-          <h3>Novelty profile</h3>
+          <h3>Whimsy profile</h3>
           <div class="novelty-strip" id="novelty-strip"><span class="drawer-empty">Loading submissions…</span></div>
-          <p class="chart-caption">Each bar is one submission; height is its novelty weight. Light blue = debut, deep blue = solo debut. Missed months after the first submission count as 0 in the score.</p>
+          <p class="chart-caption">Each bar is one submission; height is its whimsy weight. Light blue = debut, <span class="whimsy-note">pink = solo debut</span>. Missed months after the first submission count as 0 in the score.</p>
         </div>
         <div class="drawer-section">
           <h3>Submissions</h3>
@@ -475,6 +475,15 @@
       url.searchParams.set("player", String(playerId));
     }
     history.replaceState(null, "", url);
+  }
+
+  function playerShareUrl(playerId) {
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set("player", String(playerId));
+    if (state.view !== "main") url.searchParams.set("view", state.view);
+    return url.toString();
   }
 
   async function openPlayer(playerId) {
@@ -613,8 +622,8 @@
 
     $("#drawer-content").addEventListener("click", (event) => {
       const trigger = event.target.closest("[data-copy-player-link]");
-      if (!trigger) return;
-      copyText(window.location.href, "Player link copied");
+      if (!trigger || !state.selectedPlayer) return;
+      copyText(playerShareUrl(state.selectedPlayer.id), "Player link copied");
     });
 
     $("#drawer-close").addEventListener("click", hideDrawer);

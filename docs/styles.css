@@ -1,4 +1,4 @@
-/* 3CB Innovators — 3 Card Blind community styling, built with the barbuz night face. */
+/* 3CB Whimsy — 3 Card Blind community styling, built with the barbuz night face. */
 
 :root {
   color-scheme: dark;
@@ -19,6 +19,9 @@
   --ice-bright: #b9cdff;
   --ice-soft: rgba(143, 179, 255, 0.14);
   --ice-line: rgba(143, 179, 255, 0.36);
+  --pink: #ff4fa3;
+  --pink-bright: #ff8cc7;
+  --pink-soft: rgba(255, 79, 163, 0.16);
   --danger: #f87171;
   --success: #22c55e;
   --font-display: "Bricolage Grotesque", system-ui, sans-serif;
@@ -184,7 +187,7 @@ button {
   height: 2rem;
   flex: 0 0 auto;
   place-items: center;
-  color: var(--ice);
+  color: var(--pink);
 }
 
 .brand-mark svg {
@@ -365,7 +368,7 @@ main {
 .tri-3 { --w: 180px; --c: rgba(143, 179, 255, 0.11); bottom: 4%; left: -2%; transform: rotate(16deg); }
 .tri-4 { --w: 66px; --c: rgba(61, 123, 255, 0.22); right: 17%; bottom: 16%; transform: rotate(-6deg); }
 .tri-5 { --w: 48px; --c: rgba(143, 179, 255, 0.16); top: 53%; left: 43%; transform: rotate(20deg); }
-.tri-6 { --w: 38px; --c: rgba(61, 123, 255, 0.16); top: 10%; left: 49%; transform: rotate(8deg); }
+.tri-6 { --w: 38px; --c: rgba(255, 79, 163, 0.42); top: 10%; left: 49%; transform: rotate(8deg); }
 
 .hero-copy {
   position: relative;
@@ -396,15 +399,39 @@ main {
 .hero h1 {
   margin: 0 0 1.5rem;
   font-family: var(--font-display);
-  font-size: clamp(4.4rem, 10vw, 9.4rem);
+  font-size: clamp(3.8rem, 8.2vw, 8.4rem);
   font-weight: 800;
   line-height: 0.84;
   letter-spacing: -0.065em;
 }
 
+.hero-title-small {
+  display: block;
+  margin-bottom: 0.16em;
+  color: var(--ink-2);
+  font-size: 0.34em;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
 .hero h1 em {
-  color: var(--ice);
+  position: relative;
+  color: var(--pink);
   font-style: normal;
+  text-shadow: 0 0 34px rgba(255, 79, 163, 0.24);
+}
+
+.hero h1 em::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0.02em;
+  left: 0;
+  height: 0.055em;
+  background: var(--pink);
+  opacity: 0.55;
+  transform: rotate(-1deg);
 }
 
 .lede {
@@ -529,7 +556,7 @@ main {
 }
 
 .leader-kicker {
-  color: var(--ice);
+  color: var(--pink);
   font-family: var(--font-mono);
   font-size: 0.62rem;
   letter-spacing: 0.16em;
@@ -635,19 +662,35 @@ main {
   position: absolute;
   right: 1.4rem;
   bottom: 1.4rem;
-  display: grid;
-  width: 72px;
-  height: 72px;
-  place-items: center;
-  color: var(--ice);
-  border: 1px solid var(--ice);
+  display: flex;
+  width: 84px;
+  height: 84px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  color: var(--pink);
+  background: var(--pink-soft);
+  border: 1px solid var(--pink);
   border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(255, 79, 163, 0.05), 0 0 28px rgba(255, 79, 163, 0.18);
   font-family: var(--font-mono);
-  font-size: 0.58rem;
-  line-height: 1.2;
+  line-height: 1.1;
   letter-spacing: 0.1em;
   text-align: center;
-  transform: rotate(12deg);
+  transform: rotate(10deg);
+}
+
+.leader-stamp span {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.leader-stamp small {
+  color: var(--pink-bright);
+  font-size: 0.4rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .leader-skeleton {
@@ -786,6 +829,14 @@ main {
   margin-right: 0.5rem;
   background: var(--ice);
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.section-index--whimsy {
+  color: var(--pink);
+}
+
+.section-index--whimsy::before {
+  background: var(--pink);
 }
 
 .section h2 {
@@ -1501,7 +1552,7 @@ code {
   width: 0.55rem;
   height: 0.5rem;
   margin-right: 0.45rem;
-  background: var(--ice);
+  background: var(--pink);
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
@@ -1732,7 +1783,8 @@ code {
 }
 
 .novelty-bar.is-solo {
-  background: var(--blue-bright);
+  background: var(--pink);
+  border: 1px solid var(--pink-bright);
 }
 
 .sub-list {
@@ -1821,8 +1873,12 @@ code {
 
 .tag-solo {
   color: var(--bg);
-  background: var(--blue-bright);
-  border-color: var(--blue-bright);
+  background: var(--pink);
+  border-color: var(--pink);
+}
+
+.whimsy-note {
+  color: var(--pink);
 }
 
 .tag-copied {
@@ -2097,6 +2153,16 @@ code {
 
   .leader-stats {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .leader-note {
+    max-width: 100%;
+    padding-right: 5rem;
+  }
+
+  .leader-stamp {
+    width: 72px;
+    height: 72px;
   }
 
   .stat-strip {

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build a player innovation ranking for the 3 Card Blind Tableau workbook.
+"""Build a player whimsy ranking for the 3 Card Blind Tableau workbook.
 
 A submission is one player's three-card deck in one league-month. A deck is
-considered innovative when few earlier-month submissions used the exact same
+considered whimsical when few earlier-month submissions used the exact same
 three-card list. The player ranking aggregates those per-deck novelty weights.
 
 Usage:
@@ -550,7 +550,7 @@ def write_report(
     one_sub_count = int((players["submissions"] == 1).sum())
 
     lines = [
-        "# 3 Card Blind — Player Innovation Ranking",
+        "# The Unofficial 3CB Whimsy Ranking",
         "",
         f"Data snapshot: **{len(submissions):,} submissions** from "
         f"**{submissions['player_id'].nunique():,} players** across "
@@ -565,9 +565,9 @@ def write_report(
         "Each row in the source data is a player-month submission of a three-card deck. "
         "For every submission I count how many earlier-month submissions used the exact "
         "same three-card list. A deck that had never appeared before is maximally "
-        "innovative; a deck that had already been submitted many times is not.",
+        "whimsical; a deck that had already been submitted many times is not.",
         "",
-        "- **Deck novelty.** A solo debut is worth `1.0`. A joint debut is worth "
+        "- **Deck whimsy.** A solo debut is worth `1.0`. A joint debut is worth "
         "`1.5` in total, split equally among everyone who submitted that deck in its "
         "debut month. A later submission is worth "
         "`1 / (prior_uses + current_month_submissions)`, where `prior_uses` counts "
@@ -576,7 +576,7 @@ def write_report(
         "- **Monthly timeline.** From a player's first submission month through the "
         "latest data month, every month is one observation. A month with no submission "
         "scores `0`; months before the player's first submission are excluded.",
-        "- **Main innovation score.** The primary score is a 12-month weighted lower "
+        "- **Main whimsy score.** The primary score is a 12-month weighted lower "
         "bound over those monthly observations: "
         "`sum(w_m * monthly_score_m) - 1.645 * SD(monthly_score_m) * sqrt(sum(w_m^2))`, "
         "where `w_m = 0.5 ** (months_ago / 12)` and `monthly_score_m` is the month's "
@@ -588,7 +588,7 @@ def write_report(
         f"That leaves **{len(qualified):,} qualified players** out of "
         f"{len(players):,}.",
         "",
-        "## Innovation ranking (12-month half-life, missed months = 0, top 25)",
+        "## Whimsy ranking (12-month half-life, missed months = 0, top 25)",
         "",
         "The primary ranking scores each player on a monthly timeline. A month with no "
         "submission is a zero, so gaps and inactivity reduce the score; months before "
@@ -612,8 +612,8 @@ def write_report(
             [
                 "Rank",
                 "Player",
-                "12-month score",
-                "Career score",
+                "12-month whimsy",
+                "Career whimsy",
                 "Submissions",
                 "Months",
                 "Missed",
@@ -628,7 +628,7 @@ def write_report(
         "",
         "This is the all-time view over the same monthly window: every month counts "
         "equally, and missed months are zeros. It rewards early pioneers and long "
-        "careers; the 12-month score is the main ranking.",
+        "careers; the 12-month whimsy is the main ranking.",
         "",
         _markdown_table(
             top_career,
@@ -647,8 +647,8 @@ def write_report(
             [
                 "Rank",
                 "Player",
-                "Career score",
-                "12-month score",
+                "Career whimsy",
+                "12-month whimsy",
                 "Submissions",
                 "Months",
                 "Missed",
@@ -658,11 +658,11 @@ def write_report(
             ],
         ),
         "",
-        f"## Highest monthly innovation average (top 10, minimum {MIN_SUBMISSIONS} submissions)",
+        f"## Highest monthly whimsy average (top 10, minimum {MIN_SUBMISSIONS} submissions)",
         "",
-        "This view ranks by average monthly novelty from first submission through the "
+        "This view ranks by average monthly whimsy from first submission through the "
         "latest data month, with missed months as 0. It favors short, dense records; "
-        "the 12-month score remains the main ranking.",
+        "the 12-month whimsy remains the main ranking.",
         "",
         _markdown_table(
             top_rate,
@@ -686,7 +686,7 @@ def write_report(
                 "Submissions",
                 "Debut decks",
                 "Solo debuts",
-                "12-month score",
+                "12-month whimsy",
             ],
         ),
         "",
@@ -696,15 +696,15 @@ def write_report(
         "records. ThePrimalPrime has 13 debut decks in 13 active months, but the "
         "41-month window contains 28 missed months, so the main score is 4.35 and the "
         "rank is 26. AurebeshX has 22 submissions across 51 league months with 29 "
-        "missed, so the 12-month score is 0.84 (rank 221) even though the career score "
+        "missed, so the 12-month whimsy is 0.84 (rank 221) even though the career whimsy "
         "of 13.91 ranks 8th. SuperYahoo, by contrast, submitted in all 30 months of "
         "their window and ranks 2nd. The monthly rate view is the purest expression of "
         "the zero rule, but it favors short records: H2ph is 3-for-3 and ranks 2nd on "
-        "rate, yet 68th on the 12-month score because three months is thin evidence.",
+        "rate, yet 68th on the 12-month whimsy because three months is thin evidence.",
         "",
         "## Most influential pioneers (top 10)",
         "",
-        "Innovation is not only about being first; it is also about changing the "
+        "Whimsy is not only about being first; it is also about changing the "
         "metagame. This table counts later submissions of decks a player was first to "
         "submit. It uses the same qualified-player pool.",
         "",
@@ -722,7 +722,7 @@ def write_report(
                 "Decks pioneered",
                 "Later uses of those decks",
                 "Submissions",
-                "12-month score",
+                "12-month whimsy",
             ],
         ),
         "",
@@ -732,7 +732,7 @@ def write_report(
         f"eligible to appear. The current cutoff is {MIN_SUBMISSIONS} submissions, which "
         f"leaves {len(qualified):,} ranked players. Lowering it to 1 would admit "
         f"{one_sub_count:,} one-submission players, whose scores are not evidence of a "
-        "repeatable innovation record.",
+        "repeatable whimsy record.",
         "",
         threshold_table,
         "",
@@ -740,7 +740,7 @@ def write_report(
         f"{'unchanged' if top10_stable else 'not stable'}. The practical effect is "
         f"mostly on the size and noise of the mid-table: {one_sub_count:,} players "
         "have exactly one submission, and their scores are not evidence of a repeatable "
-        "innovation record.",
+        "whimsy record.",
         "",
         "",
         "## Most-submitted decks (top 10)",
@@ -790,20 +790,20 @@ def write_report(
         "`w = 0.5 ** (months_ago / 12)`. The main score is the 95% one-sided lower "
         "bound on the weighted monthly sum. For independent months with common "
         "variance, the standard error is `SD(monthly_score) * sqrt(sum(w^2))`; the "
-        "effective sample size is `(sum(w)^2) / sum(w^2)`. The career score uses the "
+        "effective sample size is `(sum(w)^2) / sum(w^2)`. The career whimsy uses the "
         "unweighted `sum(monthly_score) - 1.645 * SD(monthly_score) * sqrt(months)`.",
         "5. **Tie-breakers.** Ties are broken by solo debut count, total debut count, "
         "weighted monthly average, submission count, then username. The career view "
         "uses the unweighted monthly average; the rate view uses monthly average first.",
         "6. **League tier.** Each player's tier is the first word of their most recent "
         "league group. It reflects where the player is now, not their most frequent "
-        "group or an innovation-based promotion.",
+        "group or a whimsy-based promotion.",
         "",
         "## Caveats and design choices",
         "",
         "- **Exact deck identity.** Two decks that differ by even one card are treated "
         "as different decks. This matches the brief's 'that deck' wording, but it means "
-        "small card substitutions count as innovation.",
+        "small card substitutions count as whimsy.",
         "- **Same-month co-discovery.** If several players submit the same new deck in "
         "the same month, the joint debut's 1.5 total credit is split equally rather "
         "than given in full to each player. Solo debuts remain worth 1.0, so a solo "
@@ -863,7 +863,7 @@ def write_charts(players: pd.DataFrame) -> None:
         fig, ax = plt.subplots(figsize=(11, 7))
         colors = plt.cm.viridis(np.linspace(0.15, 0.85, len(top)))
         bars = ax.barh(top["username"], top[score], color=colors, height=0.72)
-        ax.set_xlabel("Innovation score (95% lower bound on monthly novelty)")
+        ax.set_xlabel("Whimsy score (95% lower bound on monthly whimsy)")
         ax.set_title(title, loc="left", fontsize=15, fontweight="bold")
         ax.spines[["top", "right"]].set_visible(False)
         ax.grid(axis="x", alpha=0.25, linewidth=0.8)
@@ -1051,7 +1051,7 @@ def main() -> None:
         f"and {len(decks):,} decks."
     )
     print(f"Qualified players (>= {MIN_SUBMISSIONS} submissions): {len(qualified):,}")
-    print("\nTop 10 innovation (12-month half-life, missed months = 0):")
+    print("\nTop 10 whimsy (12-month half-life, missed months = 0):")
     print(
         qualified.sort_values("rank")
         .head(10)[
