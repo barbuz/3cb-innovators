@@ -116,17 +116,17 @@ def normalize_deck(decklist: str) -> str:
 
 
 def add_prior_use_counts(submissions: pd.DataFrame) -> pd.DataFrame:
-    """Count earlier-month uses and assign novelty with split debut credit.
+    """Count earlier-month uses and assign novelty with split novel-deck credit.
 
     Sorting by deck and month makes cumulative row counts equal to the number
     of prior submissions. Subtracting the within-month cumulative count removes
     same-month submissions, because the prompt defines "previous months".
 
-    A solo debut is worth 1.0. A joint debut is worth 1.5 in total, split
-    equally among the players who submitted that deck in its debut month. This
+    A solo novel deck is worth 1.0. A joint novel deck is worth 1.5 in total,
+    split equally among the players who submitted that deck in its first month. This
     gives co-discoverers a modest bonus without letting a large group create
     unbounded credit. Later submissions are diluted by everyone who submitted
-    the same deck that month, so a copy is never worth more than a joint debut.
+    the same deck that month, so a copy is never worth more than a joint novel deck.
     """
     frame = submissions.copy()
     frame["deck_norm"] = frame["decklist"].map(normalize_deck)
@@ -567,9 +567,9 @@ def write_report(
         "same three-card list. A deck that had never appeared before is maximally "
         "whimsical; a deck that had already been submitted many times is not.",
         "",
-        "- **Deck whimsy.** A solo debut is worth `1.0`. A joint debut is worth "
+        "- **Deck whimsy.** A solo novel deck is worth `1.0`. A joint novel deck is worth "
         "`1.5` in total, split equally among everyone who submitted that deck in its "
-        "debut month. A later submission is worth "
+        "first month. A later submission is worth "
         "`1 / (prior_uses + current_month_submissions)`, where `prior_uses` counts "
         "submissions of the same deck in strictly earlier months and "
         "`current_month_submissions` includes the submission itself.",
@@ -617,8 +617,8 @@ def write_report(
                 "Submissions",
                 "Months",
                 "Missed",
-                "Debut decks",
-                "Solo debuts",
+                "Novel decks",
+                "Solo novel decks",
                 "Monthly avg",
                 "Avg prior uses",
             ],
@@ -652,8 +652,8 @@ def write_report(
                 "Submissions",
                 "Months",
                 "Missed",
-                "Debut decks",
-                "Solo debuts",
+                "Novel decks",
+                "Solo novel decks",
                 "Monthly avg",
             ],
         ),
@@ -684,8 +684,8 @@ def write_report(
                 "Months",
                 "Missed",
                 "Submissions",
-                "Debut decks",
-                "Solo debuts",
+                "Novel decks",
+                "Solo novel decks",
                 "12-month whimsy",
             ],
         ),
@@ -693,7 +693,7 @@ def write_report(
         "## What the missed-month rule changes",
         "",
         "The zero rule separates sustained participation from sparse hit-and-run "
-        "records. ThePrimalPrime has 13 debut decks in 13 active months, but the "
+        "records. ThePrimalPrime has 13 novel decks in 13 active months, but the "
         "41-month window contains 28 missed months, so the main score is 4.35 and the "
         "rank is 26. AurebeshX has 22 submissions across 51 league months with 29 "
         "missed, so the 12-month whimsy is 0.84 (rank 221) even though the career whimsy "
@@ -776,13 +776,13 @@ def write_report(
         "`prior_uses` is the number of rows for the same deck in earlier months. "
         "Same-month submissions do not count as prior uses, following the brief's "
         "wording.",
-        "3. **Per-deck novelty.** A solo debut is worth 1.0. A joint debut is worth "
+        "3. **Per-deck novelty.** A solo novel deck is worth 1.0. A joint novel deck is worth "
         "1.5 in total, split equally among the k players who submitted it that month. "
         "A later submission is worth `1 / (prior_uses + current_month_submissions)`: "
         "for example, 0.5 after one earlier-month use if submitted alone that month, "
         "or 0.1 if nine other players also submit it that month. This keeps the best "
         "single-submission score at 1.0, gives joint discoverers a modest bonus, and "
-        "prevents later copies from being worth more than a joint debut.",
+        "prevents later copies from being worth more than a joint novel deck.",
         "4. **Monthly player aggregation.** For each player, the timeline runs from "
         "their first submission month through the latest data month. A month with a "
         "submission has that submission's novelty; a month without one has novelty 0. "
@@ -792,7 +792,7 @@ def write_report(
         "variance, the standard error is `SD(monthly_score) * sqrt(sum(w^2))`; the "
         "effective sample size is `(sum(w)^2) / sum(w^2)`. The career whimsy uses the "
         "unweighted `sum(monthly_score) - 1.645 * SD(monthly_score) * sqrt(months)`.",
-        "5. **Tie-breakers.** Ties are broken by solo debut count, total debut count, "
+        "5. **Tie-breakers.** Ties are broken by solo novel deck count, total novel deck count, "
         "weighted monthly average, submission count, then username. The career view "
         "uses the unweighted monthly average; the rate view uses monthly average first.",
         "6. **League tier.** Each player's tier is the first word of their most recent "
@@ -805,10 +805,10 @@ def write_report(
         "as different decks. This matches the brief's 'that deck' wording, but it means "
         "small card substitutions count as whimsy.",
         "- **Same-month co-discovery.** If several players submit the same new deck in "
-        "the same month, the joint debut's 1.5 total credit is split equally rather "
-        "than given in full to each player. Solo debuts remain worth 1.0, so a solo "
-        f"debut is still the best single-submission score. Only {co_discovery_share:.1%} "
-        "of decks had more than one debut-month submitter.",
+        "the same month, the joint novel deck's 1.5 total credit is split equally rather "
+        "than given in full to each player. Solo novel decks remain worth 1.0, so a solo "
+        f"novel deck is still the best single-submission score. Only {co_discovery_share:.1%} "
+        "of decks had more than one submitter in their first month.",
         "- **Missed months.** The monthly window uses the months in which the league "
         "had submissions. A month with submissions but none from the player is a zero, "
         "so inactivity is penalized. Months before the player's first submission are "
@@ -835,15 +835,15 @@ def write_report(
         "counts and novelty weights.",
         "- `output/decks.csv` — one row per distinct deck, with first appearance, "
         "reuse counts, and first submitter(s).",
-        "- `output/monthly_summary.csv` — submissions, unique decks, and debut "
+        "- `output/monthly_summary.csv` — submissions, unique decks, and novel "
         "share by month.",
         "- `output/top_innovators.png` and `output/top_career_innovators.png` — charts.",
         "",
-        f"At the deck level, {submissions['deck_norm'].nunique():,} decks debuted "
-        f"across {debut_submissions:,} debut-month submissions ({debut_share:.1%} of "
-        f"all submissions). Of those, {solo_debut_count:,} were solo debuts. Total "
-        f"debut credit is {debut_credit_total:,.0f}: 1.0 for each solo debut and 1.5 "
-        "for each joint-debut deck in total. The median submission had "
+        f"At the deck level, {submissions['deck_norm'].nunique():,} decks first appeared "
+        f"across {debut_submissions:,} first-month submissions ({debut_share:.1%} of "
+        f"all submissions). Of those, {solo_debut_count:,} were solo novel decks. Total "
+        f"novel-deck credit is {debut_credit_total:,.0f}: 1.0 for each solo novel deck and 1.5 "
+        "for each joint novel deck in total. The median submission had "
         f"{median_prior_label}.",
         "",
     ]
@@ -873,7 +873,7 @@ def write_charts(players: pd.DataFrame) -> None:
         for bar, (_, row) in zip(bars, top.iterrows()):
             label = (
                 f"{row[score]:.1f}  "
-                f"({int(row['debut_decks'])} debuts / "
+                f"({int(row['debut_decks'])} novel / "
                 f"{int(row['submissions'])} subs)"
             )
             ax.text(

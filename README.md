@@ -40,7 +40,7 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 
 ## Headline ranking (12-month half-life, missed months = 0, minimum 2 submissions)
 
-| Rank | Player | 12-month score | Career score | Subs | Months | Missed | Debut decks | Solo debuts | Monthly avg |
+| Rank | Player | 12-month score | Career score | Subs | Months | Missed | Novel decks | Solo novel decks | Monthly avg |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | Storm Crow Go | 8.909 | 12.000 | 12 | 12 | 0 | 12 | 12 | 1.000 |
 | 2 | SuperYahoo | 7.903 | 17.781 | 30 | 30 | 0 | 17 | 16 | 0.700 |
@@ -59,7 +59,7 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 
 1. **Normalize deck identity.** Split the `Decklist` field on `|`, trim whitespace, lowercase, and sort the three cards. The source lists are already canonical, but this prevents ordering or capitalization from creating false novelty.
 2. **Count prior uses.** For each submission, count submissions of the same normalized deck in strictly earlier calendar months by any player. Same-month submissions do not count as prior uses.
-3. **Assign deck novelty.** A solo debut is worth 1.0. A joint debut is worth 1.5 in total, split equally among the *k* players who submitted that deck in its debut month. A later submission is worth `1 / (prior_uses + current_month_submissions)`.
+3. **Assign deck novelty.** A solo novel deck is worth 1.0. A joint novel deck is worth 1.5 in total, split equally among the *k* players who submitted that deck in its first month. A later submission is worth `1 / (prior_uses + current_month_submissions)`.
 4. **Build the monthly timeline.** The workbook has one submission per player per league-month. From a player's first submission month through the latest data month, every league month is one observation. A month with submissions but none from the player scores `0`; months before the first submission are excluded.
 5. **Score with a 12-month half-life.** Each month gets `w = 0.5 ** (months_ago / 12)`. The main score is a conservative weighted total over monthly observations:
 
@@ -69,11 +69,11 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 
    `monthly_score` is the month's novelty or 0. The standard error uses every month, including zero months. The effective sample size is `(sum(w)^2) / sum(w^2)`.
 6. **Keep a career view.** The unweighted `sum(monthly_score) - 1.645 * SD(monthly_score) * sqrt(months)` is shown as a secondary career ranking over the same window.
-7. **Rank.** Ties are broken by solo debut count, total debut count, weighted monthly average, submission count, then username. The career view uses unweighted monthly average; the rate view uses monthly average first. Players with one submission appear in the CSV but are not ranked by default.
+7. **Rank.** Ties are broken by solo novel deck count, total novel deck count, weighted monthly average, submission count, then username. The career view uses unweighted monthly average; the rate view uses monthly average first. Players with one submission appear in the CSV but are not ranked by default.
 
-### Why split debut credit?
+### Why split novel-deck credit?
 
-If ten players submit the same brand-new deck in the same month, giving each a full first-ever point would reward copying. A solo debut stays at 1.0; a joint debut is worth 1.5 in total, split equally. That gives co-discoverers a modest boost without letting a large group create unbounded credit. Only 6.8% of decks had more than one debut-month submitter, so this is a small correction, but it makes the ranking more defensible.
+If ten players submit the same brand-new deck in the same month, giving each a full first-ever point would reward copying. A solo novel deck stays at 1.0; a joint novel deck is worth 1.5 in total, split equally. That gives co-discoverers a modest boost without letting a large group create unbounded credit. Only 6.8% of decks had more than one submitter in their first month, so this is a small correction, but it makes the ranking more defensible.
 
 ## Files
 
@@ -84,7 +84,7 @@ If ten players submit the same brand-new deck in the same month, giving each a f
 - `output/player_innovation_ranking.csv` — one row per player with ranks and all supporting metrics.
 - `output/submissions_scored.csv` — one row per submission with prior-use counts and novelty weights.
 - `output/decks.csv` — one row per distinct deck with first appearance, reuse counts, and first submitter(s).
-- `output/monthly_summary.csv` — submissions, unique decks, and debut share by month.
+- `output/monthly_summary.csv` — submissions, unique decks, and novel share by month.
 - `output/top_innovators.png` — 12-month top 15 chart.
 - `output/top_career_innovators.png` — career-total top 15 chart.
 - `data/submissions_raw.csv` — the extracted submission table before scoring (generated, not committed).

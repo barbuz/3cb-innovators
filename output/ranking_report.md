@@ -6,7 +6,7 @@ Data snapshot: **10,407 submissions** from **2,464 players** across **51 months 
 
 Each row in the source data is a player-month submission of a three-card deck. For every submission I count how many earlier-month submissions used the exact same three-card list. A deck that had never appeared before is maximally whimsical; a deck that had already been submitted many times is not.
 
-- **Deck whimsy.** A solo debut is worth `1.0`. A joint debut is worth `1.5` in total, split equally among everyone who submitted that deck in its debut month. A later submission is worth `1 / (prior_uses + current_month_submissions)`, where `prior_uses` counts submissions of the same deck in strictly earlier months and `current_month_submissions` includes the submission itself.
+- **Deck whimsy.** A solo novel deck is worth `1.0`. A joint novel deck is worth `1.5` in total, split equally among everyone who submitted that deck in its first month. A later submission is worth `1 / (prior_uses + current_month_submissions)`, where `prior_uses` counts submissions of the same deck in strictly earlier months and `current_month_submissions` includes the submission itself.
 - **Monthly timeline.** From a player's first submission month through the latest data month, every month is one observation. A month with no submission scores `0`; months before the player's first submission are excluded.
 - **Main whimsy score.** The primary score is a 12-month weighted lower bound over those monthly observations: `sum(w_m * monthly_score_m) - 1.645 * SD(monthly_score_m) * sqrt(sum(w_m^2))`, where `w_m = 0.5 ** (months_ago / 12)` and `monthly_score_m` is the month's novelty or 0. The standard error uses every month, including zero months.
 - **Career total.** The unweighted version, `sum(monthly_score_m) - 1.645 * SD(monthly_score_m) * sqrt(months)`, uses the same monthly window and is kept as a secondary view for long-run contribution.
@@ -16,7 +16,7 @@ Each row in the source data is a player-month submission of a three-card deck. F
 
 The primary ranking scores each player on a monthly timeline. A month with no submission is a zero, so gaps and inactivity reduce the score; months before the player's first submission are excluded.
 
-| Rank | Player | 12-month whimsy | Career whimsy | Submissions | Months | Missed | Debut decks | Solo debuts | Monthly avg | Avg prior uses |
+| Rank | Player | 12-month whimsy | Career whimsy | Submissions | Months | Missed | Novel decks | Solo novel decks | Monthly avg | Avg prior uses |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | Storm Crow Go | 8.909 | 12.000 | 12 | 12 | 0 | 12 | 12 | 1.000 | 0.000 |
 | 2 | SuperYahoo | 7.903 | 17.781 | 30 | 30 | 0 | 17 | 16 | 0.700 | 2.067 |
@@ -48,7 +48,7 @@ The primary ranking scores each player on a monthly timeline. A month with no su
 
 This is the all-time view over the same monthly window: every month counts equally, and missed months are zeros. It rewards early pioneers and long careers; the 12-month whimsy is the main ranking.
 
-| Rank | Player | Career whimsy | 12-month whimsy | Submissions | Months | Missed | Debut decks | Solo debuts | Monthly avg |
+| Rank | Player | Career whimsy | 12-month whimsy | Submissions | Months | Missed | Novel decks | Solo novel decks | Monthly avg |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | ChesseTheWasp | 17.842 | 6.359 | 31 | 39 | 8 | 17 | 17 | 0.567 |
 | 2 | SuperYahoo | 17.781 | 7.903 | 30 | 30 | 0 | 17 | 16 | 0.700 |
@@ -70,7 +70,7 @@ This is the all-time view over the same monthly window: every month counts equal
 
 This view ranks by average monthly whimsy from first submission through the latest data month, with missed months as 0. It favors short, dense records; the 12-month whimsy remains the main ranking.
 
-| Rank | Player | Monthly avg | Months | Missed | Submissions | Debut decks | Solo debuts | 12-month whimsy |
+| Rank | Player | Monthly avg | Months | Missed | Submissions | Novel decks | Solo novel decks | 12-month whimsy |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Storm Crow Go | 1.000 | 12 | 0 | 12 | 12 | 12 | 8.909 |
 | 2 | H2ph | 1.000 | 3 | 0 | 3 | 3 | 3 | 2.835 |
@@ -85,7 +85,7 @@ This view ranks by average monthly whimsy from first submission through the late
 
 ## What the missed-month rule changes
 
-The zero rule separates sustained participation from sparse hit-and-run records. ThePrimalPrime has 13 debut decks in 13 active months, but the 41-month window contains 28 missed months, so the main score is 4.35 and the rank is 26. AurebeshX has 22 submissions across 51 league months with 29 missed, so the 12-month whimsy is 0.84 (rank 221) even though the career whimsy of 13.91 ranks 8th. SuperYahoo, by contrast, submitted in all 30 months of their window and ranks 2nd. The monthly rate view is the purest expression of the zero rule, but it favors short records: H2ph is 3-for-3 and ranks 2nd on rate, yet 68th on the 12-month whimsy because three months is thin evidence.
+The zero rule separates sustained participation from sparse hit-and-run records. ThePrimalPrime has 13 novel decks in 13 active months, but the 41-month window contains 28 missed months, so the main score is 4.35 and the rank is 26. AurebeshX has 22 submissions across 51 league months with 29 missed, so the 12-month whimsy is 0.84 (rank 221) even though the career whimsy of 13.91 ranks 8th. SuperYahoo, by contrast, submitted in all 30 months of their window and ranks 2nd. The monthly rate view is the purest expression of the zero rule, but it favors short records: H2ph is 3-for-3 and ranks 2nd on rate, yet 68th on the 12-month whimsy because three months is thin evidence.
 
 ## Most influential pioneers (top 10)
 
@@ -140,15 +140,15 @@ For context, these are the decks that spread most widely. The first submitter(s)
 
 1. **Unit of analysis.** A submission is one player's deck in one league-month. The workbook's `Decklist` field identifies the three cards; I normalize whitespace, lowercase the names, and sort the cards so that ordering and capitalization cannot create false novelty.
 2. **Prior uses.** Submissions are grouped by normalized deck and month. `prior_uses` is the number of rows for the same deck in earlier months. Same-month submissions do not count as prior uses, following the brief's wording.
-3. **Per-deck novelty.** A solo debut is worth 1.0. A joint debut is worth 1.5 in total, split equally among the k players who submitted it that month. A later submission is worth `1 / (prior_uses + current_month_submissions)`: for example, 0.5 after one earlier-month use if submitted alone that month, or 0.1 if nine other players also submit it that month. This keeps the best single-submission score at 1.0, gives joint discoverers a modest bonus, and prevents later copies from being worth more than a joint debut.
+3. **Per-deck novelty.** A solo novel deck is worth 1.0. A joint novel deck is worth 1.5 in total, split equally among the k players who submitted it that month. A later submission is worth `1 / (prior_uses + current_month_submissions)`: for example, 0.5 after one earlier-month use if submitted alone that month, or 0.1 if nine other players also submit it that month. This keeps the best single-submission score at 1.0, gives joint discoverers a modest bonus, and prevents later copies from being worth more than a joint novel deck.
 4. **Monthly player aggregation.** For each player, the timeline runs from their first submission month through the latest data month. A month with a submission has that submission's novelty; a month without one has novelty 0. Months before the first submission are excluded. Each month gets `w = 0.5 ** (months_ago / 12)`. The main score is the 95% one-sided lower bound on the weighted monthly sum. For independent months with common variance, the standard error is `SD(monthly_score) * sqrt(sum(w^2))`; the effective sample size is `(sum(w)^2) / sum(w^2)`. The career whimsy uses the unweighted `sum(monthly_score) - 1.645 * SD(monthly_score) * sqrt(months)`.
-5. **Tie-breakers.** Ties are broken by solo debut count, total debut count, weighted monthly average, submission count, then username. The career view uses the unweighted monthly average; the rate view uses monthly average first.
+5. **Tie-breakers.** Ties are broken by solo novel deck count, total novel deck count, weighted monthly average, submission count, then username. The career view uses the unweighted monthly average; the rate view uses monthly average first.
 6. **League tier.** Each player's tier is the first word of their most recent league group. It reflects where the player is now, not their most frequent group or a whimsy-based promotion.
 
 ## Caveats and design choices
 
 - **Exact deck identity.** Two decks that differ by even one card are treated as different decks. This matches the brief's 'that deck' wording, but it means small card substitutions count as whimsy.
-- **Same-month co-discovery.** If several players submit the same new deck in the same month, the joint debut's 1.5 total credit is split equally rather than given in full to each player. Solo debuts remain worth 1.0, so a solo debut is still the best single-submission score. Only 6.8% of decks had more than one debut-month submitter.
+- **Same-month co-discovery.** If several players submit the same new deck in the same month, the joint novel deck's 1.5 total credit is split equally rather than given in full to each player. Solo novel decks remain worth 1.0, so a solo novel deck is still the best single-submission score. Only 6.8% of decks had more than one submitter in their first month.
 - **Missed months.** The monthly window uses the months in which the league had submissions. A month with submissions but none from the player is a zero, so inactivity is penalized. Months before the player's first submission are excluded; the workbook does not show league membership before that first submission.
 - **Recency choice.** The 12-month half-life is a deliberate current-form choice. The career view is unweighted and favors early pioneers because the card pool was smaller.
 - **Weighted uncertainty.** The weighted standard error assumes independent monthly observations with common variance. That is a conservative approximation, not an exact confidence interval; novelty is bounded and player behavior changes.
@@ -160,7 +160,7 @@ For context, these are the decks that spread most widely. The first submitter(s)
 - `output/player_innovation_ranking.csv` — one row per player, with ranks and all supporting metrics.
 - `output/submissions_scored.csv` — one row per submission, with prior-use counts and novelty weights.
 - `output/decks.csv` — one row per distinct deck, with first appearance, reuse counts, and first submitter(s).
-- `output/monthly_summary.csv` — submissions, unique decks, and debut share by month.
+- `output/monthly_summary.csv` — submissions, unique decks, and novel share by month.
 - `output/top_innovators.png` and `output/top_career_innovators.png` — charts.
 
-At the deck level, 4,439 decks debuted across 5,141 debut-month submissions (49.4% of all submissions). Of those, 4,137 were solo debuts. Total debut credit is 4,590: 1.0 for each solo debut and 1.5 for each joint-debut deck in total. The median submission had 1 prior use.
+At the deck level, 4,439 decks first appeared across 5,141 first-month submissions (49.4% of all submissions). Of those, 4,137 were solo novel decks. Total novel-deck credit is 4,590: 1.0 for each solo novel deck and 1.5 for each joint novel deck in total. The median submission had 1 prior use.

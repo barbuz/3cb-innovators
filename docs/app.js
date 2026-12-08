@@ -109,8 +109,8 @@
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "months", label: "Months", type: "number", value: (p) => p.months, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "missed", label: "Missed", type: "number", value: (p) => p.missedMonths, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
-          { key: "debuts", label: "Debuts", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "soloDebuts", label: "Solo", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
+          { key: "debuts", label: "Novel", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
+          { key: "soloDebuts", label: "Solo novel", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "avgPrior", label: "Avg prior", type: "number", value: (p) => p.avgPrior, format: 2, sortable: true, defaultDir: "asc", className: "col-num col-optional" },
           { key: "avgNovelty", label: "Monthly avg", type: "number", value: (p) => p.avgNovelty, format: 3, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
         ],
@@ -127,8 +127,8 @@
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "months", label: "Months", type: "number", value: (p) => p.months, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "missed", label: "Missed", type: "number", value: (p) => p.missedMonths, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
-          { key: "debuts", label: "Debuts", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "soloDebuts", label: "Solo", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
+          { key: "debuts", label: "Novel", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
+          { key: "soloDebuts", label: "Solo novel", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "avgPrior", label: "Avg prior", type: "number", value: (p) => p.avgPrior, format: 2, sortable: true, defaultDir: "asc", className: "col-num col-optional" },
           { key: "avgNovelty", label: "Monthly avg", type: "number", value: (p) => p.avgNovelty, format: 3, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
         ],
@@ -144,8 +144,8 @@
           { key: "months", label: "Months", type: "number", value: (p) => p.months, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "missed", label: "Missed", type: "number", value: (p) => p.missedMonths, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "debuts", label: "Debuts", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "soloDebuts", label: "Solo", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
+          { key: "debuts", label: "Novel", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
+          { key: "soloDebuts", label: "Solo novel", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "avgPrior", label: "Avg prior", type: "number", value: (p) => p.avgPrior, format: 2, sortable: true, defaultDir: "asc", className: "col-num col-optional" },
           { key: "mainScore", label: "12-month whimsy", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
         ],
@@ -162,8 +162,8 @@
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "months", label: "Months", type: "number", value: (p) => p.months, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "missed", label: "Missed", type: "number", value: (p) => p.missedMonths, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
-          { key: "debuts", label: "Debuts", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "soloDebuts", label: "Solo", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
+          { key: "debuts", label: "Novel", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
+          { key: "soloDebuts", label: "Solo novel", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "mainScore", label: "12-month whimsy", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
         ],
       },
@@ -175,7 +175,7 @@
     main: "Conservative 12-month whimsy. Missed league months count as zero.",
     career: "Career-long whimsy with every month equal. Missed months are 0.",
     rate: "Mean monthly whimsy, zeros included. Short, dense records lead.",
-    influence: "Later uses of decks the player debuted. Reach, not just firsts.",
+    influence: "Later uses of decks the player first submitted. Reach, not just firsts.",
   };
 
   function formatCellValue(value, column) {
@@ -323,8 +323,8 @@
         <small>whimsy score</small>
       </div>
       <div class="leader-stats">
-        <div><b>${formatNumber(leader.soloDebuts)}</b><span>solo debuts</span></div>
-        <div><b>${formatNumber(leader.debuts)}</b><span>debut decks</span></div>
+        <div><b>${formatNumber(leader.soloDebuts)}</b><span>solo novel decks</span></div>
+        <div><b>${formatNumber(leader.debuts)}</b><span>novel decks</span></div>
         <div><b>${formatNumber(leader.avgPrior, 2)}</b><span>avg prior uses</span></div>
       </div>
       <p class="leader-note">Peak whimsy: ${formatNumber(leader.soloDebuts)} solo discoveries across ${formatNumber(leader.submissions)} submissions — first to ${formatNumber(leader.debuts)} decks. ${formatNumber(leader.months)} tracked months, ${formatNumber(leader.missedMonths)} missed.</p>
@@ -393,8 +393,8 @@
           <div class="drawer-stat"><b>${formatNumber(player.missedMonths)}</b><span>missed months</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.avgNovelty, 3)}</b><span>monthly avg</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.perSubmissionNovelty, 3)}</b><span>per-sub avg</span></div>
-          <div class="drawer-stat"><b>${formatNumber(player.debuts)}</b><span>debut decks</span></div>
-          <div class="drawer-stat"><b>${formatNumber(player.soloDebuts)}</b><span>solo debuts</span></div>
+          <div class="drawer-stat"><b>${formatNumber(player.debuts)}</b><span>novel decks</span></div>
+          <div class="drawer-stat"><b>${formatNumber(player.soloDebuts)}</b><span>solo novel decks</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.avgPrior, 2)}</b><span>avg prior uses</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.pioneered)}</b><span>decks pioneered</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.laterUses)}</b><span>later uses</span></div>
@@ -402,7 +402,7 @@
         <div class="drawer-section">
           <h3>Whimsy profile</h3>
           <div class="novelty-strip" id="novelty-strip"><span class="drawer-empty">Loading submissions…</span></div>
-          <p class="chart-caption">Each bar is one submission; height is its whimsy weight. Light blue = debut, <span class="whimsy-note">pink = solo debut</span>. Missed months after the first submission count as 0 in the score.</p>
+          <p class="chart-caption">Each bar is one submission; height is its whimsy weight. Light blue = novel deck, <span class="whimsy-note">pink = solo novel deck</span>. Missed months after the first submission count as 0 in the score.</p>
         </div>
         <div class="drawer-section">
           <h3>Submissions</h3>
@@ -429,13 +429,13 @@
     strip.innerHTML = [...submissions].reverse().map((submission) => {
       const height = Math.max(4, Math.round((submission.novelty || 0) * 76));
       const className = submission.solo ? "is-solo" : submission.debut ? "is-debut" : "";
-      const label = `${formatMonth(submission.month)} — novelty ${formatNumber(submission.novelty, 2)}${submission.debut ? " · debut" : ""}${submission.solo ? " · solo" : ""}`;
+      const label = `${formatMonth(submission.month)} — novelty ${formatNumber(submission.novelty, 2)}${submission.debut ? " · novel deck" : ""}${submission.solo ? " · solo" : ""}`;
       return `<span class="novelty-bar ${className}" style="height:${height}px" title="${escapeHTML(label)}"></span>`;
     }).join("");
 
     list.innerHTML = submissions.map((submission) => {
       const tags = [];
-      if (submission.debut) tags.push('<span class="tag tag-debut">debut</span>');
+      if (submission.debut) tags.push('<span class="tag tag-debut">novel</span>');
       if (submission.solo) tags.push('<span class="tag tag-solo">solo</span>');
       if (!submission.debut) tags.push(`<span class="tag tag-copied">${formatNumber(submission.prior)} prior</span>`);
       if (submission.deckTotal > 1) tags.push(`<span class="tag">${formatNumber(submission.deckTotal)} total</span>`);

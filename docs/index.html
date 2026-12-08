@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=whimsy7">
+  <link rel="stylesheet" href="styles.css?v=whimsy9">
 </head>
 <body>
   <a class="skip-link" href="#rankings">Skip to rankings</a>
@@ -76,7 +76,7 @@
       <div class="stat"><span class="stat-value" data-stat="players">—</span><span class="stat-label">players</span></div>
       <div class="stat"><span class="stat-value" data-stat="decks">—</span><span class="stat-label">distinct decks</span></div>
       <div class="stat"><span class="stat-value" data-stat="qualified">—</span><span class="stat-label">ranked players</span></div>
-      <div class="stat"><span class="stat-value" data-stat="debutShare">—</span><span class="stat-label">debut share</span></div>
+      <div class="stat"><span class="stat-value" data-stat="debutShare">—</span><span class="stat-label">novel share</span></div>
     </section>
 
     <section class="section" id="rankings" aria-labelledby="rankings-title">
@@ -161,7 +161,7 @@
         <article class="method-card">
           <span class="method-num">02</span>
           <h3>Reward the first sighting</h3>
-          <p>A solo debut earns full whimsy. A joint debut is worth <code>1.5</code> in total, split among everyone who submitted it that month. A later sighting is worth <code>1 / (prior uses + submissions that month)</code>.</p>
+          <p>A solo novel deck earns full whimsy. A joint novel deck is worth <code>1.5</code> in total, split among everyone who submitted it that month. A later sighting is worth <code>1 / (prior uses + submissions that month)</code>.</p>
         </article>
         <article class="method-card">
           <span class="method-num">03</span>
@@ -171,7 +171,7 @@
         <article class="method-card">
           <span class="method-num">04</span>
           <h3>Score conservatively</h3>
-          <p>Each month is weighted by a 12-month half-life. The score is a 95% one-sided lower bound: <code>Σwx − 1.645 × SD(x) × √(Σw²)</code>, where <code>x</code> is the month's novelty or 0. Players need at least <strong>2 submissions</strong>; ties break on solo debuts, debuts, monthly average, then volume.</p>
+          <p>Each month is weighted by a 12-month half-life. The score is a 95% one-sided lower bound: <code>Σwx − 1.645 × SD(x) × √(Σw²)</code>, where <code>x</code> is the month's novelty or 0. Players need at least <strong>2 submissions</strong>; ties break on solo novel decks, novel decks, monthly average, then volume.</p>
         </article>
       </div>
 
@@ -228,6 +228,6 @@
     <div class="noscript">This explorer needs JavaScript to load the ranking data. The CSV files in the repository contain the same results.</div>
   </noscript>
 
-  <script src="app.js?v=whimsy7"></script>
+  <script src="app.js?v=whimsy9"></script>
 </body>
 </html>
