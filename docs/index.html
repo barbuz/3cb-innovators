@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=whimsy6">
+  <link rel="stylesheet" href="styles.css?v=whimsy7">
 </head>
 <body>
   <a class="skip-link" href="#rankings">Skip to rankings</a>
@@ -68,10 +68,6 @@
             <span></span><span></span><span></span>
           </div>
         </div>
-        <div class="leader-caption">
-          <span class="caption-line"></span>
-          <span>Most Whimsical Player · 12-month half-life · min. 2 submissions</span>
-        </div>
       </aside>
     </section>
 
@@ -89,7 +85,7 @@
           <p class="section-index section-index--whimsy">01 / The whimsy</p>
           <h2 id="rankings-title">Who is bringing the whimsy?</h2>
         </div>
-        <p class="section-note">Players rise by submitting exact three-card decks nobody has played before. The score is deliberately conservative: recent months count more, missed months count as zero, and one lucky deck is not enough.</p>
+        <p class="section-note">Players rise by submitting three-card decks nobody has played before. The score is deliberately conservative: recent months count more, missed months count as zero, and one lucky deck is not enough.</p>
       </div>
 
       <div class="toolbar" role="search">
@@ -105,7 +101,7 @@
           <select id="view-select">
             <option value="main">Whimsy score</option>
             <option value="career">Career whimsy</option>
-            <option value="rate">Monthly whimsy</option>
+            <option value="rate">Mean whimsy</option>
             <option value="influence">Influence</option>
           </select>
         </label>
@@ -153,7 +149,7 @@
           <p class="section-index">02 / The method</p>
           <h2 id="method-title">How the whimsy is scored.</h2>
         </div>
-        <p class="section-note">The joke is whimsy. The math is deliberately boring: exact deck identity, prior sightings, and a conservative monthly score.</p>
+        <p class="section-note">3cb is whimsy. The math is deliberately boring: exact deck identity, prior sightings, and a conservative monthly score.</p>
       </div>
 
       <div class="method-grid">
@@ -183,16 +179,6 @@
         <div>
           <h3>What counts as whimsy</h3>
           <p>It means <em>first to a list</em>, not “best deck.” A player can be extremely whimsical with a losing deck. The ranking measures discovery and diffusion, not win rate.</p>
-        </div>
-        <div>
-          <h3>Known limits</h3>
-          <ul>
-            <li>Exact deck identity: a one-card change is a new deck.</li>
-            <li>The 12-month view favours current whimsy; the career view favours early pioneers.</li>
-            <li>A league month with submissions but none from the player counts as zero; months before the first submission are excluded.</li>
-            <li>All league tiers are pooled; the league filter uses each player's most recent tier.</li>
-            <li>No retroactive legality filter: decks are scored as submitted.</li>
-          </ul>
         </div>
       </div>
 
@@ -242,6 +228,6 @@
     <div class="noscript">This explorer needs JavaScript to load the ranking data. The CSV files in the repository contain the same results.</div>
   </noscript>
 
-  <script src="app.js?v=whimsy6"></script>
+  <script src="app.js?v=whimsy7"></script>
 </body>
 </html>

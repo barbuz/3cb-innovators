@@ -140,7 +140,7 @@
         columns: [
           { key: "rank", label: "#", type: "rank", value: (p) => p.rateRank, sortable: true, defaultDir: "asc", className: "col-rank" },
           { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
-          { key: "score", label: "Monthly whimsy", type: "score", value: (p) => p.avgNovelty, format: 3, barMax: 1, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
+          { key: "score", label: "Mean whimsy", type: "score", value: (p) => p.avgNovelty, format: 3, barMax: 1, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
           { key: "months", label: "Months", type: "number", value: (p) => p.months, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "missed", label: "Missed", type: "number", value: (p) => p.missedMonths, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
@@ -174,7 +174,7 @@
   const VIEW_NOTES = {
     main: "Conservative 12-month whimsy. Missed league months count as zero.",
     career: "Career-long whimsy with every month equal. Missed months are 0.",
-    rate: "Average monthly whimsy, zeros included. Short, dense records lead.",
+    rate: "Mean monthly whimsy, zeros included. Short, dense records lead.",
     influence: "Later uses of decks the player debuted. Reach, not just firsts.",
   };
 
@@ -329,7 +329,7 @@
       </div>
       <p class="leader-note">Peak whimsy: ${formatNumber(leader.soloDebuts)} solo discoveries across ${formatNumber(leader.submissions)} submissions — first to ${formatNumber(leader.debuts)} decks. ${formatNumber(leader.months)} tracked months, ${formatNumber(leader.missedMonths)} missed.</p>
       <a class="text-link" href="?player=${leader.id}" data-player="${leader.id}">View player card →</a>
-      <div class="leader-stamp" role="img" aria-label="Most Whimsical Player" title="Most Whimsical Player"><span>MWP</span><small>most whimsical</small></div>
+      <div class="leader-stamp" role="img" aria-label="Most Whimsical Player" title="Most Whimsical Player"><span>MWP</span><small>most whimsical player</small></div>
     `;
   }
 

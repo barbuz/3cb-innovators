@@ -147,8 +147,7 @@ button {
 /* ---------- header ---------- */
 
 .site-header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 50;
   display: flex;
   align-items: center;
@@ -416,22 +415,9 @@ main {
 }
 
 .hero h1 em {
-  position: relative;
   color: var(--pink);
   font-style: normal;
   text-shadow: 0 0 34px rgba(255, 79, 163, 0.24);
-}
-
-.hero h1 em::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0.02em;
-  left: 0;
-  height: 0.055em;
-  background: var(--pink);
-  opacity: 0.55;
-  transform: rotate(-1deg);
 }
 
 .lede {
@@ -720,24 +706,6 @@ main {
 .leader-skeleton span:nth-child(3) {
   width: 100%;
   height: 8rem;
-}
-
-.leader-caption {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin-top: 1.4rem;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.caption-line {
-  width: 2.5rem;
-  height: 1px;
-  background: var(--ice);
 }
 
 /* ---------- stat strip ---------- */
@@ -1464,11 +1432,15 @@ code {
 
 .method-notes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
   margin-top: 2rem;
   padding-top: 2rem;
   border-top: 1px solid var(--line);
+}
+
+.method-notes > div {
+  max-width: 48rem;
 }
 
 .method-notes h3 {
@@ -1479,19 +1451,9 @@ code {
   font-weight: 700;
 }
 
-.method-notes p,
-.method-notes li {
+.method-notes p {
   color: var(--ink-2);
   font-size: 0.88rem;
-}
-
-.method-notes ul {
-  margin: 0;
-  padding-left: 1.1rem;
-}
-
-.method-notes li {
-  margin-bottom: 0.35rem;
 }
 
 .method-links {
@@ -2100,10 +2062,6 @@ code {
   }
 
   .method-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .method-notes {
     grid-template-columns: 1fr;
   }
 
