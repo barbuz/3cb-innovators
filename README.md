@@ -94,6 +94,6 @@ The first script downloads `3CardBlind.twb`, unpacks its Hyper extracts into `wb
 - **Exact deck identity.** A one-card change makes a new deck. This matches the brief's "that deck" wording, but small substitutions count as innovation.
 - **Recency choice.** The 12-month half-life is a deliberate current-form choice. The career view is unweighted and rewards early pioneers because the card pool was smaller.
 - **Weighted uncertainty.** The weighted standard error assumes independent submissions with common variance. That is a conservative approximation, not an exact confidence interval.
-- **All leagues pooled.** Novice, Aspirant, Contender, and Exemplar submissions are included. The `primary_group` column lets you slice by league.
+- **All leagues pooled.** Novice, Aspirant, Contender, and Exemplar submissions are included. The `current_group` column gives each player's most recent league group.
 - **No retroactive legality filter.** Decks are scored as submitted; cards banned later are not removed.
 - **Exact names only.** Alternate card names, functional equivalents, and reprints with different names are not merged.

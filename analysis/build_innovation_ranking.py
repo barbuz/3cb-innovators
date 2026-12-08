@@ -230,7 +230,7 @@ def aggregate_players(submissions: pd.DataFrame) -> pd.DataFrame:
         personal_novelty_mean=("personal_novelty", "mean"),
         first_month=("month", "min"),
         last_month=("month", "max"),
-        primary_group=("grp", lambda values: values.value_counts().index[0]),
+        current_group=("grp", lambda values: values.iloc[-1]),
     )
 
     players["debut_rate"] = players["debut_decks"] / players["submissions"]
@@ -708,6 +708,9 @@ def write_report(
         "5. **Tie-breakers.** Ties are broken by solo debut count, total debut count, "
         "weighted average novelty, submission count, then username. The career view "
         "uses unweighted average novelty; the rate view uses average novelty first.",
+        "6. **League tier.** Each player's tier is the first word of their most recent "
+        "league group. It reflects where the player is now, not their most frequent "
+        "group or an innovation-based promotion.",
         "",
         "## Caveats and design choices",
         "",
@@ -726,8 +729,8 @@ def write_report(
         "submissions with common variance. That is a conservative approximation, not "
         "an exact confidence interval; novelty is bounded and player behavior changes.",
         "- **All leagues included.** Novice, Aspirant, Contender, and Exemplar "
-        "submissions are pooled. The `primary_group` column in the player CSV lets you "
-        "slice by league.",
+        "submissions are pooled. The `current_group` column in the player CSV gives "
+        "each player's most recent league group.",
         "- **No legality filter.** Decks are scored as submitted. Cards that were "
         "banned later are not removed retroactively.",
         "",
@@ -886,7 +889,7 @@ def main() -> None:
         "later_uses_of_pioneered_decks",
         "first_month",
         "last_month",
-        "primary_group",
+        "current_group",
         "career_rank",
         "rate_rank",
         "decayed_novelty_points",

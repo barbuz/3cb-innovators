@@ -63,7 +63,7 @@ def main() -> None:
     ]:
         frame[column] = pd.to_datetime(frame[column])
 
-    players["tier"] = players["primary_group"].str.split().str[0]
+    players["tier"] = players["current_group"].str.split().str[0]
     players = players.sort_values(["rank_all", "username"])
 
     player_fields = {
@@ -96,7 +96,7 @@ def main() -> None:
         "laterUses": "later_uses_of_pioneered_decks",
         "firstMonth": "first_month",
         "lastMonth": "last_month",
-        "group": "primary_group",
+        "group": "current_group",
         "tier": "tier",
     }
     write_json(WEB_DATA_DIR / "players.json", records(players, player_fields))

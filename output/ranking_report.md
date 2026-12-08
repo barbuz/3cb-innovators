@@ -136,6 +136,7 @@ For context, these are the decks that spread most widely. The first submitter(s)
 3. **Per-deck novelty.** A solo debut is worth 1.0. A joint debut is worth 1.5 in total, split equally among the k players who submitted it that month. A later submission is worth `1 / (prior_uses + current_month_submissions)`: for example, 0.5 after one earlier-month use if submitted alone that month, or 0.1 if nine other players also submit it that month. This keeps the best single-submission score at 1.0, gives joint discoverers a modest bonus, and prevents later copies from being worth more than a joint debut.
 4. **Weighted player aggregation.** Each submission gets `w = 0.5 ** (months_ago / 12)`. The main score is the 95% one-sided lower bound on the weighted sum. For independent submissions with common variance, the standard error is `SD(novelty) * sqrt(sum(w^2))`; the effective sample size is `(sum(w)^2) / sum(w^2)`. The career score uses the unweighted `sum(novelty) - 1.645 * SD(novelty) * sqrt(n)`.
 5. **Tie-breakers.** Ties are broken by solo debut count, total debut count, weighted average novelty, submission count, then username. The career view uses unweighted average novelty; the rate view uses average novelty first.
+6. **League tier.** Each player's tier is the first word of their most recent league group. It reflects where the player is now, not their most frequent group or an innovation-based promotion.
 
 ## Caveats and design choices
 
@@ -143,7 +144,7 @@ For context, these are the decks that spread most widely. The first submitter(s)
 - **Same-month co-discovery.** If several players submit the same new deck in the same month, the joint debut's 1.5 total credit is split equally rather than given in full to each player. Solo debuts remain worth 1.0, so a solo debut is still the best single-submission score. Only 6.8% of decks had more than one debut-month submitter.
 - **Recency choice.** The 12-month half-life is a deliberate current-form choice. The career view is unweighted and favors early pioneers because the card pool was smaller.
 - **Weighted uncertainty.** The weighted standard error assumes independent submissions with common variance. That is a conservative approximation, not an exact confidence interval; novelty is bounded and player behavior changes.
-- **All leagues included.** Novice, Aspirant, Contender, and Exemplar submissions are pooled. The `primary_group` column in the player CSV lets you slice by league.
+- **All leagues included.** Novice, Aspirant, Contender, and Exemplar submissions are pooled. The `current_group` column in the player CSV gives each player's most recent league group.
 - **No legality filter.** Decks are scored as submitted. Cards that were banned later are not removed retroactively.
 
 ## Files
