@@ -64,7 +64,7 @@
         <p class="hero-footnote">10,407 submissions · 4,439 decks · 280 ranked players</p>
       </div>
 
-      <aside class="leader-wrap" aria-label="All-time leader">
+      <aside class="leader-wrap" aria-label="Innovation leader">
         <div class="leader-card" id="leader-card">
           <div class="leader-skeleton" aria-hidden="true">
             <span></span><span></span><span></span>
@@ -72,7 +72,7 @@
         </div>
         <div class="leader-caption">
           <span class="caption-line"></span>
-          <span>All-time leader, minimum 10 submissions</span>
+          <span>Innovation leader · 12-month half-life · min. 10 submissions</span>
         </div>
       </aside>
     </section>
@@ -91,7 +91,7 @@
           <p class="section-index">01 / The ranking</p>
           <h2 id="rankings-title">Who found it first?</h2>
         </div>
-        <p class="section-note">Players are ranked by a conservative estimate of total deck novelty. The score rewards a long record of first discoveries and penalises one-off luck.</p>
+        <p class="section-note">Players are ranked by a conservative estimate of 12-month weighted novelty. The score rewards recent first discoveries and penalises one-off luck.</p>
       </div>
 
       <div class="toolbar" role="search">
@@ -105,8 +105,8 @@
         <label class="field">
           <span class="field-label">Ranking view</span>
           <select id="view-select">
-            <option value="alltime">All-time score</option>
-            <option value="recent">Recent form</option>
+            <option value="main">Innovation score</option>
+            <option value="career">Career total</option>
             <option value="rate">Innovation rate</option>
             <option value="influence">Influence</option>
           </select>
@@ -126,7 +126,7 @@
           <span>Include unranked players</span>
         </label>
       </div>
-      <p class="view-note" id="view-note">Conservative lower bound on total novelty across all submissions.</p>
+      <p class="view-note" id="view-note">12-month half-life with a corrected weighted standard error.</p>
 
       <div class="table-card">
         <div class="table-scroll">
@@ -249,7 +249,7 @@
         <article class="method-card">
           <span class="method-num">03</span>
           <h3>Score the player</h3>
-          <p>The player score is a 95% one-sided lower bound on total novelty: <code>sum − 1.645 × SD × √n</code>. It rewards a consistent record and keeps small samples honest.</p>
+          <p>Each submission is weighted by a 12-month half-life. The score is a 95% one-sided lower bound: <code>Σwx − 1.645 × SD(x) × √(Σw²)</code>. The standard error uses the weights, not raw submission count.</p>
         </article>
         <article class="method-card">
           <span class="method-num">04</span>
@@ -267,7 +267,7 @@
           <h3>Known limits</h3>
           <ul>
             <li>Exact deck identity: a one-card change is a new deck.</li>
-            <li>The all-time view favours early pioneers because the card pool was smaller.</li>
+            <li>The 12-month view favours current form; the career view favours early pioneers.</li>
             <li>All league tiers are pooled; the league filter lets you slice them.</li>
             <li>No retroactive legality filter: decks are scored as submitted.</li>
           </ul>

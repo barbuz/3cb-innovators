@@ -73,8 +73,8 @@ def main() -> None:
         "rankAll": "rank_all",
         "qualified": "qualified",
         "score": "innovation_score",
-        "recentScore": "recent_innovation_score",
-        "recentRank": "recent_rank",
+        "careerScore": "career_innovation_score",
+        "careerRank": "career_rank",
         "rateRank": "rate_rank",
         "submissions": "submissions",
         "uniqueDecks": "unique_decks",
@@ -85,6 +85,8 @@ def main() -> None:
         "soloDebutRate": "solo_debut_rate",
         "noveltyPoints": "novelty_points",
         "avgNovelty": "novelty_mean",
+        "weightedNovelty": "weighted_novelty_mean",
+        "effectiveSubs": "effective_submissions",
         "noveltyStd": "novelty_std",
         "avgPrior": "avg_prior_uses",
         "medianPrior": "median_prior_uses",
@@ -158,6 +160,8 @@ def main() -> None:
         "medianPrior": clean(submissions["prior_any"].median()),
         "busiestMonth": busiest["month"].strftime("%Y-%m"),
         "busiestSubmissions": int(busiest["submissions"]),
+        "halfLifeMonths": 12,
+        "minSubmissions": 10,
         "source": "https://public.tableau.com/workbooks/3CardBlind.twb",
     }
     write_json(WEB_DATA_DIR / "meta.json", meta)

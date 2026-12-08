@@ -11,6 +11,10 @@
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
   ];
 
+  const requestedView = new URLSearchParams(window.location.search).get("view");
+  const validViews = ["main", "career", "rate", "influence"];
+  const initialView = validViews.includes(requestedView) ? requestedView : "main";
+
   const state = {
     players: [],
     monthly: [],
@@ -22,7 +26,7 @@
     submissionsLoaded: false,
     submissionsLoading: false,
     submissionsPromise: null,
-    view: "alltime",
+    view: initialView,
     query: "",
     tier: "all",
     includeUnranked: false,
@@ -37,8 +41,10 @@
     drawerTimer: null,
     toastTimer: null,
     lastFocused: null,
-    maxima: { score: 1, recentScore: 1, laterUses: 1 },
+    maxima: { score: 1, careerScore: 1, laterUses: 1 },
   };
+
+  state.sort = { ...getViewDef(state.view).defaultSort };
 
   const idle = window.requestIdleCallback || ((callback) => setTimeout(callback, 1200));
 
@@ -99,15 +105,15 @@
   function getViewDef(key) {
     const maxima = state.maxima;
     const defs = {
-      alltime: {
+      main: {
         rankMode: "official",
         rankKey: "rank",
         defaultSort: { key: "rank", dir: "asc" },
         columns: [
           { key: "rank", label: "#", type: "rank", value: (p) => p.rank, sortable: true, defaultDir: "asc", className: "col-rank" },
           { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
-          { key: "score", label: "Score", type: "score", value: (p) => p.score, format: 2, barMax: maxima.score, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
-          { key: "recentScore", label: "Recent", type: "number", value: (p) => p.recentScore, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
+          { key: "score", label: "12-month score", type: "score", value: (p) => p.score, format: 2, barMax: maxima.score, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
+          { key: "careerScore", label: "Career", type: "number", value: (p) => p.careerScore, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "debuts", label: "Debuts", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "soloDebuts", label: "Solo", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
@@ -115,15 +121,15 @@
           { key: "avgNovelty", label: "Avg novelty", type: "number", value: (p) => p.avgNovelty, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
         ],
       },
-      recent: {
+      career: {
         rankMode: "official",
-        rankKey: "recentRank",
-        defaultSort: { key: "recentRank", dir: "asc" },
+        rankKey: "careerRank",
+        defaultSort: { key: "rank", dir: "asc" },
         columns: [
-          { key: "rank", label: "#", type: "rank", value: (p) => p.recentRank, sortable: true, defaultDir: "asc", className: "col-rank" },
+          { key: "rank", label: "#", type: "rank", value: (p) => p.careerRank, sortable: true, defaultDir: "asc", className: "col-rank" },
           { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
-          { key: "score", label: "Recent score", type: "score", value: (p) => p.recentScore, format: 2, barMax: maxima.recentScore, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
-          { key: "allTime", label: "All-time", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
+          { key: "score", label: "Career score", type: "score", value: (p) => p.careerScore, format: 2, barMax: maxima.careerScore, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
+          { key: "mainScore", label: "12-month", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "debuts", label: "Debuts", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "soloDebuts", label: "Solo", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
@@ -134,7 +140,7 @@
       rate: {
         rankMode: "official",
         rankKey: "rateRank",
-        defaultSort: { key: "rateRank", dir: "asc" },
+        defaultSort: { key: "rank", dir: "asc" },
         columns: [
           { key: "rank", label: "#", type: "rank", value: (p) => p.rateRank, sortable: true, defaultDir: "asc", className: "col-rank" },
           { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
@@ -143,13 +149,13 @@
           { key: "debuts", label: "Debuts", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "soloDebuts", label: "Solo", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "avgPrior", label: "Avg prior", type: "number", value: (p) => p.avgPrior, format: 2, sortable: true, defaultDir: "asc", className: "col-num col-optional" },
-          { key: "allTime", label: "All-time score", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
+          { key: "mainScore", label: "12-month score", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
         ],
       },
       influence: {
         rankMode: "position",
         rankKey: null,
-        defaultSort: { key: "laterUses", dir: "desc" },
+        defaultSort: { key: "score", dir: "desc" },
         columns: [
           { key: "rank", label: "#", type: "rank", value: null, sortable: false, className: "col-rank" },
           { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
@@ -158,16 +164,16 @@
           { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "debuts", label: "Debuts", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
           { key: "soloDebuts", label: "Solo", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "allTime", label: "Innovation score", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
+          { key: "mainScore", label: "12-month score", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
         ],
       },
     };
-    return defs[key] || defs.alltime;
+    return defs[key] || defs.main;
   }
 
   const VIEW_NOTES = {
-    alltime: "Conservative lower bound on total novelty across all submissions.",
-    recent: "Recent-form score, weighted toward the last 24 months.",
+    main: "12-month half-life with a corrected weighted standard error. The primary ranking.",
+    career: "Unweighted career total. Every submission counts equally.",
     rate: "Average novelty per submission. Volume-agnostic: a small perfect record can lead.",
     influence: "Total later uses of decks the player debuted. Measures reach, not just firsts.",
   };
@@ -255,7 +261,7 @@
     renderRankingBody(viewDef, pageRows, start);
     updateRankingFooter(total, pageCount, start, pageRows.length);
     const note = $("#view-note");
-    if (note) note.textContent = VIEW_NOTES[state.view] || VIEW_NOTES.alltime;
+    if (note) note.textContent = VIEW_NOTES[state.view] || VIEW_NOTES.main;
   }
 
   function renderRankingHead(viewDef) {
@@ -307,7 +313,7 @@
     if (!leader) return;
     container.innerHTML = `
       <div class="leader-top">
-        <span class="leader-kicker">All-time leader</span>
+        <span class="leader-kicker">Innovation leader</span>
         <span class="leader-rank">01</span>
       </div>
       <h2 class="leader-name">${escapeHTML(leader.name)}</h2>
@@ -323,7 +329,7 @@
       </div>
       <p class="leader-note">${formatNumber(leader.soloDebuts)} solo discoveries across ${formatNumber(leader.submissions)} submissions — first to ${formatNumber(leader.debuts)} decks in total.</p>
       <button class="text-link" type="button" data-player="${leader.id}">View player card →</button>
-      <div class="leader-stamp" aria-hidden="true">#1<br>ALL-TIME</div>
+      <div class="leader-stamp" aria-hidden="true">#1<br>12-MONTH</div>
     `;
   }
 
@@ -508,7 +514,7 @@
   }
 
   function renderDrawerHeader(player) {
-    const rankLabel = player.rank ? `#${player.rank} all-time` : "Unranked";
+    const rankLabel = player.rank ? `#${player.rank} innovation` : "Unranked";
     $("#drawer-content").innerHTML = `
       <div class="drawer-header">
         <div class="drawer-rank">${escapeHTML(rankLabel)} · ${escapeHTML(player.tier)}</div>
@@ -517,8 +523,8 @@
       </div>
       <div class="drawer-body">
         <div class="drawer-stats">
-          <div class="drawer-stat"><b>${formatNumber(player.score, 2)}</b><span>innovation score</span></div>
-          <div class="drawer-stat"><b>${formatNumber(player.recentScore, 2)}</b><span>recent score</span></div>
+          <div class="drawer-stat"><b>${formatNumber(player.score, 2)}</b><span>12-month score</span></div>
+          <div class="drawer-stat"><b>${formatNumber(player.careerScore, 2)}</b><span>career score</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.submissions)}</b><span>submissions</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.debuts)}</b><span>debut decks</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.soloDebuts)}</b><span>solo debuts</span></div>
@@ -655,6 +661,9 @@
       state.view = event.target.value;
       state.sort = { ...getViewDef(state.view).defaultSort };
       state.page = 1;
+      const url = new URL(window.location.href);
+      url.searchParams.set("view", state.view);
+      history.replaceState(null, "", url);
       renderRankings();
     });
 
@@ -806,6 +815,8 @@
   async function init() {
     bindEvents();
     setupReveal();
+    const viewSelect = $("#view-select");
+    if (viewSelect) viewSelect.value = state.view;
     try {
       const [players, monthly, meta] = await Promise.all([
         fetchJSON("data/players.json"),
@@ -817,7 +828,7 @@
       state.meta = meta;
       state.maxima = {
         score: Math.max(1, ...players.map((player) => Number(player.score) || 0)),
-        recentScore: Math.max(1, ...players.map((player) => Number(player.recentScore) || 0)),
+        careerScore: Math.max(1, ...players.map((player) => Number(player.careerScore) || 0)),
         laterUses: Math.max(1, ...players.map((player) => Number(player.laterUses) || 0)),
       };
       renderLeader();

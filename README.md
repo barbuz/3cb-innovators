@@ -8,7 +8,7 @@ A **submission** is one player's three-card deck in one league-month. A deck is 
 
 The interactive explorer is in [`docs/`](docs/) and is ready to publish with GitHub Pages. It uses the barbuz night palette and Bricolage/JetBrains Mono type system, with 3 Card Blind's triangle mark and a cool blue accent. It includes:
 
-- All-time, recent-form, innovation-rate, and influence rankings
+- 12-month innovation, career-total, innovation-rate, and influence rankings
 - Search and league-tier filters
 - Player cards with novelty profiles and full submission histories
 - A monthly timeline of submissions and debut share
@@ -29,36 +29,37 @@ https://barbuz.github.io/3cb-innovators/
 
 The workbook is downloaded automatically. The packaged `.twb` contains a Tableau Hyper extract, which the script reads with `tableauhyperapi`.
 
-## Headline ranking (all time, minimum 10 submissions)
+## Headline ranking (12-month half-life, minimum 10 submissions)
 
-| Rank | Player | Innovation score | Submissions | Debut decks | Solo debuts | Avg prior uses | Avg novelty |
-|---:|---|---:|---:|---:|---:|---:|---:|
-| 1 | ChesseTheWasp | 19.056 | 31 | 17 | 17 | 1.065 | 0.714 |
-| 2 | SuperYahoo | 17.594 | 30 | 17 | 16 | 2.067 | 0.694 |
-| 3 | Sea-Kay | 17.295 | 42 | 20 | 11 | 2.452 | 0.497 |
-| 4 | AurebeshX | 16.959 | 22 | 19 | 16 | 0.136 | 0.856 |
-| 5 | yumyum36 | 16.114 | 32 | 20 | 15 | 1.875 | 0.616 |
-| 6 | Qvaak | 15.737 | 35 | 20 | 15 | 3.429 | 0.561 |
-| 7 | cerel | 14.856 | 36 | 15 | 15 | 8.833 | 0.530 |
-| 8 | Meriadoctor | 14.182 | 28 | 17 | 14 | 5.214 | 0.630 |
-| 9 | Telph | 14.159 | 31 | 14 | 13 | 4.097 | 0.573 |
-| 10 | Lucassis | 14.002 | 23 | 16 | 13 | 0.739 | 0.724 |
+| Rank | Player | 12-month score | Career score | Subs | Debut decks | Solo debuts | Avg prior | Avg novelty |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | Storm Crow Go | 8.909 | 12.000 | 12 | 12 | 12 | 0.000 | 1.000 |
+| 2 | SuperYahoo | 7.844 | 17.594 | 30 | 17 | 16 | 2.067 | 0.694 |
+| 3 | Meriadoctor | 7.162 | 14.182 | 28 | 17 | 14 | 5.214 | 0.630 |
+| 4 | ChesseTheWasp | 6.950 | 19.056 | 31 | 17 | 17 | 1.065 | 0.714 |
+| 5 | Izzle42 | 6.848 | 11.157 | 20 | 13 | 10 | 0.700 | 0.684 |
+| 6 | Dryad of the Cycle | 6.713 | 13.255 | 21 | 14 | 12 | 0.524 | 0.745 |
+| 7 | ThePrimalPrime | 6.690 | 13.000 | 13 | 13 | 13 | 0.000 | 1.000 |
+| 8 | Lucassis | 6.057 | 14.002 | 23 | 16 | 13 | 0.739 | 0.724 |
+| 9 | Sea-Kay | 5.723 | 17.295 | 42 | 20 | 11 | 2.452 | 0.497 |
+| 10 | possibility-storm | 5.662 | 7.538 | 10 | 10 | 8 | 0.000 | 0.883 |
 
-**Recent form (24-month half-life):** SuperYahoo, ChesseTheWasp, Storm Crow Go, Sea-Kay, Dryad of the Cycle. See `output/ranking_report.md` for the full tables.
+**Career total (unweighted):** ChesseTheWasp, SuperYahoo, Sea-Kay, AurebeshX, yumyum36. See `output/ranking_report.md` for the full tables.
 
 ## How it works
 
 1. **Normalize deck identity.** Split the `Decklist` field on `|`, trim whitespace, lowercase, and sort the three cards. The source lists are already canonical, but this prevents ordering or capitalization from creating false novelty.
 2. **Count prior uses.** For each submission, count submissions of the same normalized deck in strictly earlier calendar months by any player. Same-month submissions do not count as prior uses.
 3. **Assign deck novelty.** A deck's debut month is worth one unit of novelty credit, split equally among the *k* players who submitted that deck in its debut month. A later submission is worth `1 / (1 + prior_uses)`.
-4. **Score players.** The innovation score is a conservative estimate of a player's total novelty:
+4. **Score players with a 12-month half-life.** Each submission gets `w = 0.5 ** (months_ago / 12)`. The main score is a conservative weighted total:
 
    ```text
-   innovation_score = sum(novelty) - 1.645 * SD(novelty) * sqrt(submissions)
+   innovation_score = sum(w * novelty) - 1.645 * SD(novelty) * sqrt(sum(w^2))
    ```
 
-   This is a 95% one-sided lower confidence bound. It rewards both the number of innovative decks and a consistent record, and it keeps a player with only a handful of submissions from topping the table.
-5. **Rank.** Ties are broken by solo debut count, total debut count, average novelty, submission count, then username. Players with fewer than 10 submissions appear in the CSV but are not ranked.
+   The standard error uses the weights, not raw submission count. The effective sample size is `(sum(w)^2) / sum(w^2)`.
+5. **Keep a career view.** The unweighted `sum(novelty) - 1.645 * SD(novelty) * sqrt(submissions)` is shown as a secondary career-total ranking.
+6. **Rank.** Ties are broken by solo debut count, total debut count, weighted average novelty, submission count, then username. The career view uses unweighted average novelty; the rate view uses average novelty first. Players with fewer than 10 submissions appear in the CSV but are not ranked by default.
 
 ### Why split debut credit?
 
@@ -69,13 +70,13 @@ If ten players submit the same brand-new deck in the same month, giving each a f
 - `analysis/build_innovation_ranking.py` — end-to-end pipeline: download, unpack, score, rank, report, charts.
 - `analysis/build_web_data.py` — builds the compact JSON files used by the static explorer.
 - `docs/` — the GitHub Pages site: rankings, player cards, timeline, deck index, and methodology.
-- `output/ranking_report.md` — methodology, top 25 all-time, recent form, innovation-rate leaders, influential pioneers, caveats.
+- `output/ranking_report.md` — methodology, top 25 12-month, career total, innovation-rate leaders, influential pioneers, threshold sensitivity, caveats.
 - `output/player_innovation_ranking.csv` — one row per player with ranks and all supporting metrics.
 - `output/submissions_scored.csv` — one row per submission with prior-use counts and novelty weights.
 - `output/decks.csv` — one row per distinct deck with first appearance, reuse counts, and first submitter(s).
 - `output/monthly_summary.csv` — submissions, unique decks, and debut share by month.
-- `output/top_innovators.png` — all-time top 15 chart.
-- `output/top_recent_innovators.png` — recent-form top 15 chart.
+- `output/top_innovators.png` — 12-month top 15 chart.
+- `output/top_career_innovators.png` — career-total top 15 chart.
 - `data/submissions_raw.csv` — the extracted submission table before scoring (generated, not committed).
 
 ## Reproduce
@@ -91,7 +92,8 @@ The first script downloads `3CardBlind.twb`, unpacks its Hyper extracts into `wb
 ## Caveats
 
 - **Exact deck identity.** A one-card change makes a new deck. This matches the brief's "that deck" wording, but small substitutions count as innovation.
-- **Early-era advantage.** The card pool was smaller and less explored in 2022–2023, so the all-time ranking rewards early pioneers. The recent-form table is the better view of current innovation.
+- **Recency choice.** The 12-month half-life is a deliberate current-form choice. The career view is unweighted and rewards early pioneers because the card pool was smaller.
+- **Weighted uncertainty.** The weighted standard error assumes independent submissions with common variance. That is a conservative approximation, not an exact confidence interval.
 - **All leagues pooled.** Novice, Aspirant, Contender, and Exemplar submissions are included. The `primary_group` column lets you slice by league.
 - **No retroactive legality filter.** Decks are scored as submitted; cards banned later are not removed.
 - **Exact names only.** Alternate card names, functional equivalents, and reprints with different names are not merged.
