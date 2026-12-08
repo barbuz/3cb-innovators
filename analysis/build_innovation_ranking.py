@@ -27,7 +27,7 @@ EXTRACT_DIR = ROOT / "wb"
 DATA_DIR = ROOT / "data"
 OUTPUT_DIR = ROOT / "output"
 
-MIN_SUBMISSIONS = 10
+MIN_SUBMISSIONS = 2
 RECENCY_HALF_LIFE_MONTHS = 12
 Z_ONE_SIDED_95 = 1.645
 
@@ -581,7 +581,7 @@ def write_report(
             ],
         ),
         "",
-        "## Highest innovation rate (top 10, minimum 10 submissions)",
+        f"## Highest innovation rate (top 10, minimum {MIN_SUBMISSIONS} submissions)",
         "",
         "The main score rewards volume as well as novelty. This view instead ranks by "
         "average novelty per submission, which favors players who almost always bring "
@@ -638,8 +638,10 @@ def write_report(
         "## Submission threshold sensitivity",
         "",
         "Scores are unchanged by the threshold; the threshold only changes who is "
-        "eligible to appear. Lowering it admits noisier records, and removing it lets "
-        "one-submission players into the table.",
+        f"eligible to appear. The current cutoff is {MIN_SUBMISSIONS} submissions, which "
+        f"leaves {len(qualified):,} ranked players. Lowering it to 1 would admit "
+        f"{one_sub_count:,} one-submission players, whose scores are not evidence of a "
+        "repeatable innovation record.",
         "",
         threshold_table,
         "",

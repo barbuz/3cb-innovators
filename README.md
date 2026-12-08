@@ -25,11 +25,11 @@ https://barbuz.github.io/3cb-innovators/
 - **10,407 submissions** from **2,464 players**
 - **4,439 distinct decks**
 - **51 monthly periods**, August 2022 – November 2026
-- **280 qualified players** with at least 10 submissions
+- **1,411 qualified players** with at least 2 submissions
 
 The workbook is downloaded automatically. The packaged `.twb` contains a Tableau Hyper extract, which the script reads with `tableauhyperapi`.
 
-## Headline ranking (12-month half-life, minimum 10 submissions)
+## Headline ranking (12-month half-life, minimum 2 submissions)
 
 | Rank | Player | 12-month score | Career score | Subs | Debut decks | Solo debuts | Avg prior | Avg novelty |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|
@@ -59,7 +59,7 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 
    The standard error uses the weights, not raw submission count. The effective sample size is `(sum(w)^2) / sum(w^2)`.
 5. **Keep a career view.** The unweighted `sum(novelty) - 1.645 * SD(novelty) * sqrt(submissions)` is shown as a secondary career-total ranking.
-6. **Rank.** Ties are broken by solo debut count, total debut count, weighted average novelty, submission count, then username. The career view uses unweighted average novelty; the rate view uses average novelty first. Players with fewer than 10 submissions appear in the CSV but are not ranked by default.
+6. **Rank.** Ties are broken by solo debut count, total debut count, weighted average novelty, submission count, then username. The career view uses unweighted average novelty; the rate view uses average novelty first. Players with one submission appear in the CSV but are not ranked by default.
 
 ### Why split debut credit?
 

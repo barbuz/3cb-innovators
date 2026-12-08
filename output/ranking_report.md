@@ -9,7 +9,7 @@ Each row in the source data is a player-month submission of a three-card deck. F
 - **Deck novelty.** A deck's debut month is worth one unit of novelty credit, split equally among everyone who submitted that deck in its debut month. A later submission is worth `1 / (1 + prior_uses)`, where `prior_uses` counts submissions of the same deck in strictly earlier months by any player.
 - **Main innovation score.** The primary score is a 12-month weighted lower bound: `sum(w_i * novelty_i) - 1.645 * SD(novelty) * sqrt(sum(w_i^2))`, where `w_i = 0.5 ** (months_ago / 12)`. The standard error uses the weights, not raw submission count.
 - **Career total.** The unweighted version, `sum(novelty) - 1.645 * SD(novelty) * sqrt(submissions)`, is kept as a secondary view for long-run contribution.
-- Players need at least **10 submissions** to be ranked. That leaves **280 qualified players** out of 2,464.
+- Players need at least **2 submissions** to be ranked. That leaves **1,411 qualified players** out of 2,464.
 
 ## Innovation ranking (12-month half-life, top 25)
 
@@ -31,15 +31,15 @@ Each row in the source data is a player-month submission of a three-card deck. F
 | 14 | Cyrcle | 5.357 | 9.931 | 25 | 13 | 11 | 6.440 | 19.903 |
 | 15 | Ploop102 | 5.297 | 8.928 | 25 | 10 | 7 | 4.080 | 21.410 |
 | 16 | JoMo | 5.286 | 8.436 | 13 | 9 | 8 | 0.462 | 12.231 |
-| 17 | Arctuiss | 5.171 | 11.521 | 17 | 12 | 11 | 0.412 | 13.021 |
-| 18 | Books | 5.114 | 10.024 | 23 | 12 | 10 | 4.478 | 18.955 |
-| 19 | yumyum36 | 4.972 | 16.114 | 32 | 20 | 15 | 1.875 | 22.847 |
-| 20 | Reptare | 4.888 | 7.109 | 19 | 8 | 7 | 4.000 | 17.302 |
-| 21 | Xenon | 4.858 | 12.074 | 25 | 15 | 13 | 2.920 | 20.077 |
-| 22 | nitemice | 4.818 | 10.678 | 12 | 11 | 11 | 0.083 | 11.065 |
-| 23 | Brangus | 4.808 | 7.145 | 13 | 9 | 7 | 0.538 | 12.425 |
-| 24 | KruzhoK | 4.803 | 11.256 | 30 | 9 | 8 | 4.533 | 22.170 |
-| 25 | Qvaak | 4.781 | 15.737 | 35 | 20 | 15 | 3.429 | 26.205 |
+| 17 | Mercury Mercury | 5.283 | 6.547 | 9 | 8 | 7 | 0.222 | 8.805 |
+| 18 | Arctuiss | 5.171 | 11.521 | 17 | 12 | 11 | 0.412 | 13.021 |
+| 19 | Books | 5.114 | 10.024 | 23 | 12 | 10 | 4.478 | 18.955 |
+| 20 | yumyum36 | 4.972 | 16.114 | 32 | 20 | 15 | 1.875 | 22.847 |
+| 21 | calendardays | 4.939 | 8.000 | 8 | 8 | 8 | 0.000 | 7.863 |
+| 22 | Reptare | 4.888 | 7.109 | 19 | 8 | 7 | 4.000 | 17.302 |
+| 23 | Xenon | 4.858 | 12.074 | 25 | 15 | 13 | 2.920 | 20.077 |
+| 24 | nitemice | 4.818 | 10.678 | 12 | 11 | 11 | 0.083 | 11.065 |
+| 25 | Brangus | 4.808 | 7.145 | 13 | 9 | 7 | 0.538 | 12.425 |
 
 ## Career total (unweighted, top 15)
 
@@ -63,7 +63,7 @@ This is the original all-time view: every submission counts equally, so it rewar
 | 14 | ThePrimalPrime | 13.000 | 6.690 | 13 | 13 | 13 | 1.000 |
 | 15 | spideroi | 12.609 | 5.602 | 34 | 12 | 11 | 0.481 |
 
-## Highest innovation rate (top 10, minimum 10 submissions)
+## Highest innovation rate (top 10, minimum 2 submissions)
 
 The main score rewards volume as well as novelty. This view instead ranks by average novelty per submission, which favors players who almost always bring something new.
 
@@ -73,12 +73,12 @@ The main score rewards volume as well as novelty. This view instead ranks by ave
 | 2 | Storm Crow Go | 1.000 | 12 | 12 | 12 | 0.000 | 8.909 |
 | 3 | Mr Meow Meow | 1.000 | 11 | 11 | 11 | 0.000 | 2.639 |
 | 4 | The Tavernkeep | 1.000 | 10 | 10 | 10 | 0.000 | 3.278 |
-| 5 | nitemice | 0.958 | 12 | 11 | 11 | 0.083 | 4.818 |
-| 6 | NimonaTheOozeDragon | 0.956 | 15 | 14 | 14 | 0.133 | 2.052 |
-| 7 | Obsydian_k | 0.944 | 12 | 11 | 11 | 0.167 | 2.473 |
-| 8 | mr_powerup | 0.933 | 10 | 9 | 9 | 0.200 | 4.604 |
-| 9 | Jank Collector | 0.922 | 15 | 13 | 13 | 0.200 | 5.518 |
-| 10 | Googy-Ham | 0.917 | 11 | 11 | 10 | 0.000 | 1.694 |
+| 5 | Cxckoala | 1.000 | 8 | 8 | 8 | 0.000 | 1.235 |
+| 6 | calendardays | 1.000 | 8 | 8 | 8 | 0.000 | 4.939 |
+| 7 | robbylava | 1.000 | 8 | 8 | 8 | 0.000 | 0.560 |
+| 8 | ApexPredator | 1.000 | 7 | 7 | 7 | 0.000 | 0.989 |
+| 9 | Knose | 1.000 | 6 | 6 | 6 | 0.000 | 1.888 |
+| 10 | ManzanAutentica | 1.000 | 6 | 6 | 6 | 0.000 | 4.649 |
 
 ## Most influential pioneers (top 10)
 
@@ -99,7 +99,7 @@ Innovation is not only about being first; it is also about changing the metagame
 
 ## Submission threshold sensitivity
 
-Scores are unchanged by the threshold; the threshold only changes who is eligible to appear. Lowering it admits noisier records, and removing it lets one-submission players into the table.
+Scores are unchanged by the threshold; the threshold only changes who is eligible to appear. The current cutoff is 2 submissions, which leaves 1,411 ranked players. Lowering it to 1 would admit 1,053 one-submission players, whose scores are not evidence of a repeatable innovation record.
 
 | Threshold | Ranked players | Top 3 |
 |---|---:|---|

@@ -161,7 +161,7 @@ def main() -> None:
         "busiestMonth": busiest["month"].strftime("%Y-%m"),
         "busiestSubmissions": int(busiest["submissions"]),
         "halfLifeMonths": 12,
-        "minSubmissions": 10,
+        "minSubmissions": 2,
         "source": "https://public.tableau.com/workbooks/3CardBlind.twb",
     }
     write_json(WEB_DATA_DIR / "meta.json", meta)
