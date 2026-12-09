@@ -14,7 +14,7 @@
   const requestedParams = new URLSearchParams(window.location.search);
   const requestedView = requestedParams.get("view");
   const requestedPlayer = requestedParams.get("player");
-  const validViews = ["main", "career", "rate", "influence"];
+  const validViews = ["main", "career", "rate"];
   const initialView = validViews.includes(requestedView) ? requestedView : "main";
 
   const state = {
@@ -36,7 +36,7 @@
     drawerTimer: null,
     toastTimer: null,
     lastFocused: null,
-    maxima: { score: 1, careerScore: 1, laterUses: 1 },
+    maxima: { score: 1, careerScore: 1 },
   };
 
   state.sort = { ...getViewDef(state.view).defaultSort };
@@ -151,23 +151,6 @@
           { key: "mainScore", label: "12-month whimsy", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
         ],
       },
-      influence: {
-        rankMode: "position",
-        rankKey: null,
-        defaultSort: { key: "score", dir: "desc" },
-        columns: [
-          { key: "rank", label: "#", type: "rank", value: null, sortable: false, className: "col-rank" },
-          { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
-          { key: "score", label: "Later uses", type: "score", value: (p) => p.laterUses, format: 0, barMax: maxima.laterUses, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
-          { key: "pioneered", label: "Decks pioneered", type: "number", value: (p) => p.pioneered, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "months", label: "Months", type: "number", value: (p) => p.months, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "missed", label: "Missed", type: "number", value: (p) => p.missedMonths, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
-          { key: "debuts", label: "Novel", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "soloDebuts", label: "Solo novel", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "mainScore", label: "12-month whimsy", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
-        ],
-      },
     };
     return defs[key] || defs.main;
   }
@@ -176,7 +159,6 @@
     main: "Conservative 12-month whimsy. Missed league months count as zero.",
     career: "Career-long whimsy with every month equal. Missed months are 0.",
     rate: "Mean monthly whimsy, zeros included. Short, dense records lead.",
-    influence: "Later uses of decks the player first submitted. Reach, not just firsts.",
   };
 
   function formatCellValue(value, column) {
@@ -390,15 +372,11 @@
           <div class="drawer-stat"><b>${formatNumber(player.score, 2)}</b><span>whimsy score</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.careerScore, 2)}</b><span>career whimsy</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.submissions)}</b><span>submissions</span></div>
-          <div class="drawer-stat"><b>${formatNumber(player.months)}</b><span>months tracked</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.missedMonths)}</b><span>missed months</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.avgNovelty, 3)}</b><span>monthly avg</span></div>
-          <div class="drawer-stat"><b>${formatNumber(player.perSubmissionNovelty, 3)}</b><span>per-sub avg</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.debuts)}</b><span>novel decks</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.soloDebuts)}</b><span>solo novel decks</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.avgPrior, 2)}</b><span>avg prior uses</span></div>
-          <div class="drawer-stat"><b>${formatNumber(player.pioneered)}</b><span>decks pioneered</span></div>
-          <div class="drawer-stat"><b>${formatNumber(player.laterUses)}</b><span>later uses</span></div>
         </div>
         <div class="drawer-section">
           <h3>Whimsy profile</h3>
@@ -736,7 +714,6 @@
       state.maxima = {
         score: Math.max(1, ...players.map((player) => Number(player.score) || 0)),
         careerScore: Math.max(1, ...players.map((player) => Number(player.careerScore) || 0)),
-        laterUses: Math.max(1, ...players.map((player) => Number(player.laterUses) || 0)),
       };
       renderLeader();
       renderStats();

@@ -367,18 +367,6 @@ def aggregate_players(submissions: pd.DataFrame) -> pd.DataFrame:
     monthly = monthly_score_metrics(submissions)
     players = players.join(monthly, on="player_id")
 
-    pioneers = (
-        submissions[submissions["is_debut"]]
-        .groupby("player_id")
-        .agg(
-            decks_pioneered=("deck_norm", "nunique"),
-            later_uses_of_pioneered_decks=("deck_later_uses", "sum"),
-        )
-    )
-    players = players.join(pioneers, how="left")
-    players[["decks_pioneered", "later_uses_of_pioneered_decks"]] = players[
-        ["decks_pioneered", "later_uses_of_pioneered_decks"]
-    ].fillna(0).astype(int)
     for column in ["debut_decks", "solo_debuts"]:
         players[column] = players[column].astype(int)
 
@@ -552,10 +540,6 @@ def write_report(
     top_main = qualified.sort_values("rank").head(25)
     top_career = qualified.sort_values("career_rank").head(15)
     top_rate = qualified.sort_values("rate_rank").head(10)
-    top_influence = qualified.sort_values(
-        ["later_uses_of_pioneered_decks", "decks_pioneered"],
-        ascending=[False, False],
-    ).head(10)
     top_decks = decks.head(10).copy()
     top_decks["first_submitters"] = top_decks["first_submitters"].map(
         _summarize_names
@@ -755,30 +739,6 @@ def write_report(
         "their window and ranks 2nd. The monthly rate view is the purest expression of "
         "the zero rule, but it favors short records: H2ph is 3-for-3 and ranks 2nd on "
         "rate, yet 68th on the 12-month whimsy because three months is thin evidence.",
-        "",
-        "## Most influential pioneers (top 10)",
-        "",
-        "Whimsy is not only about being first; it is also about changing the "
-        "metagame. This table counts later submissions of decks a player was first to "
-        "submit. It uses the same qualified-player pool.",
-        "",
-        _markdown_table(
-            top_influence,
-            [
-                "username",
-                "decks_pioneered",
-                "later_uses_of_pioneered_decks",
-                "submissions",
-                "innovation_score",
-            ],
-            [
-                "Player",
-                "Decks pioneered",
-                "Later uses of those decks",
-                "Submissions",
-                "12-month whimsy",
-            ],
-        ),
         "",
         "## Submission threshold sensitivity",
         "",
@@ -1045,8 +1005,6 @@ def main() -> None:
         "avg_prior_self",
         "self_reuse_rate",
         "personal_novelty_mean",
-        "decks_pioneered",
-        "later_uses_of_pioneered_decks",
         "first_month",
         "last_month",
         "current_group",

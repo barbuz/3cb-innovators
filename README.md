@@ -8,7 +8,7 @@ A **submission** is one player's three-card deck in one league-month. A deck is 
 
 The interactive explorer is in [`docs/`](docs/) and is ready to publish with GitHub Pages. It uses the barbuz night palette and Bricolage/JetBrains Mono type system, with 3 Card Blind's triangle mark, a cool blue base, and a sparing hot-pink whimsy accent. It includes:
 
-- 12-month, career-total, monthly-rate, and influence whimsy rankings
+- 12-month, career-total, and monthly-rate whimsy rankings
 - Search and league-tier filters
 - Player cards with whimsy profiles and full submission histories
 - Shareable player card links (`?player=<id>`)
@@ -80,7 +80,7 @@ If ten players submit the same brand-new deck in the same month, giving each a f
 - `analysis/build_innovation_ranking.py` — end-to-end pipeline: download, unpack, score, rank, report, charts.
 - `analysis/build_web_data.py` — builds the compact JSON files used by the static explorer.
 - `docs/` — the GitHub Pages site: rankings, player cards (pod, win rate, and missed months included), methodology, and shareable player links.
-- `output/ranking_report.md` — methodology, top 25 12-month, career total, monthly-rate leaders, influential pioneers, threshold sensitivity, caveats.
+- `output/ranking_report.md` — methodology, top 25 12-month, career total, monthly-rate leaders, threshold sensitivity, caveats.
 - `output/player_innovation_ranking.csv` — one row per player with ranks and all supporting metrics.
 - `output/submissions_scored.csv` — one row per submission with prior-use counts, novelty weights, pod, and win rate.
 - `output/decks.csv` — one row per distinct deck with first appearance, reuse counts, and first submitter(s).

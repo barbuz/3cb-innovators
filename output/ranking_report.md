@@ -87,23 +87,6 @@ This view ranks by average monthly whimsy from first submission through the late
 
 The zero rule separates sustained participation from sparse hit-and-run records. ThePrimalPrime has 13 novel decks in 13 active months, but the 41-month window contains 28 missed months, so the main score is 4.35 and the rank is 26. AurebeshX has 22 submissions across 51 league months with 29 missed, so the 12-month whimsy is 0.84 (rank 221) even though the career whimsy of 13.91 ranks 8th. SuperYahoo, by contrast, submitted in all 30 months of their window and ranks 2nd. The monthly rate view is the purest expression of the zero rule, but it favors short records: H2ph is 3-for-3 and ranks 2nd on rate, yet 68th on the 12-month whimsy because three months is thin evidence.
 
-## Most influential pioneers (top 10)
-
-Whimsy is not only about being first; it is also about changing the metagame. This table counts later submissions of decks a player was first to submit. It uses the same qualified-player pool.
-
-| Player | Decks pioneered | Later uses of those decks | Submissions | 12-month whimsy |
-|---|---|---|---|---|
-| aanginer | 9 | 113 | 13 | -0.617 |
-| may | 8 | 104 | 30 | 1.763 |
-| rubber ducko | 7 | 102 | 16 | -0.688 |
-| OmneAurumNon | 6 | 94 | 14 | -0.471 |
-| Sea-Kay | 20 | 93 | 42 | 5.662 |
-| Aethus | 9 | 88 | 35 | 1.185 |
-| TheNumberPie | 6 | 87 | 21 | 0.404 |
-| Googy-Ham | 11 | 86 | 11 | -0.258 |
-| Yabio | 13 | 84 | 33 | 1.470 |
-| Trickpa | 13 | 84 | 22 | 0.774 |
-
 ## Submission threshold sensitivity
 
 Scores are unchanged by the threshold; the threshold only changes who is eligible to appear. The current cutoff is 2 submissions, which leaves 1,411 ranked players. Lowering it to 1 would admit 1,053 one-submission players, whose scores are not evidence of a repeatable whimsy record.
