@@ -141,8 +141,8 @@
     return {
       defaultSort: { key: "rank", dir: "asc" },
       columns: [
-        { key: "rank", label: "#", type: "rank", value: (p) => p.rank, sortable: true, defaultDir: "asc", className: "col-rank" },
-        { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
+        { key: "rank", label: "#", type: "rank", value: (p) => p.rank, sortable: false, defaultDir: "asc", className: "col-rank" },
+        { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: false, defaultDir: "asc", className: "col-player" },
         { key: "score", label: "Whimsy score", type: "score", value: (p) => p.score, format: 2, barMax: maxima.score, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
         { key: "careerScore", label: "Career whimsy", type: "score", value: (p) => p.careerScore, format: 2, barMax: maxima.careerScore, sortable: true, defaultDir: "desc", className: "col-score" },
         { key: "avgNovelty", label: "Mean whimsy", type: "score", value: (p) => p.avgNovelty, format: 3, barMax: 1, sortable: true, defaultDir: "desc", className: "col-score" },

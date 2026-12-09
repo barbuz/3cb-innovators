@@ -924,19 +924,6 @@ select:focus {
   accent-color: var(--blue);
 }
 
-.view-note {
-  margin: 0 0 1rem;
-  color: var(--muted);
-  font-size: 0.82rem;
-  line-height: 1.5;
-}
-
-.view-note::before {
-  content: "↳ ";
-  color: var(--ice);
-  font-family: var(--font-mono);
-}
-
 /* ---------- tables ---------- */
 
 .table-card {
