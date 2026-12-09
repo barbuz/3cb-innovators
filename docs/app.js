@@ -19,8 +19,10 @@
   const requestedParams = new URLSearchParams(window.location.search);
   const requestedView = requestedParams.get("view");
   const requestedPlayer = requestedParams.get("player");
-  const validViews = ["main", "career", "rate"];
-  const initialView = validViews.includes(requestedView) ? requestedView : "main";
+  const legacyViewSort = {
+    career: { key: "careerScore", dir: "desc" },
+    rate: { key: "avgNovelty", dir: "desc" },
+  }[requestedView] || null;
 
   const state = {
     players: [],
@@ -31,11 +33,10 @@
     submissionsLoading: false,
     submissionsPromise: null,
     months: [],
-    view: initialView,
     query: "",
     tier: "all",
     includeUnranked: false,
-    sort: { key: "rank", dir: "asc" },
+    sort: legacyViewSort || { key: "rank", dir: "asc" },
     page: 1,
     pageSize: 25,
     selectedPlayer: null,
@@ -44,8 +45,6 @@
     lastFocused: null,
     maxima: { score: 1, careerScore: 1 },
   };
-
-  state.sort = { ...getViewDef(state.view).defaultSort };
 
   function escapeHTML(value) {
     return String(value)
@@ -126,71 +125,27 @@
     return response.json();
   }
 
-  function getViewDef(key) {
+  function getTableDef() {
     const maxima = state.maxima;
-    const defs = {
-      main: {
-        rankMode: "official",
-        rankKey: "rank",
-        defaultSort: { key: "rank", dir: "asc" },
-        columns: [
-          { key: "rank", label: "#", type: "rank", value: (p) => p.rank, sortable: true, defaultDir: "asc", className: "col-rank" },
-          { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
-          { key: "score", label: "Whimsy score", type: "score", value: (p) => p.score, format: 2, barMax: maxima.score, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
-          { key: "careerScore", label: "Career", type: "number", value: (p) => p.careerScore, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
-          { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "months", label: "Months", type: "number", value: (p) => p.months, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "missed", label: "Missed", type: "number", value: (p) => p.missedMonths, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
-          { key: "debuts", label: "Novel", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "soloDebuts", label: "Solo novel", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "avgPrior", label: "Avg prior", type: "number", value: (p) => p.avgPrior, format: 2, sortable: true, defaultDir: "asc", className: "col-num col-optional" },
-          { key: "avgNovelty", label: "Monthly avg", type: "number", value: (p) => p.avgNovelty, format: 3, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
-        ],
-      },
-      career: {
-        rankMode: "official",
-        rankKey: "careerRank",
-        defaultSort: { key: "rank", dir: "asc" },
-        columns: [
-          { key: "rank", label: "#", type: "rank", value: (p) => p.careerRank, sortable: true, defaultDir: "asc", className: "col-rank" },
-          { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
-          { key: "score", label: "Career whimsy", type: "score", value: (p) => p.careerScore, format: 2, barMax: maxima.careerScore, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
-          { key: "mainScore", label: "12-month whimsy", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
-          { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "months", label: "Months", type: "number", value: (p) => p.months, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "missed", label: "Missed", type: "number", value: (p) => p.missedMonths, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
-          { key: "debuts", label: "Novel", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "soloDebuts", label: "Solo novel", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "avgPrior", label: "Avg prior", type: "number", value: (p) => p.avgPrior, format: 2, sortable: true, defaultDir: "asc", className: "col-num col-optional" },
-          { key: "avgNovelty", label: "Monthly avg", type: "number", value: (p) => p.avgNovelty, format: 3, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
-        ],
-      },
-      rate: {
-        rankMode: "official",
-        rankKey: "rateRank",
-        defaultSort: { key: "rank", dir: "asc" },
-        columns: [
-          { key: "rank", label: "#", type: "rank", value: (p) => p.rateRank, sortable: true, defaultDir: "asc", className: "col-rank" },
-          { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
-          { key: "score", label: "Mean whimsy", type: "score", value: (p) => p.avgNovelty, format: 3, barMax: 1, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
-          { key: "months", label: "Months", type: "number", value: (p) => p.months, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "missed", label: "Missed", type: "number", value: (p) => p.missedMonths, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
-          { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "debuts", label: "Novel", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "soloDebuts", label: "Solo novel", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
-          { key: "avgPrior", label: "Avg prior", type: "number", value: (p) => p.avgPrior, format: 2, sortable: true, defaultDir: "asc", className: "col-num col-optional" },
-          { key: "mainScore", label: "12-month whimsy", type: "number", value: (p) => p.score, format: 2, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
-        ],
-      },
+    return {
+      defaultSort: { key: "rank", dir: "asc" },
+      columns: [
+        { key: "rank", label: "#", type: "rank", value: (p) => p.rank, sortable: true, defaultDir: "asc", className: "col-rank" },
+        { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: true, defaultDir: "asc", className: "col-player" },
+        { key: "score", label: "Whimsy score", type: "score", value: (p) => p.score, format: 2, barMax: maxima.score, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
+        { key: "careerScore", label: "Career whimsy", type: "score", value: (p) => p.careerScore, format: 2, barMax: maxima.careerScore, sortable: true, defaultDir: "desc", className: "col-score" },
+        { key: "avgNovelty", label: "Mean whimsy", type: "score", value: (p) => p.avgNovelty, format: 3, barMax: 1, sortable: true, defaultDir: "desc", className: "col-score" },
+        { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
+        { key: "months", label: "Months", type: "number", value: (p) => p.months, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
+        { key: "missed", label: "Missed", type: "number", value: (p) => p.missedMonths, sortable: true, defaultDir: "desc", className: "col-num col-optional" },
+        { key: "debuts", label: "Novel", type: "number", value: (p) => p.debuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
+        { key: "soloDebuts", label: "Solo novel", type: "number", value: (p) => p.soloDebuts, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
+        { key: "avgPrior", label: "Avg prior", type: "number", value: (p) => p.avgPrior, format: 2, sortable: true, defaultDir: "asc", className: "col-num col-optional" },
+      ],
     };
-    return defs[key] || defs.main;
   }
 
-  const VIEW_NOTES = {
-    main: "Conservative 12-month whimsy. Missed league months count as zero.",
-    career: "Career-long whimsy with every month equal. Missed months are 0.",
-    rate: "Mean monthly whimsy, zeros included. Short, dense records lead.",
-  };
+  const TABLE_NOTE = "Three ways to measure whimsy. Click any column to sort; # follows the active score, otherwise the 12-month rank.";
 
   function formatCellValue(value, column) {
     if (value == null || Number.isNaN(Number(value))) return "—";
@@ -221,7 +176,8 @@
       const value = column.value(player);
       const numeric = value == null ? 0 : Number(value);
       const width = column.barMax > 0 ? Math.max(0, Math.min(100, (numeric / column.barMax) * 100)) : 0;
-      return `<td class="${className}"><div class="score-cell${column.primary ? " is-primary" : ""}"><span class="score-num">${formatCellValue(value, column)}</span><span class="score-track"><span class="score-fill" style="width:${width}%"></span></span></div></td>`;
+      const primary = column.primary || state.sort.key === column.key;
+      return `<td class="${className}"><div class="score-cell${primary ? " is-primary" : ""}"><span class="score-num">${formatCellValue(value, column)}</span><span class="score-track"><span class="score-fill" style="width:${width}%"></span></span></div></td>`;
     }
     return `<td class="num ${className}">${formatCellValue(column.value(player), column)}</td>`;
   }
@@ -262,8 +218,14 @@
     });
   }
 
+  function rankKeyForSort(key) {
+    if (key === "careerScore") return "careerRank";
+    if (key === "avgNovelty") return "rateRank";
+    return "rank";
+  }
+
   function renderRankings() {
-    const viewDef = getViewDef(state.view);
+    const viewDef = getTableDef();
     const rows = sortPlayers(getFilteredPlayers(), viewDef);
     const total = rows.length;
     const pageCount = Math.max(1, Math.ceil(total / state.pageSize));
@@ -272,10 +234,10 @@
     const pageRows = rows.slice(start, start + state.pageSize);
 
     renderRankingHead(viewDef);
-    renderRankingBody(viewDef, pageRows, start);
+    renderRankingBody(viewDef, pageRows, rankKeyForSort(state.sort.key));
     updateRankingFooter(total, pageCount, start, pageRows.length);
     const note = $("#view-note");
-    if (note) note.textContent = VIEW_NOTES[state.view] || VIEW_NOTES.main;
+    if (note) note.textContent = TABLE_NOTE;
   }
 
   function renderRankingHead(viewDef) {
@@ -293,16 +255,14 @@
     }).join("")}</tr>`;
   }
 
-  function renderRankingBody(viewDef, rows, start) {
+  function renderRankingBody(viewDef, rows, rankKey) {
     const tbody = $("#ranking-tbody");
     if (!rows.length) {
       tbody.innerHTML = `<tr><td class="table-loading" colspan="${viewDef.columns.length}">No players match those filters.</td></tr>`;
       return;
     }
-    tbody.innerHTML = rows.map((player, index) => {
-      const rank = viewDef.rankMode === "position"
-        ? start + index + 1
-        : player[viewDef.rankKey];
+    tbody.innerHTML = rows.map((player) => {
+      const rank = player[rankKey];
       const cells = viewDef.columns.map((column) => renderCell(player, column, rank)).join("");
       return `<tr data-player-id="${player.id}" tabindex="0">${cells}</tr>`;
     }).join("");
@@ -572,7 +532,6 @@
     url.search = "";
     url.hash = "";
     url.searchParams.set("player", String(playerId));
-    if (state.view !== "main") url.searchParams.set("view", state.view);
     return url.toString();
   }
 
@@ -638,16 +597,6 @@
       renderRankings();
     }, 120));
 
-    $("#view-select").addEventListener("change", (event) => {
-      state.view = event.target.value;
-      state.sort = { ...getViewDef(state.view).defaultSort };
-      state.page = 1;
-      const url = new URL(window.location.href);
-      url.searchParams.set("view", state.view);
-      history.replaceState(null, "", url);
-      renderRankings();
-    });
-
     $("#tier-select").addEventListener("change", (event) => {
       state.tier = event.target.value;
       state.page = 1;
@@ -674,7 +623,7 @@
       const button = event.target.closest("button[data-sort-key]");
       if (!button) return;
       const key = button.dataset.sortKey;
-      const viewDef = getViewDef(state.view);
+      const viewDef = getTableDef();
       const column = viewDef.columns.find((item) => item.key === key);
       if (!column || column.sortable === false) return;
       if (state.sort.key === key) {
@@ -807,7 +756,7 @@
     console.error(error);
     const tbody = $("#ranking-tbody");
     if (tbody) {
-      tbody.innerHTML = '<tr><td class="table-loading" colspan="9">Could not load the ranking data. If you opened this file directly, serve it through a local web server or GitHub Pages.</td></tr>';
+      tbody.innerHTML = '<tr><td class="table-loading" colspan="11">Could not load the ranking data. If you opened this file directly, serve it through a local web server or GitHub Pages.</td></tr>';
     }
     const count = $("#ranking-count");
     if (count) count.textContent = "Data unavailable.";
@@ -816,8 +765,6 @@
   async function init() {
     bindEvents();
     setupReveal();
-    const viewSelect = $("#view-select");
-    if (viewSelect) viewSelect.value = state.view;
     try {
       const [players, meta, monthly, cardImages] = await Promise.all([
         fetchJSON("data/players.json"),

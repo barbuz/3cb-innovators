@@ -68,8 +68,8 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
    ```
 
    `monthly_score` is the month's novelty or 0. The standard error uses every month, including zero months. The effective sample size is `(sum(w)^2) / sum(w^2)`.
-6. **Keep a career view.** The unweighted `sum(monthly_score) - 1.645 * SD(monthly_score) * sqrt(months)` is shown as a secondary career ranking over the same window.
-7. **Rank.** Ties are broken by solo novel deck count, total novel deck count, weighted monthly average, submission count, then username. The career view uses unweighted monthly average; the rate view uses monthly average first. Players with one submission appear in the CSV but are not ranked by default.
+6. **Keep a career score.** The unweighted `sum(monthly_score) - 1.645 * SD(monthly_score) * sqrt(months)` is shown as a secondary career ranking over the same window.
+7. **Rank.** Ties are broken by solo novel deck count, total novel deck count, weighted monthly average, submission count, then username. The career score uses unweighted monthly average; the mean score uses monthly average first. Players with one submission appear in the CSV but are not ranked by default.
 
 ### Why split novel-deck credit?
 
@@ -105,7 +105,7 @@ The first script downloads `3CardBlind.twb`, unpacks its Hyper extracts into `wb
 
 - **Exact deck identity.** A one-card change makes a new deck. This matches the brief's "that deck" wording, but small substitutions count as whimsy.
 - **Missed months.** The monthly window uses the months in which the league had submissions. A month with submissions but none from the player is a zero, so gaps and inactivity are penalized. Months before the first submission are excluded; the workbook does not show league membership before that first submission.
-- **Recency choice.** The 12-month half-life is a deliberate current-form choice. The career view is unweighted and rewards early pioneers because the card pool was smaller.
+- **Recency choice.** The 12-month half-life is a deliberate current-form choice. The career score is unweighted and rewards early pioneers because the card pool was smaller.
 - **Weighted uncertainty.** The weighted standard error assumes independent monthly observations with common variance. That is a conservative approximation, not an exact confidence interval.
 - **All leagues pooled.** Novice, Aspirant, Contender, and Exemplar submissions are included. The `current_group` column gives each player's most recent league group.
 - **No retroactive legality filter.** Decks are scored as submitted; cards banned later are not removed.

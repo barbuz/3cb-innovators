@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=whimsy19">
+  <link rel="stylesheet" href="styles.css?v=whimsy20">
 </head>
 <body>
   <a class="skip-link" href="#rankings">Skip to rankings</a>
@@ -97,14 +97,6 @@
           </span>
         </label>
         <label class="field">
-          <span class="field-label">Ranking view</span>
-          <select id="view-select">
-            <option value="main">Whimsy score</option>
-            <option value="career">Career whimsy</option>
-            <option value="rate">Mean whimsy</option>
-          </select>
-        </label>
-        <label class="field">
           <span class="field-label">League tier</span>
           <select id="tier-select">
             <option value="all">All tiers</option>
@@ -119,14 +111,14 @@
           <span>Include one-submission players</span>
         </label>
       </div>
-      <p class="view-note" id="view-note">Conservative 12-month whimsy. Missed league months count as zero.</p>
+      <p class="view-note" id="view-note">Three ways to measure whimsy. Click any column to sort; # follows the active score, otherwise the 12-month rank.</p>
 
       <div class="table-card">
         <div class="table-scroll">
           <table class="data-table" id="ranking-table">
             <thead id="ranking-thead"></thead>
             <tbody id="ranking-tbody">
-              <tr><td class="table-loading" colspan="9">Loading the ranking…</td></tr>
+              <tr><td class="table-loading" colspan="11">Loading the ranking…</td></tr>
             </tbody>
           </table>
         </div>
@@ -227,6 +219,6 @@
     <div class="noscript">This explorer needs JavaScript to load the ranking data. The CSV files in the repository contain the same results.</div>
   </noscript>
 
-  <script src="app.js?v=whimsy19"></script>
+  <script src="app.js?v=whimsy20"></script>
 </body>
 </html>
