@@ -206,13 +206,13 @@
     return [...rows].sort((a, b) => {
       const aValue = column.value(a);
       const bValue = column.value(b);
-      const aMissing = aValue == null || Number.isNaN(Number(aValue));
-      const bMissing = bValue == null || Number.isNaN(Number(bValue));
+      const aMissing = aValue == null || (!isText && Number.isNaN(Number(aValue)));
+      const bMissing = bValue == null || (!isText && Number.isNaN(Number(bValue)));
       if (aMissing && bMissing) return 0;
       if (aMissing) return 1;
       if (bMissing) return -1;
       if (isText) {
-        return aValue.localeCompare(bValue) * direction;
+        return aValue.localeCompare(bValue, undefined, { sensitivity: "base" }) * direction;
       }
       return (Number(aValue) - Number(bValue)) * direction;
     });
