@@ -350,12 +350,12 @@
     }
   }
 
-  function showToast(message) {
+  function showToast(message, duration = 1800) {
     const toast = $("#toast");
     toast.textContent = message;
     toast.classList.add("is-visible");
     clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 1800);
+    state.toastTimer = setTimeout(() => toast.classList.remove("is-visible"), duration);
   }
 
   function renderDrawerHeader(player) {
@@ -381,12 +381,12 @@
         <div class="drawer-section">
           <h3>Whimsy profile</h3>
           <div class="novelty-strip" id="novelty-strip"><span class="drawer-empty">Loading submissions…</span></div>
-          <p class="chart-caption">Each bar is one league month; height is its whimsy weight. Light blue = novel deck, <span class="whimsy-note">pink = solo novel deck</span>, dashed = missed month. Missed months after the first submission count as 0 in the score.</p>
+          <p class="chart-caption">Each bar is one league month; tap or hover for details. Height is its whimsy weight. Light blue = novel deck, <span class="whimsy-note">pink = solo novel deck</span>, dashed = missed month. Missed months after the first submission count as 0 in the score.</p>
         </div>
         <div class="drawer-section">
           <h3>Submissions</h3>
           <ul class="sub-list" id="sub-list"><li class="drawer-empty">Loading submissions…</li></ul>
-          <p class="chart-caption sub-caption">Win rate uses league score: wins count 1, ties 0.5, losses 0. The first value is the league group for that month.</p>
+          <p class="chart-caption sub-caption">Tap or hover the win rate for the W-T-L record. Win rate uses league score: wins count 1, ties 0.5, losses 0. The first value is the league group for that month.</p>
         </div>
       </div>
     `;
@@ -418,7 +418,7 @@
     strip.innerHTML = timeline.map((entry) => {
       if (entry.missed) {
         const label = `${formatMonth(entry.month, true)} — missed month · 0.00 novelty`;
-        return `<span class="novelty-bar is-missed" title="${escapeHTML(label)}"></span>`;
+        return `<span class="novelty-bar is-missed" role="img" aria-label="${escapeHTML(label)}" title="${escapeHTML(label)}" data-tip="${escapeHTML(label)}"></span>`;
       }
       const height = Math.max(4, Math.round((entry.novelty || 0) * 76));
       const className = entry.solo ? "is-solo" : entry.debut ? "is-debut" : "";
@@ -429,7 +429,7 @@
         entry.winRate != null ? `${formatPct(entry.winRate)} win rate` : null,
       ].filter(Boolean).join(" · ");
       const label = `${formatMonth(entry.month)} — novelty ${formatNumber(entry.novelty, 2)}${facts ? ` · ${facts}` : ""}`;
-      return `<span class="novelty-bar ${className}" style="height:${height}px" title="${escapeHTML(label)}"></span>`;
+      return `<span class="novelty-bar ${className}" style="height:${height}px" role="img" aria-label="${escapeHTML(label)}" title="${escapeHTML(label)}" data-tip="${escapeHTML(label)}"></span>`;
     }).join("");
 
     const listEntries = [...timeline].sort((a, b) => b.month.localeCompare(a.month));
@@ -453,9 +453,12 @@
       const recordTitle = entry.games != null
         ? `${formatNumber(entry.wins)} wins, ${formatNumber(entry.ties)} ties, ${formatNumber(entry.losses)} losses`
         : "";
+      const winRateTitle = entry.winRate != null
+        ? `${formatPct(entry.winRate)} win rate${recordTitle ? `. ${recordTitle}` : ""}`
+        : "";
       const facts = [
         entry.pod ? `<span class="sub-fact">${escapeHTML(entry.pod)}</span>` : "",
-        entry.winRate != null ? `<span class="sub-fact" title="${escapeHTML(recordTitle)}">${formatPct(entry.winRate)} win rate</span>` : "",
+        entry.winRate != null ? `<span class="sub-fact" role="button" tabindex="0" aria-label="${escapeHTML(winRateTitle)}" title="${escapeHTML(recordTitle)}" data-tip="${escapeHTML(recordTitle)}">${formatPct(entry.winRate)} win rate</span>` : "",
       ].filter(Boolean).join("");
       return `<li class="sub-item">
         <div class="sub-month">${formatMonth(entry.month, true)}</div>
@@ -636,6 +639,41 @@
         event.preventDefault();
         openPlayer(Number(trigger.dataset.player));
       }
+    });
+
+    document.addEventListener("click", (event) => {
+      const tip = event.target.closest("[data-tip]");
+      if (tip && tip.dataset.tip) {
+        event.preventDefault();
+        showToast(tip.dataset.tip, 3200);
+        return;
+      }
+      const strip = event.target.closest("#novelty-strip");
+      if (!strip) return;
+      const bars = [...strip.querySelectorAll(".novelty-bar[data-tip]")];
+      if (!bars.length) return;
+      let nearest = null;
+      let nearestDistance = Infinity;
+      for (const bar of bars) {
+        const rect = bar.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - event.clientX);
+        if (distance < nearestDistance) {
+          nearest = bar;
+          nearestDistance = distance;
+        }
+      }
+      if (nearest) {
+        event.preventDefault();
+        showToast(nearest.dataset.tip, 3200);
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const tip = event.target.closest("[data-tip][role='button']");
+      if (!tip || !tip.dataset.tip) return;
+      event.preventDefault();
+      showToast(tip.dataset.tip, 3200);
     });
 
     $("#drawer-content").addEventListener("click", (event) => {

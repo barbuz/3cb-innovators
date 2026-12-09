@@ -1729,6 +1729,8 @@ code {
   height: 80px;
   padding-bottom: 0.4rem;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  cursor: help;
   border-bottom: 1px solid var(--line-strong);
 }
 
@@ -1737,6 +1739,8 @@ code {
   flex: 0 0 auto;
   min-width: 3px;
   background: var(--muted);
+  cursor: help;
+  touch-action: manipulation;
 }
 
 .novelty-bar.is-debut {
@@ -1755,6 +1759,17 @@ code {
   background: transparent;
   border: 1px dashed var(--muted);
   opacity: 0.8;
+}
+
+@media (pointer: coarse) {
+  .novelty-strip {
+    gap: 3px;
+  }
+
+  .novelty-bar,
+  .novelty-bar.is-missed {
+    min-width: 7px;
+  }
 }
 
 .sub-list {
@@ -1804,6 +1819,16 @@ code {
   content: "·";
   margin-right: 0.55rem;
   color: var(--muted);
+}
+
+.sub-fact[role="button"] {
+  cursor: help;
+  touch-action: manipulation;
+}
+
+.sub-fact[role="button"]:focus-visible {
+  outline: 1px solid var(--ice);
+  outline-offset: 3px;
 }
 
 .sub-meta {
@@ -1902,14 +1927,18 @@ code {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 1.5rem;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
   z-index: 200;
+  width: max-content;
+  max-width: min(92vw, 34rem);
   padding: 0.7rem 1rem;
   color: var(--ink);
   background: var(--surface-2);
   border: 1px solid var(--ice);
   font-family: var(--font-mono);
   font-size: 0.68rem;
+  line-height: 1.45;
+  text-align: center;
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, 1rem);
