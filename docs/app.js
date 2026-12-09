@@ -524,7 +524,9 @@
     } else {
       url.searchParams.set("player", String(playerId));
     }
-    history.replaceState(null, "", url);
+    // Firefox Android can use the history entry title in its tab switcher;
+    // passing "" there blanks the tab title. Keep the current page title.
+    history.replaceState(null, document.title, url);
   }
 
   function playerShareUrl(playerId) {
