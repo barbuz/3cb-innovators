@@ -24,6 +24,7 @@
     submissionsLoaded: false,
     submissionsLoading: false,
     submissionsPromise: null,
+    months: [],
     view: initialView,
     query: "",
     tier: "all",
@@ -402,11 +403,12 @@
         <div class="drawer-section">
           <h3>Whimsy profile</h3>
           <div class="novelty-strip" id="novelty-strip"><span class="drawer-empty">Loading submissions…</span></div>
-          <p class="chart-caption">Each bar is one submission; height is its whimsy weight. Light blue = novel deck, <span class="whimsy-note">pink = solo novel deck</span>. Missed months after the first submission count as 0 in the score.</p>
+          <p class="chart-caption">Each bar is one league month; height is its whimsy weight. Light blue = novel deck, <span class="whimsy-note">pink = solo novel deck</span>, dashed = missed month. Missed months after the first submission count as 0 in the score.</p>
         </div>
         <div class="drawer-section">
           <h3>Submissions</h3>
           <ul class="sub-list" id="sub-list"><li class="drawer-empty">Loading submissions…</li></ul>
+          <p class="chart-caption sub-caption">Win rate uses league score: wins count 1, ties 0.5, losses 0. Pod is the league group for that month.</p>
         </div>
       </div>
     `;
@@ -415,7 +417,7 @@
   function renderPlayerSubmissions(player) {
     const submissions = state.submissions
       .filter((submission) => submission.playerId === player.id)
-      .sort((a, b) => b.month.localeCompare(a.month));
+      .sort((a, b) => a.month.localeCompare(b.month));
     const strip = $("#novelty-strip");
     const list = $("#sub-list");
     if (!strip || !list) return;
@@ -426,27 +428,66 @@
       return;
     }
 
-    strip.innerHTML = [...submissions].reverse().map((submission) => {
-      const height = Math.max(4, Math.round((submission.novelty || 0) * 76));
-      const className = submission.solo ? "is-solo" : submission.debut ? "is-debut" : "";
-      const label = `${formatMonth(submission.month)} — novelty ${formatNumber(submission.novelty, 2)}${submission.debut ? " · novel deck" : ""}${submission.solo ? " · solo" : ""}`;
+    const byMonth = new Map(submissions.map((submission) => [submission.month, submission]));
+    const leagueMonths = [...new Set([
+      ...state.months,
+      ...submissions.map((submission) => submission.month),
+    ])].sort();
+    const timeline = leagueMonths
+      .filter((month) => month >= player.firstMonth)
+      .map((month) => byMonth.get(month) || { month, missed: true });
+
+    strip.innerHTML = timeline.map((entry) => {
+      if (entry.missed) {
+        const label = `${formatMonth(entry.month, true)} — missed month · 0.00 novelty`;
+        return `<span class="novelty-bar is-missed" title="${escapeHTML(label)}"></span>`;
+      }
+      const height = Math.max(4, Math.round((entry.novelty || 0) * 76));
+      const className = entry.solo ? "is-solo" : entry.debut ? "is-debut" : "";
+      const facts = [
+        entry.debut ? "novel deck" : null,
+        entry.solo ? "solo" : null,
+        entry.pod || null,
+        entry.winRate != null ? `${formatPct(entry.winRate)} win rate` : null,
+      ].filter(Boolean).join(" · ");
+      const label = `${formatMonth(entry.month)} — novelty ${formatNumber(entry.novelty, 2)}${facts ? ` · ${facts}` : ""}`;
       return `<span class="novelty-bar ${className}" style="height:${height}px" title="${escapeHTML(label)}"></span>`;
     }).join("");
 
-    list.innerHTML = submissions.map((submission) => {
+    const listEntries = [...timeline].sort((a, b) => b.month.localeCompare(a.month));
+    list.innerHTML = listEntries.map((entry) => {
+      if (entry.missed) {
+        return `<li class="sub-item is-missed">
+          <div class="sub-month">${formatMonth(entry.month, true)}</div>
+          <div>
+            <div class="sub-deck">Missed month</div>
+            <div class="sub-meta"><span class="tag tag-missed">missed</span></div>
+          </div>
+          <div class="sub-novelty"><b>0.00</b><span class="mini-track"><span class="mini-fill" style="width:0%"></span></span></div>
+        </li>`;
+      }
       const tags = [];
-      if (submission.debut) tags.push('<span class="tag tag-debut">novel</span>');
-      if (submission.solo) tags.push('<span class="tag tag-solo">solo</span>');
-      if (!submission.debut) tags.push(`<span class="tag tag-copied">${formatNumber(submission.prior)} prior</span>`);
-      if (submission.deckTotal > 1) tags.push(`<span class="tag">${formatNumber(submission.deckTotal)} total</span>`);
-      const width = Math.max(0, Math.min(100, Math.round((submission.novelty || 0) * 100)));
+      if (entry.debut) tags.push('<span class="tag tag-debut">novel</span>');
+      if (entry.solo) tags.push('<span class="tag tag-solo">solo</span>');
+      if (!entry.debut) tags.push(`<span class="tag tag-copied">${formatNumber(entry.prior)} prior</span>`);
+      if (entry.deckTotal > 1) tags.push(`<span class="tag">${formatNumber(entry.deckTotal)} total</span>`);
+      const width = Math.max(0, Math.min(100, Math.round((entry.novelty || 0) * 100)));
+      const recordTitle = entry.games != null
+        ? `${formatNumber(entry.wins)} wins, ${formatNumber(entry.ties)} ties, ${formatNumber(entry.losses)} losses in ${formatNumber(entry.games)} games`
+        : "";
+      const facts = [
+        entry.pod ? `<span class="sub-fact">Pod: ${escapeHTML(entry.pod)}</span>` : "",
+        entry.winRate != null ? `<span class="sub-fact" title="${escapeHTML(recordTitle)}">${formatPct(entry.winRate)} win rate</span>` : "",
+        entry.games != null ? `<span class="sub-fact">${formatNumber(entry.games)} games</span>` : "",
+      ].filter(Boolean).join("");
       return `<li class="sub-item">
-        <div class="sub-month">${formatMonth(submission.month, true)}</div>
+        <div class="sub-month">${formatMonth(entry.month, true)}</div>
         <div>
-          <div class="sub-deck">${escapeHTML(displayDeck(submission.deck))}</div>
+          <div class="sub-deck">${escapeHTML(displayDeck(entry.deck))}</div>
+          <div class="sub-facts">${facts}</div>
           <div class="sub-meta">${tags.join(" ")}</div>
         </div>
-        <div class="sub-novelty"><b>${formatNumber(submission.novelty, 2)}</b><span class="mini-track"><span class="mini-fill" style="width:${width}%"></span></span></div>
+        <div class="sub-novelty"><b>${formatNumber(entry.novelty, 2)}</b><span class="mini-track"><span class="mini-fill" style="width:${width}%"></span></span></div>
       </li>`;
     }).join("");
   }
@@ -685,12 +726,14 @@
     const viewSelect = $("#view-select");
     if (viewSelect) viewSelect.value = state.view;
     try {
-      const [players, meta] = await Promise.all([
+      const [players, meta, monthly] = await Promise.all([
         fetchJSON("data/players.json"),
         fetchJSON("data/meta.json"),
+        fetchJSON("data/monthly.json"),
       ]);
       state.players = players;
       state.meta = meta;
+      state.months = monthly.map((row) => row.month).sort();
       state.maxima = {
         score: Math.max(1, ...players.map((player) => Number(player.score) || 0)),
         careerScore: Math.max(1, ...players.map((player) => Number(player.careerScore) || 0)),

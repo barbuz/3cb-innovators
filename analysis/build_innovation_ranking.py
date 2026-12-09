@@ -106,6 +106,60 @@ def load_submissions(hyper_path: Path) -> pd.DataFrame:
     return submissions.sort_values(["month", "submission_id"]).reset_index(drop=True)
 
 
+def load_game_results(hyper_path: Path) -> pd.DataFrame:
+    """Aggregate game-level scores into one row per submission.
+
+    The extract contains one row per game joined to several dimension tables,
+    so the query first deduplicates by game. Win rate is the league score:
+    wins count 1, ties 0.5, and losses 0.
+    """
+    from tableauhyperapi import Connection, HyperProcess, Telemetry
+
+    query = """
+        WITH games AS (
+            SELECT DISTINCT
+                "Game ID" AS game_id,
+                "Submission ID" AS submission_id,
+                "Score" AS score
+            FROM "Extract"."Extract"
+            WHERE "Game ID" IS NOT NULL
+              AND "Submission ID" IS NOT NULL
+              AND "Score" IS NOT NULL
+        )
+        SELECT
+            submission_id,
+            COUNT(*) AS games,
+            SUM(CASE WHEN score = 1.0 THEN 1 ELSE 0 END) AS wins,
+            SUM(CASE WHEN score = 0.5 THEN 1 ELSE 0 END) AS ties,
+            SUM(CASE WHEN score = 0.0 THEN 1 ELSE 0 END) AS losses,
+            AVG(score) AS win_rate
+        FROM games
+        GROUP BY submission_id
+    """
+    with HyperProcess(
+        telemetry=Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU
+    ) as hyper:
+        with Connection(hyper.endpoint, str(hyper_path)) as connection:
+            rows = [list(row) for row in connection.execute_list_query(query)]
+
+    results = pd.DataFrame(
+        rows,
+        columns=[
+            "submission_id",
+            "games",
+            "wins",
+            "ties",
+            "losses",
+            "win_rate",
+        ],
+    )
+    results["submission_id"] = results["submission_id"].astype(str)
+    for column in ["games", "wins", "ties", "losses"]:
+        results[column] = results[column].astype("int64")
+    results["win_rate"] = results["win_rate"].astype("float64")
+    return results
+
+
 def normalize_deck(decklist: str) -> str:
     """Return a canonical deck identity: whitespace-normalized, sorted cards."""
     cards = [
@@ -922,7 +976,15 @@ def main() -> None:
     raw_submissions = load_submissions(hyper_path)
     raw_submissions.to_csv(DATA_DIR / "submissions_raw.csv", index=False)
 
-    submissions = add_prior_use_counts(raw_submissions)
+    game_results = load_game_results(hyper_path)
+    submissions = raw_submissions.merge(
+        game_results, on="submission_id", how="left", validate="one_to_one"
+    )
+    missing_results = int(submissions["games"].isna().sum())
+    if missing_results:
+        print(f"Warning: {missing_results:,} submissions have no game rows.")
+
+    submissions = add_prior_use_counts(submissions)
     submissions = add_recency_weights(submissions)
     submissions = add_deck_pioneer_metrics(submissions)
 
@@ -936,6 +998,11 @@ def main() -> None:
         "player_id",
         "username",
         "grp",
+        "games",
+        "wins",
+        "ties",
+        "losses",
+        "win_rate",
         "decklist",
         "deck_norm",
         "prior_any",

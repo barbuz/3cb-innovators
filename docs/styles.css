@@ -1749,6 +1749,14 @@ code {
   border: 1px solid var(--pink-bright);
 }
 
+.novelty-bar.is-missed {
+  height: 10px;
+  min-width: 4px;
+  background: transparent;
+  border: 1px dashed var(--muted);
+  opacity: 0.8;
+}
+
 .sub-list {
   display: flex;
   flex-direction: column;
@@ -1781,6 +1789,23 @@ code {
   line-height: 1.35;
 }
 
+.sub-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.55rem;
+  margin-top: 0.35rem;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.03em;
+}
+
+.sub-fact + .sub-fact::before {
+  content: "·";
+  margin-right: 0.55rem;
+  color: var(--muted);
+}
+
 .sub-meta {
   display: flex;
   flex-wrap: wrap;
@@ -1789,6 +1814,20 @@ code {
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.56rem;
+}
+
+.sub-item.is-missed {
+  opacity: 0.72;
+}
+
+.sub-item.is-missed .sub-deck {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.sub-caption {
+  margin-top: 0.9rem;
+  font-size: 0.68rem;
 }
 
 .sub-novelty {
@@ -1845,6 +1884,12 @@ code {
 
 .tag-copied {
   background: var(--surface-3);
+}
+
+.tag-missed {
+  color: var(--muted);
+  background: transparent;
+  border-style: dashed;
 }
 
 .drawer-empty {

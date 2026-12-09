@@ -147,7 +147,12 @@ def main() -> None:
         "prior": "prior_any",
         "debut": "is_debut",
         "solo": "is_solo_debut",
-        "group": "grp",
+        "pod": "grp",
+        "games": "games",
+        "wins": "wins",
+        "ties": "ties",
+        "losses": "losses",
+        "winRate": "win_rate",
         "deckTotal": "deck_total_submissions",
         "deckLater": "deck_later_uses",
     }
