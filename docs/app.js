@@ -310,7 +310,7 @@
       </div>
       <p class="leader-note">Peak whimsy: ${formatNumber(leader.soloDebuts)} solo discoveries across ${formatNumber(leader.submissions)} submissions — first to ${formatNumber(leader.debuts)} decks. ${formatNumber(leader.months)} tracked months, ${formatNumber(leader.missedMonths)} missed.</p>
       <a class="text-link" href="?player=${leader.id}" data-player="${leader.id}">View player card →</a>
-      <div class="leader-stamp" role="img" aria-label="Most Whimsical Player"><span>M.W.P.</span></div>
+      <div class="leader-stamp" role="img" aria-label="Most Whimsical Player"><span class="stamp-text" aria-hidden="true">M<span class="stamp-dot">.</span>W<span class="stamp-dot">.</span>P<span class="stamp-dot">.</span></span></div>
     `;
   }
 

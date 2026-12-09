@@ -661,15 +661,24 @@ main {
   border-radius: 50%;
   box-shadow: 0 0 0 4px rgba(255, 79, 163, 0.05), 0 0 28px rgba(255, 79, 163, 0.18);
   font-family: var(--font-mono);
-  line-height: 1.1;
-  letter-spacing: 0.1em;
+  line-height: 1;
   text-align: center;
   transform: rotate(10deg);
 }
 
-.leader-stamp span {
-  font-size: 0.8rem;
-  font-weight: 600;
+.leader-stamp .stamp-text {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+}
+
+.leader-stamp .stamp-dot {
+  margin: 0 -0.03em;
+  font-size: 0.38em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .leader-skeleton {
