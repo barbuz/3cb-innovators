@@ -602,9 +602,9 @@
         <div class="drawer-stats">
           <div class="drawer-stat"><b>${formatNumber(player.score, 2)}</b><span>whimsy score</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.careerScore, 2)}</b><span>career whimsy</span></div>
-          <div class="drawer-stat"><b>${formatNumber(player.submissions)}</b><span>submissions</span></div>
+          <div class="drawer-stat"><b>${formatNumber(player.avgNovelty, 3)}</b><span>mean whimsy</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.missedMonths)}</b><span>missed months</span></div>
-          <div class="drawer-stat"><b>${formatNumber(player.avgNovelty, 3)}</b><span>monthly avg</span></div>
+          <div class="drawer-stat"><b>${formatNumber(player.submissions)}</b><span>submissions</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.debuts)}</b><span>novel decks</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.soloDebuts)}</b><span>solo novel decks</span></div>
           <div class="drawer-stat"><b>${formatNumber(player.avgPrior, 2)}</b><span>avg prior uses</span></div>
