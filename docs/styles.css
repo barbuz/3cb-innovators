@@ -1792,7 +1792,7 @@ code {
 .sub-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.4rem;
+  gap: 0.25rem 0.55rem;
   margin-top: 0.35rem;
   color: var(--ink-2);
   font-family: var(--font-mono);
@@ -1801,8 +1801,8 @@ code {
 }
 
 .sub-fact + .sub-fact::before {
-  content: "-";
-  margin-right: 0.4rem;
+  content: "·";
+  margin-right: 0.55rem;
   color: var(--muted);
 }
 
