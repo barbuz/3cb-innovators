@@ -375,9 +375,6 @@ main {
 }
 
 .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
   margin: 0 0 1.4rem;
   color: var(--ice);
   font-family: var(--font-mono);
@@ -387,12 +384,19 @@ main {
 }
 
 .eyebrow-dot {
+  display: inline-block;
   width: 0.5rem;
   height: 0.46rem;
-  flex: 0 0 auto;
+  margin-right: 0.55rem;
+  vertical-align: middle;
   background: var(--ice);
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
   box-shadow: 0 0 0 4px var(--ice-soft);
+}
+
+.eyebrow-tail,
+.eyebrow [data-stat="dateRange"] {
+  white-space: nowrap;
 }
 
 .hero h1 {
@@ -2283,5 +2287,19 @@ code {
 
   .stat {
     padding: 1.1rem;
+  }
+
+  .eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+  }
+
+  .eyebrow-tail {
+    display: block;
+    margin-top: 0.12rem;
+  }
+
+  .eyebrow-tail .eyebrow-sep {
+    display: none;
   }
 }
