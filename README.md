@@ -29,6 +29,10 @@ https://barbuz.github.io/3cb-whimsy/?player=741
 
 Opening that URL loads the ranking data and opens the player card. The **Copy player link** button in the card copies the current URL.
 
+### Player badges
+
+Each player card has a **Download badge** button. It renders a 1200×630 PNG in the browser with the player's rank, whimsy score, and core stats, plus a link back to their card. The image is generated locally with the Canvas API and can be posted directly in Discord.
+
 ## Current data
 
 The generated report and JSON carry the current snapshot, methodology, and full tables:
@@ -69,7 +73,7 @@ If ten players submit the same brand-new deck in the same month, giving each a f
 - `analysis/build_innovation_ranking.py` — end-to-end pipeline: download, unpack, score, rank, report, charts.
 - `analysis/build_web_data.py` — builds the compact JSON files used by the static explorer.
 - `analysis/fetch_scryfall_images.py` — resolves card names to Scryfall image URLs for the best-whimsy deck showcase. It reuses the committed cache and fetches only new names; pass `--refresh` to re-fetch every card.
-- `docs/` — the GitHub Pages site: rankings, player cards (best whimsy, pod, win rate, and missed months included), methodology, and shareable player links.
+- `docs/` — the GitHub Pages site: rankings, player cards (best whimsy, pod, win rate, and missed months included), methodology, shareable player links, and downloadable PNG player badges.
 - `output/ranking_report.md` — methodology, top 25 12-month, career total, monthly-rate leaders, threshold sensitivity, caveats.
 - `output/player_innovation_ranking.csv` — one row per player with ranks and all supporting metrics.
 - `output/submissions_scored.csv` — one row per submission with prior-use counts, novelty weights, pod, and win rate.

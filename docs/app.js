@@ -372,6 +372,220 @@
     state.toastTimer = setTimeout(() => toast.classList.remove("is-visible"), duration);
   }
 
+  const BADGE_WIDTH = 1200;
+  const BADGE_HEIGHT = 630;
+
+  function badgeFont(size, weight, family) {
+    const stack = family === "mono"
+      ? '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace'
+      : '"Bricolage Grotesque", system-ui, sans-serif';
+    return `${weight} ${size}px ${stack}`;
+  }
+
+  function fitFontSize(ctx, text, maxWidth, startSize, minSize, weight, family) {
+    let size = startSize;
+    while (size > minSize) {
+      ctx.font = badgeFont(size, weight, family);
+      if (ctx.measureText(text).width <= maxWidth) return size;
+      size -= 2;
+    }
+    return minSize;
+  }
+
+  function drawBadgeBackground(ctx) {
+    ctx.fillStyle = "#0a0e17";
+    ctx.fillRect(0, 0, BADGE_WIDTH, BADGE_HEIGHT);
+
+    ctx.strokeStyle = "rgba(120, 150, 220, 0.055)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= BADGE_WIDTH; x += 48) {
+      ctx.beginPath();
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, BADGE_HEIGHT);
+      ctx.stroke();
+    }
+    for (let y = 0; y <= BADGE_HEIGHT; y += 48) {
+      ctx.beginPath();
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(BADGE_WIDTH, y + 0.5);
+      ctx.stroke();
+    }
+
+    const glow = ctx.createRadialGradient(980, 20, 10, 980, 20, 560);
+    glow.addColorStop(0, "rgba(61, 123, 255, 0.30)");
+    glow.addColorStop(0.55, "rgba(61, 123, 255, 0.10)");
+    glow.addColorStop(1, "rgba(61, 123, 255, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, BADGE_WIDTH, BADGE_HEIGHT);
+
+    const pinkGlow = ctx.createRadialGradient(60, 650, 20, 60, 650, 430);
+    pinkGlow.addColorStop(0, "rgba(255, 79, 163, 0.13)");
+    pinkGlow.addColorStop(1, "rgba(255, 79, 163, 0)");
+    ctx.fillStyle = pinkGlow;
+    ctx.fillRect(0, 0, BADGE_WIDTH, BADGE_HEIGHT);
+
+    ctx.save();
+    ctx.translate(980, 310);
+    ctx.lineWidth = 2;
+    for (const [size, alpha] of [[250, 0.12], [205, 0.16], [160, 0.22]]) {
+      ctx.strokeStyle = `rgba(143, 179, 255, ${alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(0, -size);
+      ctx.lineTo(size * 0.866, size * 0.5);
+      ctx.lineTo(-size * 0.866, size * 0.5);
+      ctx.closePath();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawRankMedallion(ctx, player) {
+    const cx = 970;
+    const cy = 300;
+    const radius = 142;
+    const rank = player.rank ? `#${player.rank}` : "—";
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = "#111726";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#3d7bff";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius - 12, 0, Math.PI * 2);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(143, 179, 255, 0.34)";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - radius + 20);
+    ctx.lineTo(cx + 13, cy - radius + 42);
+    ctx.lineTo(cx - 13, cy - radius + 42);
+    ctx.closePath();
+    ctx.fillStyle = "#ff4fa3";
+    ctx.fill();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#e7eaf2";
+    ctx.font = badgeFont(rank.length > 4 ? 76 : 92, 800, "display");
+    ctx.fillText(rank, cx, cy - 4);
+
+    ctx.fillStyle = "#8fb3ff";
+    ctx.font = badgeFont(17, 600, "mono");
+    ctx.fillText("WHIMSY RANK", cx, cy + 78);
+    ctx.restore();
+  }
+
+  function drawBadgeStat(ctx, x, y, value, label) {
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#e7eaf2";
+    ctx.font = badgeFont(34, 700, "mono");
+    ctx.fillText(value, x, y);
+    ctx.fillStyle = "#8a94aa";
+    ctx.font = badgeFont(14, 500, "mono");
+    ctx.fillText(label, x, y + 24);
+  }
+
+  async function renderPlayerBadge(player) {
+    if (document.fonts?.ready) await document.fonts.ready;
+    const canvas = document.createElement("canvas");
+    canvas.width = BADGE_WIDTH;
+    canvas.height = BADGE_HEIGHT;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas is not available");
+
+    drawBadgeBackground(ctx);
+    drawRankMedallion(ctx, player);
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#8fb3ff";
+    ctx.font = badgeFont(17, 600, "mono");
+    ctx.fillText("THE UNOFFICIAL 3CB WHIMSY RANKING", 80, 82);
+
+    const nameSize = fitFontSize(ctx, player.name, 700, 78, 40, 800, "display");
+    ctx.fillStyle = "#e7eaf2";
+    ctx.font = badgeFont(nameSize, 800, "display");
+    ctx.fillText(player.name, 80, 185);
+
+    const rankLabel = player.rank ? `#${player.rank} whimsy` : "Unranked";
+    const groupLabel = player.group || player.tier || "—";
+    ctx.fillStyle = "#8a94aa";
+    ctx.font = badgeFont(19, 500, "mono");
+    ctx.fillText(`${rankLabel} · ${groupLabel}`, 80, 228);
+
+    ctx.fillStyle = "#e7eaf2";
+    ctx.font = badgeFont(84, 800, "mono");
+    ctx.fillText(formatNumber(player.score, 2), 80, 340);
+
+    ctx.fillStyle = "#8fb3ff";
+    ctx.font = badgeFont(15, 600, "mono");
+    ctx.fillText("12-MONTH WHIMSY SCORE", 82, 372);
+
+    drawBadgeStat(ctx, 80, 468, formatNumber(player.submissions), "SUBMISSIONS");
+    drawBadgeStat(ctx, 260, 468, formatNumber(player.debuts), "NOVEL DECKS");
+    drawBadgeStat(ctx, 440, 468, formatNumber(player.soloDebuts), "SOLO NOVEL");
+    drawBadgeStat(ctx, 620, 468, formatNumber(player.careerScore, 2), "CAREER WHIMSY");
+
+    const url = new URL(playerShareUrl(player.id));
+    const displayUrl = `${url.host}${url.pathname}${url.search}`;
+    ctx.fillStyle = "#8a94aa";
+    ctx.font = badgeFont(15, 500, "mono");
+    ctx.fillText(displayUrl, 80, 574);
+
+    ctx.fillStyle = "#ff4fa3";
+    ctx.fillRect(80, 596, 8, 8);
+    ctx.fillStyle = "#8a94aa";
+    ctx.font = badgeFont(13, 500, "mono");
+    ctx.fillText("3CB / WHIMSY", 100, 605);
+    if (state.meta?.lastMonth) {
+      ctx.textAlign = "right";
+      ctx.fillText(`DATA THROUGH ${formatMonth(state.meta.lastMonth).toUpperCase()}`, BADGE_WIDTH - 80, 605);
+      ctx.textAlign = "left";
+    }
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("Could not render badge");
+    return blob;
+  }
+
+  function badgeFilename(player) {
+    const slug = String(player.name)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 48) || "player";
+    return `3cb-whimsy-${slug}-${player.id}.png`;
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function downloadPlayerBadge(player) {
+    showToast("Preparing badge…");
+    try {
+      const blob = await renderPlayerBadge(player);
+      downloadBlob(blob, badgeFilename(player));
+      showToast("Badge downloaded");
+    } catch (error) {
+      console.error(error);
+      showToast("Could not create badge");
+    }
+  }
+
   function renderDrawerHeader(player) {
     const rankLabel = player.rank ? `#${player.rank} whimsy` : "Unranked";
     $("#drawer-content").innerHTML = `
@@ -379,7 +593,10 @@
         <div class="drawer-rank">${escapeHTML(rankLabel)} · ${escapeHTML(player.tier)}</div>
         <h2 class="drawer-name" id="drawer-name">${escapeHTML(player.name)}</h2>
         <div class="drawer-sub">${escapeHTML(player.group)} · ${formatMonth(player.firstMonth)}–${formatMonth(player.lastMonth)}</div>
-        <button class="text-link drawer-share" type="button" data-copy-player-link>Copy player link</button>
+        <div class="drawer-actions">
+          <button class="text-link drawer-share" type="button" data-copy-player-link>Copy player link</button>
+          <button class="text-link drawer-share" type="button" data-download-badge title="Download a 1200×630 PNG for Discord">Download badge</button>
+        </div>
       </div>
       <div class="drawer-body">
         <div class="drawer-stats">
@@ -729,9 +946,19 @@
     }, true);
 
     $("#drawer-content").addEventListener("click", (event) => {
-      const trigger = event.target.closest("[data-copy-player-link]");
-      if (!trigger || !state.selectedPlayer) return;
-      copyText(playerShareUrl(state.selectedPlayer.id), "Player link copied");
+      if (!state.selectedPlayer) return;
+      const copyTrigger = event.target.closest("[data-copy-player-link]");
+      if (copyTrigger) {
+        copyText(playerShareUrl(state.selectedPlayer.id), "Player link copied");
+        return;
+      }
+      const badgeTrigger = event.target.closest("[data-download-badge]");
+      if (badgeTrigger) {
+        badgeTrigger.disabled = true;
+        downloadPlayerBadge(state.selectedPlayer).finally(() => {
+          badgeTrigger.disabled = false;
+        });
+      }
     });
 
     $("#drawer-close").addEventListener("click", hideDrawer);

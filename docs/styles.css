@@ -1665,8 +1665,15 @@ code {
   text-transform: uppercase;
 }
 
-.drawer-share {
+.drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.2rem;
   margin-top: 0.9rem;
+}
+
+.drawer-share {
+  margin-top: 0;
 }
 
 .drawer-body {
