@@ -11,6 +11,11 @@
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
   ];
 
+  const POD_TIER_ORDER = { Exemplar: 0, Contender: 1, Aspirant: 2, Novice: 3 };
+  const ROMAN_VALUES = {
+    I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10,
+  };
+
   const requestedParams = new URLSearchParams(window.location.search);
   const requestedView = requestedParams.get("view");
   const requestedPlayer = requestedParams.get("player");
@@ -20,6 +25,7 @@
   const state = {
     players: [],
     meta: null,
+    cardImages: {},
     submissions: [],
     submissionsLoaded: false,
     submissionsLoading: false,
@@ -77,6 +83,31 @@
 
   function displayDeck(decklist) {
     return String(decklist || "").split(" | ").join(" / ");
+  }
+
+  function podSortKey(pod) {
+    const [tier, numeral] = String(pod || "").split(/\s+/);
+    return [POD_TIER_ORDER[tier] ?? 99, ROMAN_VALUES[numeral] ?? 0];
+  }
+
+  function winRateValue(submission) {
+    if (submission.winRate == null) return -1;
+    const value = Number(submission.winRate);
+    return Number.isFinite(value) ? value : -1;
+  }
+
+  function bestWhimsySubmission(submissions) {
+    return [...submissions].sort((a, b) => {
+      const novelty = (Number(b.novelty) || 0) - (Number(a.novelty) || 0);
+      if (novelty) return novelty;
+      const winRate = winRateValue(b) - winRateValue(a);
+      if (winRate) return winRate;
+      const [aTier, aNumber] = podSortKey(a.pod);
+      const [bTier, bNumber] = podSortKey(b.pod);
+      if (aTier !== bTier) return aTier - bTier;
+      if (aNumber !== bNumber) return aNumber - bNumber;
+      return String(a.month).localeCompare(String(b.month));
+    })[0];
   }
 
   function debounce(fn, wait) {
@@ -379,6 +410,10 @@
           <div class="drawer-stat"><b>${formatNumber(player.avgPrior, 2)}</b><span>avg prior uses</span></div>
         </div>
         <div class="drawer-section">
+          <h3>Best whimsy</h3>
+          <div id="best-whimsy"><span class="drawer-empty">Loading submissions…</span></div>
+        </div>
+        <div class="drawer-section">
           <h3>Whimsy profile</h3>
           <div class="novelty-strip" id="novelty-strip"><span class="drawer-empty">Loading submissions…</span></div>
           <p class="chart-caption">Each bar is one league month; tap or hover for details. Height is its whimsy weight. Light blue = novel deck, <span class="whimsy-note">pink = solo novel deck</span>, dashed = missed month. Missed months after the first submission count as 0 in the score.</p>
@@ -392,10 +427,44 @@
     `;
   }
 
+  function renderBestWhimsy(submissions) {
+    const target = $("#best-whimsy");
+    if (!target) return;
+    if (!submissions.length) {
+      target.innerHTML = '<span class="drawer-empty">No submissions found.</span>';
+      return;
+    }
+    const best = bestWhimsySubmission(submissions);
+    const cards = String(best.deck || "").split(" | ").filter(Boolean).slice(0, 3);
+    const images = state.cardImages || {};
+    const cardsHTML = cards.map((name) => {
+      const image = images[name.toLowerCase()];
+      const visual = image
+        ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="lazy" decoding="async">`
+        : `<span class="best-card-missing">${escapeHTML(name)}</span>`;
+      return `<figure class="best-card">${visual}<figcaption>${escapeHTML(name)}</figcaption></figure>`;
+    }).join("");
+    const record = best.games != null
+      ? `${formatNumber(best.wins)}-${formatNumber(best.ties)}-${formatNumber(best.losses)}`
+      : "";
+    target.innerHTML = `
+      <div class="best-whimsy">
+        <div class="best-whimsy-summary">
+          <span class="best-whimsy-score">${formatNumber(best.novelty, 2)}</span>
+          <span class="best-whimsy-label">whimsy</span>
+          <span class="best-whimsy-meta">${escapeHTML(best.pod || "—")} · ${formatPct(best.winRate)} win rate${record ? ` · ${record}` : ""} · ${formatMonth(best.month)}</span>
+        </div>
+        <div class="best-cards">${cardsHTML}</div>
+        <p class="chart-caption">Top deck by whimsy, then win rate, then pod.</p>
+      </div>
+    `;
+  }
+
   function renderPlayerSubmissions(player) {
     const submissions = state.submissions
       .filter((submission) => submission.playerId === player.id)
       .sort((a, b) => a.month.localeCompare(b.month));
+    renderBestWhimsy(submissions);
     const strip = $("#novelty-strip");
     const list = $("#sub-list");
     if (!strip || !list) return;
@@ -676,6 +745,15 @@
       showToast(tip.dataset.tip, 3200);
     });
 
+    document.addEventListener("error", (event) => {
+      const image = event.target;
+      if (!(image instanceof HTMLImageElement) || !image.closest(".best-card")) return;
+      const fallback = document.createElement("span");
+      fallback.className = "best-card-missing";
+      fallback.textContent = image.alt;
+      image.replaceWith(fallback);
+    }, true);
+
     $("#drawer-content").addEventListener("click", (event) => {
       const trigger = event.target.closest("[data-copy-player-link]");
       if (!trigger || !state.selectedPlayer) return;
@@ -741,13 +819,15 @@
     const viewSelect = $("#view-select");
     if (viewSelect) viewSelect.value = state.view;
     try {
-      const [players, meta, monthly] = await Promise.all([
+      const [players, meta, monthly, cardImages] = await Promise.all([
         fetchJSON("data/players.json"),
         fetchJSON("data/meta.json"),
         fetchJSON("data/monthly.json"),
+        fetchJSON("data/card-images.json").catch(() => ({})),
       ]);
       state.players = players;
       state.meta = meta;
+      state.cardImages = cardImages;
       state.months = monthly.map((row) => row.month).sort();
       state.maxima = {
         score: Math.max(1, ...players.map((player) => Number(player.score) || 0)),

@@ -79,7 +79,8 @@ If ten players submit the same brand-new deck in the same month, giving each a f
 
 - `analysis/build_innovation_ranking.py` — end-to-end pipeline: download, unpack, score, rank, report, charts.
 - `analysis/build_web_data.py` — builds the compact JSON files used by the static explorer.
-- `docs/` — the GitHub Pages site: rankings, player cards (pod, win rate, and missed months included), methodology, and shareable player links.
+- `analysis/fetch_scryfall_images.py` — resolves card names to Scryfall image URLs for the best-whimsy deck showcase.
+- `docs/` — the GitHub Pages site: rankings, player cards (best whimsy, pod, win rate, and missed months included), methodology, and shareable player links.
 - `output/ranking_report.md` — methodology, top 25 12-month, career total, monthly-rate leaders, threshold sensitivity, caveats.
 - `output/player_innovation_ranking.csv` — one row per player with ranks and all supporting metrics.
 - `output/submissions_scored.csv` — one row per submission with prior-use counts, novelty weights, pod, and win rate.
@@ -95,9 +96,10 @@ If ten players submit the same brand-new deck in the same month, giving each a f
 pip install -r requirements.txt
 python analysis/build_innovation_ranking.py
 python analysis/build_web_data.py
+python analysis/fetch_scryfall_images.py
 ```
 
-The first script downloads `3CardBlind.twb`, unpacks its Hyper extracts into `wb/`, and writes everything to `output/`. The second turns those outputs into the compact JSON files under `docs/data/`.
+The first script downloads `3CardBlind.twb`, unpacks its Hyper extracts into `wb/`, and writes everything to `output/`. The second turns those outputs into the compact JSON files under `docs/data/`. The third resolves the card names to Scryfall image URLs for the player-card deck showcase.
 
 ## Caveats
 
