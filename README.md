@@ -40,6 +40,10 @@ The site reads the generated JSON at runtime, so the HTML does not need to be re
 
 The workbook is downloaded automatically. The packaged `.twb` contains a Tableau Hyper extract, which the script reads with `tableauhyperapi`.
 
+## Automated refresh
+
+`.github/workflows/refresh-data.yml` runs daily and checks the public Tableau workbook metadata. When the workbook's `lastUpdateDate` changes, it rebuilds the ranking, regenerates the web JSON, refreshes any new Scryfall card images, and commits the generated files. Run the workflow manually with `force` enabled to rebuild without waiting for a Tableau update.
+
 ## How it works
 
 1. **Normalize deck identity.** Split the `Decklist` field on `|`, trim whitespace, lowercase, and sort the three cards. The source lists are already canonical, but this prevents ordering or capitalization from creating false novelty.
