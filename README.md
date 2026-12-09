@@ -64,7 +64,7 @@ If ten players submit the same brand-new deck in the same month, giving each a f
 
 - `analysis/build_innovation_ranking.py` — end-to-end pipeline: download, unpack, score, rank, report, charts.
 - `analysis/build_web_data.py` — builds the compact JSON files used by the static explorer.
-- `analysis/fetch_scryfall_images.py` — resolves card names to Scryfall image URLs for the best-whimsy deck showcase.
+- `analysis/fetch_scryfall_images.py` — resolves card names to Scryfall image URLs for the best-whimsy deck showcase. It reuses the committed cache and fetches only new names; pass `--refresh` to re-fetch every card.
 - `docs/` — the GitHub Pages site: rankings, player cards (best whimsy, pod, win rate, and missed months included), methodology, and shareable player links.
 - `output/ranking_report.md` — methodology, top 25 12-month, career total, monthly-rate leaders, threshold sensitivity, caveats.
 - `output/player_innovation_ranking.csv` — one row per player with ranks and all supporting metrics.
