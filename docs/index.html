@@ -52,14 +52,14 @@
         <span class="tri tri-6"></span>
       </div>
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> 3 Card Blind · Unofficial whimsy dept. · 2022—2026</p>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> 3 Card Blind · Unofficial whimsy dept. · <span data-stat="dateRange">—</span></p>
         <h1 id="hero-title"><span class="hero-title-small">The unofficial</span>3cb <em>whimsy</em><br>ranking</h1>
         <p class="lede">Who keeps 3 Card Blind weird? This ranking rewards players who submit exact three-card decks nobody has played before — and keeps score even when they vanish for a month.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="#rankings">Meet the whimsical <span aria-hidden="true">↓</span></a>
           <a class="button button-quiet" href="#method">How it works</a>
         </div>
-        <p class="hero-footnote">10,407 submissions · 4,439 decks · 1,411 ranked players</p>
+        <p class="hero-footnote"><span data-stat="submissions">—</span> submissions · <span data-stat="decks">—</span> decks · <span data-stat="qualified">—</span> ranked players</p>
       </div>
 
       <aside class="leader-wrap" aria-label="Most Whimsical Player">
@@ -111,7 +111,7 @@
           <span>Include one-submission players</span>
         </label>
       </div>
-      <p class="view-note" id="view-note">Three ways to measure whimsy. Click any column to sort; # follows the active score, otherwise the 12-month rank.</p>
+      <p class="view-note" id="view-note">Three ways to measure whimsy. Click any column to sort; # follows the active score, otherwise the <span data-stat="halfLifeMonths">—</span>-month rank.</p>
 
       <div class="table-card">
         <div class="table-scroll">
@@ -152,7 +152,7 @@
         <article class="method-card">
           <span class="method-num">02</span>
           <h3>Reward the first sighting</h3>
-          <p>A solo novel deck earns full whimsy. A joint novel deck is worth <code>1.5</code> in total, split among everyone who submitted it that month. A later sighting is worth <code>1 / (prior uses + submissions that month)</code>.</p>
+          <p>A solo novel deck is worth <code><span data-stat="soloDebutCredit">—</span></code>. A joint novel deck is worth <code><span data-stat="jointDebutCredit">—</span></code> in total, split among everyone who submitted it that month. A later sighting is worth <code>1 / (prior uses + submissions that month)</code>.</p>
         </article>
         <article class="method-card">
           <span class="method-num">03</span>
@@ -162,7 +162,7 @@
         <article class="method-card">
           <span class="method-num">04</span>
           <h3>Score conservatively</h3>
-          <p>Each month is weighted by a 12-month half-life. The score is a 95% one-sided lower bound: <code>Σwx − 1.645 × SD(x) × √(Σw²)</code>, where <code>x</code> is the month's novelty or 0. Players need at least <strong>2 submissions</strong>; ties break on solo novel decks, novel decks, monthly average, then volume.</p>
+          <p>Each month is weighted by a <span data-stat="halfLifeMonths">—</span>-month half-life. The score is a <span data-stat="confidenceLevel">—</span>% one-sided lower bound: <code>Σwx − <span data-stat="zOneSided95">—</span> × SD(x) × √(Σw²)</code>, where <code>x</code> is the month's novelty or 0. Players need at least <strong><span data-stat="minSubmissions">—</span> submissions</strong>; ties break on solo novel decks, novel decks, monthly average, then volume.</p>
         </article>
       </div>
 
@@ -183,7 +183,7 @@
   <footer class="site-footer">
     <div>
       <span class="footer-mark"><span class="mini-triangle" aria-hidden="true"></span> 3CB / Whimsy</span>
-      <p>Built from the public 3 Card Blind Tableau workbook. Data snapshot: August 2022 – November 2026. Very unofficial.</p>
+      <p>Built from the public 3 Card Blind Tableau workbook. Data snapshot: <span data-stat="snapshot">—</span>. Very unofficial.</p>
     </div>
     <div class="footer-right">
       <div class="footer-barbuz">
@@ -219,6 +219,6 @@
     <div class="noscript">This explorer needs JavaScript to load the ranking data. The CSV files in the repository contain the same results.</div>
   </noscript>
 
-  <script src="app.js?v=whimsy23"></script>
+  <script src="app.js?v=whimsy28"></script>
 </body>
 </html>

@@ -169,8 +169,14 @@ def main() -> None:
         "medianPrior": clean(submissions["prior_any"].median()),
         "busiestMonth": busiest["month"].strftime("%Y-%m"),
         "busiestSubmissions": int(busiest["submissions"]),
+        "firstMonth": monthly["month"].min().strftime("%Y-%m"),
+        "lastMonth": monthly["month"].max().strftime("%Y-%m"),
         "halfLifeMonths": 12,
         "minSubmissions": 2,
+        "soloDebutCredit": 1.0,
+        "jointDebutCredit": 1.5,
+        "confidenceLevel": 95,
+        "zOneSided95": 1.645,
         "source": "https://public.tableau.com/workbooks/3CardBlind.twb",
     }
     write_json(WEB_DATA_DIR / "meta.json", meta)

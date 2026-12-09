@@ -10,6 +10,10 @@
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
   ];
+  const MONTHS_LONG = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+  ];
 
   const POD_TIER_ORDER = { Exemplar: 0, Contender: 1, Aspirant: 2, Novice: 3 };
   const ROMAN_VALUES = {
@@ -65,6 +69,13 @@
     const { year, monthNumber } = monthParts(month);
     if (!year || !monthNumber) return String(month);
     return `${MONTHS[monthNumber - 1]} ${short ? `'${String(year).slice(-2)}` : year}`;
+  }
+
+  function formatMonthLong(month) {
+    if (!month) return "—";
+    const { year, monthNumber } = monthParts(month);
+    if (!year || !monthNumber) return String(month);
+    return `${MONTHS_LONG[monthNumber - 1]} ${year}`;
   }
 
   function formatNumber(value, digits = 0) {
@@ -144,8 +155,6 @@
       ],
     };
   }
-
-  const TABLE_NOTE = "Three ways to measure whimsy. Click any column to sort; # follows the active score, otherwise the 12-month rank.";
 
   function formatCellValue(value, column) {
     if (value == null || Number.isNaN(Number(value))) return "—";
@@ -236,8 +245,6 @@
     renderRankingHead(viewDef);
     renderRankingBody(viewDef, pageRows, rankKeyForSort(state.sort.key));
     updateRankingFooter(total, pageCount, start, pageRows.length);
-    const note = $("#view-note");
-    if (note) note.textContent = TABLE_NOTE;
   }
 
   function renderRankingHead(viewDef) {
@@ -310,16 +317,32 @@
   function renderStats() {
     const meta = state.meta;
     if (!meta) return;
+    const hasDateRange = Boolean(meta.firstMonth && meta.lastMonth);
+    const firstYear = hasDateRange ? String(meta.firstMonth).slice(0, 4) : "—";
+    const lastYear = hasDateRange ? String(meta.lastMonth).slice(0, 4) : "—";
+    const dateRange = hasDateRange ? `${firstYear}—${lastYear}` : "—";
+    const snapshot = hasDateRange
+      ? `${formatMonthLong(meta.firstMonth)} – ${formatMonthLong(meta.lastMonth)}`
+      : "—";
     const values = {
       submissions: formatNumber(meta.submissions),
       players: formatNumber(meta.players),
       decks: formatNumber(meta.decks),
       qualified: formatNumber(meta.qualified),
       debutShare: formatPct(meta.debutShare),
+      dateRange,
+      snapshot,
+      halfLifeMonths: formatNumber(meta.halfLifeMonths),
+      minSubmissions: formatNumber(meta.minSubmissions),
+      soloDebutCredit: formatNumber(meta.soloDebutCredit, 1),
+      jointDebutCredit: formatNumber(meta.jointDebutCredit, 1),
+      confidenceLevel: formatNumber(meta.confidenceLevel),
+      zOneSided95: formatNumber(meta.zOneSided95, 3),
     };
     Object.entries(values).forEach(([key, value]) => {
-      const element = $(`[data-stat="${key}"]`);
-      if (element) element.textContent = value;
+      $$(`[data-stat="${key}"]`).forEach((element) => {
+        element.textContent = value;
+      });
     });
   }
 

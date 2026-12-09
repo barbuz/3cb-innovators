@@ -29,31 +29,16 @@ https://barbuz.github.io/3cb-whimsy/?player=741
 
 Opening that URL loads the ranking data and opens the player card. The **Copy player link** button in the card copies the current URL.
 
-## Data snapshot
+## Current data
 
-- **10,407 submissions** from **2,464 players**
-- **4,439 distinct decks**
-- **51 months with submissions**, August 2022 – November 2026
-- **1,411 qualified players** with at least 2 submissions
+The generated report and JSON carry the current snapshot, methodology, and full tables:
+
+- [`output/ranking_report.md`](output/ranking_report.md) — current data snapshot, top 25 12-month, career total, monthly-rate leaders, threshold sensitivity, caveats.
+- [`docs/data/meta.json`](docs/data/meta.json) — the compact summary used by the site.
+
+The site reads the generated JSON at runtime, so the HTML does not need to be regenerated when the workbook changes.
 
 The workbook is downloaded automatically. The packaged `.twb` contains a Tableau Hyper extract, which the script reads with `tableauhyperapi`.
-
-## Headline ranking (12-month half-life, missed months = 0, minimum 2 submissions)
-
-| Rank | Player | 12-month score | Career score | Subs | Months | Missed | Novel decks | Solo novel decks | Monthly avg |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | Storm Crow Go | 8.909 | 12.000 | 12 | 12 | 0 | 12 | 12 | 1.000 |
-| 2 | SuperYahoo | 7.903 | 17.781 | 30 | 30 | 0 | 17 | 16 | 0.700 |
-| 3 | Meriadoctor | 7.049 | 14.172 | 28 | 30 | 2 | 17 | 14 | 0.598 |
-| 4 | Izzle42 | 6.902 | 11.133 | 20 | 20 | 0 | 13 | 10 | 0.689 |
-| 5 | possibility-storm | 6.400 | 8.372 | 10 | 10 | 0 | 10 | 8 | 0.925 |
-| 6 | ChesseTheWasp | 6.359 | 17.842 | 31 | 39 | 8 | 17 | 17 | 0.567 |
-| 7 | Dryad of the Cycle | 6.294 | 12.650 | 21 | 23 | 2 | 14 | 12 | 0.679 |
-| 8 | Lucassis | 5.757 | 13.820 | 23 | 27 | 4 | 16 | 13 | 0.639 |
-| 9 | Sea-Kay | 5.662 | 17.501 | 42 | 42 | 0 | 20 | 11 | 0.508 |
-| 10 | Mercury Mercury | 5.615 | 6.961 | 9 | 9 | 0 | 8 | 7 | 0.898 |
-
-**Career total (unweighted):** ChesseTheWasp, SuperYahoo, Sea-Kay, Qvaak, yumyum36. See `output/ranking_report.md` for the full tables.
 
 ## How it works
 
@@ -73,7 +58,7 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 
 ### Why split novel-deck credit?
 
-If ten players submit the same brand-new deck in the same month, giving each a full first-ever point would reward copying. A solo novel deck stays at 1.0; a joint novel deck is worth 1.5 in total, split equally. That gives co-discoverers a modest boost without letting a large group create unbounded credit. Only 6.8% of decks had more than one submitter in their first month, so this is a small correction, but it makes the ranking more defensible.
+If ten players submit the same brand-new deck in the same month, giving each a full first-ever point would reward copying. A solo novel deck stays at 1.0; a joint novel deck is worth 1.5 in total, split equally. That gives co-discoverers a modest boost without letting a large group create unbounded credit. Joint debuts are uncommon, so this is a small correction, but it makes the ranking more defensible.
 
 ## Files
 
