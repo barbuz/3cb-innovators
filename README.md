@@ -16,7 +16,7 @@ The interactive explorer is in [`docs/`](docs/) and is ready to publish with Git
 To publish it, make the repository public, then open **Settings → Pages**, set **Source** to **Deploy from a branch**, choose **Branch: `main`** and **Folder: `/docs`**, and save. The site will be available at:
 
 ```text
-https://barbuz.github.io/3cb-innovators/
+https://barbuz.github.io/3cb-whimsy/
 ```
 
 ### Linking to a player
@@ -24,7 +24,7 @@ https://barbuz.github.io/3cb-innovators/
 Each player card has a stable URL based on the player ID. The ranking table also links player names directly. For example:
 
 ```text
-https://barbuz.github.io/3cb-innovators/?player=741
+https://barbuz.github.io/3cb-whimsy/?player=741
 ```
 
 Opening that URL loads the ranking data and opens the player card. The **Copy player link** button in the card copies the current URL.
