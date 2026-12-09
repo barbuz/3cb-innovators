@@ -408,7 +408,7 @@
         <div class="drawer-section">
           <h3>Submissions</h3>
           <ul class="sub-list" id="sub-list"><li class="drawer-empty">Loading submissions…</li></ul>
-          <p class="chart-caption sub-caption">Win rate uses league score: wins count 1, ties 0.5, losses 0. Pod is the league group for that month.</p>
+          <p class="chart-caption sub-caption">Win rate uses league score: wins count 1, ties 0.5, losses 0. The first value is the league group for that month.</p>
         </div>
       </div>
     `;
@@ -473,12 +473,11 @@
       if (entry.deckTotal > 1) tags.push(`<span class="tag">${formatNumber(entry.deckTotal)} total</span>`);
       const width = Math.max(0, Math.min(100, Math.round((entry.novelty || 0) * 100)));
       const recordTitle = entry.games != null
-        ? `${formatNumber(entry.wins)} wins, ${formatNumber(entry.ties)} ties, ${formatNumber(entry.losses)} losses in ${formatNumber(entry.games)} games`
+        ? `${formatNumber(entry.wins)} wins, ${formatNumber(entry.ties)} ties, ${formatNumber(entry.losses)} losses`
         : "";
       const facts = [
-        entry.pod ? `<span class="sub-fact">Pod: ${escapeHTML(entry.pod)}</span>` : "",
+        entry.pod ? `<span class="sub-fact">${escapeHTML(entry.pod)}</span>` : "",
         entry.winRate != null ? `<span class="sub-fact" title="${escapeHTML(recordTitle)}">${formatPct(entry.winRate)} win rate</span>` : "",
-        entry.games != null ? `<span class="sub-fact">${formatNumber(entry.games)} games</span>` : "",
       ].filter(Boolean).join("");
       return `<li class="sub-item">
         <div class="sub-month">${formatMonth(entry.month, true)}</div>
