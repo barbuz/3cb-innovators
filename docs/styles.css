@@ -24,8 +24,8 @@
   --pink-soft: rgba(255, 79, 163, 0.16);
   --danger: #f87171;
   --success: #22c55e;
-  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
-  --font-body: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-display: "Exo 2", system-ui, sans-serif;
+  --font-body: "Exo 2", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --max: 1240px;
   --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);

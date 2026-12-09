@@ -6,7 +6,7 @@ A **submission** is one player's three-card deck in one league-month. A deck is 
 
 ## Explore the whimsy
 
-The interactive explorer is in [`docs/`](docs/) and is ready to publish with GitHub Pages. It uses the barbuz night palette and Bricolage/JetBrains Mono type system, with 3 Card Blind's triangle mark, a cool blue base, and a sparing hot-pink whimsy accent. It includes:
+The interactive explorer is in [`docs/`](docs/) and is ready to publish with GitHub Pages. It uses the barbuz night palette and Exo 2/JetBrains Mono type system, with 3 Card Blind's triangle mark, a cool blue base, and a sparing hot-pink whimsy accent. It includes:
 
 - 12-month, career-total, and monthly-rate whimsy rankings
 - Search and league-tier filters

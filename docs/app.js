@@ -378,7 +378,7 @@
   function badgeFont(size, weight, family) {
     const stack = family === "mono"
       ? '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace'
-      : '"Bricolage Grotesque", system-ui, sans-serif';
+      : '"Exo 2", system-ui, sans-serif';
     return `${weight} ${size}px ${stack}`;
   }
 
