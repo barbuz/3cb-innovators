@@ -672,13 +672,6 @@ main {
   font-weight: 600;
 }
 
-.leader-stamp small {
-  color: var(--pink-bright);
-  font-size: 0.4rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .leader-skeleton {
   display: flex;
   flex-direction: column;
