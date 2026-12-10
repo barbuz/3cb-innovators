@@ -1526,13 +1526,18 @@ code {
 
 .footer-barbuz {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: baseline;
   gap: 0.55rem;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.56rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+
+.footer-credit-sep {
+  color: var(--muted);
 }
 
 .barbuz-wordmark {
@@ -1545,6 +1550,7 @@ code {
   display: block;
   width: auto;
   height: 20px;
+  transform: translateY(calc(20px * 0.0686));
 }
 
 .footer-links {
