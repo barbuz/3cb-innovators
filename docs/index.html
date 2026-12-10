@@ -150,12 +150,12 @@
         <article class="method-card">
           <span class="method-num">02</span>
           <h3>Reward the first sighting</h3>
-          <p>Before the win-rate penalty, a solo novel deck is worth <code><span data-stat="soloDebutCredit">—</span></code>. A joint novel deck is worth <code><span data-stat="jointDebutCredit">—</span></code> in total, split among everyone who submitted it that month. A later sighting is worth <code>1 / (prior uses + submissions that month)</code>.</p>
+          <p>Before the win-rate adjustment, a solo novel deck is worth <code><span data-stat="soloDebutCredit">—</span></code>. A joint novel deck is worth <code><span data-stat="jointDebutCredit">—</span></code> in total, split among everyone who submitted it that month. A later sighting is worth <code>1 / (prior uses + submissions that month)</code>.</p>
         </article>
         <article class="method-card">
           <span class="method-num">03</span>
-          <h3>Penalize low win rates</h3>
-          <p>Each submission's novelty is multiplied by <code>win rate % / 50</code> when that deck's win rate is below 50%. At or above 50%, the score is unchanged. A 40% win rate keeps 80% of the novelty; a 20% win rate keeps 40%.</p>
+          <h3>Reward functional decks</h3>
+          <p>Decks with at least a 50% win rate keep their full novelty score. Below 50%, novelty is scaled by <code>win rate % / 50</code>: a 40% deck keeps 80%, and a 20% deck keeps 40%. That keeps a difference between being whimsical and being just bad.</p>
         </article>
         <article class="method-card">
           <span class="method-num">04</span>
@@ -167,7 +167,7 @@
       <div class="method-notes">
         <div>
           <h3>What counts as whimsy</h3>
-          <p>It means <em>first to a list</em>, not “best deck.” A player can be extremely whimsical with a losing deck, but low-win-rate decks keep less of their novelty. The ranking measures discovery and diffusion, then discounts poor performance.</p>
+          <p>It means <em>first to a list</em>, not “best deck.” A player can be extremely whimsical with a losing deck, but a deck below 50% win rate keeps only part of its novelty. The ranking measures discovery and diffusion, then rewards decks that actually worked.</p>
         </div>
         <div>
           <h3>The whimsy score views</h3>

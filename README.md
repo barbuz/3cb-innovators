@@ -52,7 +52,7 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 
 1. **Normalize deck identity.** Split the `Decklist` field on `|`, trim whitespace, lowercase, and sort the three cards. The source lists are already canonical, but this prevents ordering or capitalization from creating false novelty.
 2. **Count prior uses.** For each submission, count submissions of the same normalized deck in strictly earlier calendar months by any player. Same-month submissions do not count as prior uses.
-3. **Assign deck novelty.** A solo novel deck is worth 1.0. A joint novel deck is worth 1.5 in total, split equally among the *k* players who submitted that deck in its first month. A later submission is worth `1 / (prior_uses + current_month_submissions)`. Then multiply each submission's novelty by `win_rate / 0.5` when that deck's win rate is below 50%; at or above 50%, it is unchanged. This adjusted novelty is the individual score used by every view.
+3. **Assign deck novelty.** A solo novel deck is worth 1.0. A joint novel deck is worth 1.5 in total, split equally among the *k* players who submitted that deck in its first month. A later submission is worth `1 / (prior_uses + current_month_submissions)`. Decks with at least a 50% win rate keep their full novelty; below 50%, multiply by `win_rate / 0.5`, so a 40% deck keeps 80%. This adjusted novelty is the individual score used by every view.
 4. **Build the monthly timeline.** The workbook has one submission per player per league-month. From a player's first submission month through the latest data month, every league month is one observation. A month with no submission from the player scores `0`; months before the first submission are excluded.
 5. **Score with a 12-month half-life.** Each month gets `w = 0.5 ** (months_ago / 12)`. The main score is the weighted total over monthly observations:
 
@@ -67,7 +67,7 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 
 ### Why split novel-deck credit?
 
-If ten players submit the same brand-new deck in the same month, giving each a full first-ever point would reward copying. Before the win-rate penalty, a solo novel deck stays at 1.0; a joint novel deck is worth 1.5 in total, split equally. That gives co-discoverers a modest boost without letting a large group create unbounded credit. Joint debuts are uncommon, so this is a small correction, but it makes the ranking more defensible.
+If ten players submit the same brand-new deck in the same month, giving each a full first-ever point would reward copying. Before the win-rate adjustment, a solo novel deck stays at 1.0; a joint novel deck is worth 1.5 in total, split equally. That gives co-discoverers a modest boost without letting a large group create unbounded credit. Joint debuts are uncommon, so this is a small correction, but it makes the ranking more defensible.
 
 ## Files
 

@@ -175,16 +175,16 @@ def add_prior_use_counts(submissions: pd.DataFrame) -> pd.DataFrame:
     of prior submissions. Subtracting the within-month cumulative count removes
     same-month submissions, because the prompt defines "previous months".
 
-    A solo novel deck is worth 1.0 before the win-rate penalty. A joint novel
+    A solo novel deck is worth 1.0 before the win-rate adjustment. A joint novel
     deck is worth 1.5 in total, split equally among the players who submitted
     that deck in its first month. This gives co-discoverers a modest bonus
     without letting a large group create unbounded credit. Later submissions are
     diluted by everyone who submitted the same deck that month, so a copy is
     never worth more than a joint novel deck.
 
-    The final novelty is multiplied by ``win_rate / 0.5`` when the deck's win
-    rate is below 50%; at or above 50% it is unchanged. This adjusted value is
-    the individual score used by every downstream metric.
+    Decks with at least a 50% win rate keep their full novelty. Below 50%,
+    novelty is multiplied by ``win_rate / 0.5``. This adjusted value is the
+    individual score used by every downstream metric.
     """
     frame = submissions.copy()
     frame["deck_norm"] = frame["decklist"].map(normalize_deck)
@@ -604,16 +604,17 @@ def write_report(
         "base novelty; a deck that had already been submitted many times earns little. "
         "Win rate then scales the result.",
         "",
-        "- **Deck whimsy.** Before the win-rate penalty, a solo novel deck is worth "
+        "- **Deck whimsy.** Before the win-rate adjustment, a solo novel deck is worth "
         "`1.0`. A joint novel deck is worth `1.5` in total, split equally among "
         "everyone who submitted that deck in its first month. A later submission is worth "
         "`1 / (prior_uses + current_month_submissions)`, where `prior_uses` counts "
         "submissions of the same deck in strictly earlier months and "
         "`current_month_submissions` includes the submission itself.",
-        "- **Win-rate penalty.** Each submission's novelty is multiplied by "
-        "`win_rate / 0.5` when the deck's win rate is below 50%; submissions at or "
-        "above 50% are unchanged. This adjusted novelty is the individual score "
-        "used by every view.",
+        "- **Functional-deck reward.** Decks with at least a 50% win rate keep their "
+        "full novelty. Below 50%, novelty is scaled by `win_rate / 0.5`: a 40% deck "
+        "keeps 80%, and a 20% deck keeps 40%. This adjusted novelty is the individual "
+        "score used by every view, which keeps a difference between being whimsical "
+        "and being just bad.",
         "- **Monthly timeline.** From a player's first submission month through the "
         "latest data month, every month is one observation. A month with no submission "
         "from the player scores `0`; months before the first submission are excluded.",
@@ -795,12 +796,11 @@ def write_report(
         "A later submission is worth `1 / (prior_uses + current_month_submissions)`: "
         "for example, 0.5 after one earlier-month use if submitted alone that month, "
         "or 0.1 if nine other players also submit it that month. Before the win-rate "
-        "penalty, this keeps the best single-submission score at 1.0, gives joint "
+        "adjustment, this keeps the best single-submission score at 1.0, gives joint "
         "discoverers a modest bonus, and prevents later copies from being worth more "
-        "than a joint novel deck. The "
-        "value is then multiplied by `win_rate / 0.5` when the deck's win rate is "
-        "below 50%; at or above 50% it is unchanged. This adjusted value is the "
-        "submission's novelty score.",
+        "than a joint novel deck. Decks with at least a 50% win rate then keep the full "
+        "value; below 50%, it is multiplied by `win_rate / 0.5`. This adjusted value "
+        "is the submission's novelty score.",
         "4. **Monthly player aggregation.** For each player, the timeline runs from "
         "their first submission month through the latest data month. A month with a "
         "submission has that submission's win-rate-adjusted novelty; a month without "
