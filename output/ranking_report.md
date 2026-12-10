@@ -8,14 +8,14 @@ Each row in the source data is a player-month submission of a three-card deck. F
 
 - **Deck whimsy.** Before the win-rate penalty, a solo novel deck is worth `1.0`. A joint novel deck is worth `1.5` in total, split equally among everyone who submitted that deck in its first month. A later submission is worth `1 / (prior_uses + current_month_submissions)`, where `prior_uses` counts submissions of the same deck in strictly earlier months and `current_month_submissions` includes the submission itself.
 - **Win-rate penalty.** Each submission's novelty is multiplied by `win_rate / 0.5` when the deck's win rate is below 50%; submissions at or above 50% are unchanged. This adjusted novelty is the individual score used by every view.
-- **Monthly timeline.** From a player's first submission month through the latest data month, every month is one observation. A month with no submission scores `0`; months before the player's first submission are excluded.
+- **Monthly timeline.** From a player's first submission month through the latest data month, every month is one observation. A month with no submission from the player scores `0`; months before the first submission are excluded.
 - **Main whimsy score.** The primary score is the 12-month weighted total over those monthly observations: `sum(w_m * monthly_score_m)`, where `w_m = 0.5 ** (months_ago / 12)` and `monthly_score_m` is the month's win-rate-adjusted novelty or 0. It is a descriptive total, not a confidence-adjusted estimate.
 - **Career total.** The unweighted `sum(monthly_score_m)` uses the same monthly window and is kept as a secondary view for long-run contribution.
 - Players need at least **2 submissions** to be ranked. That leaves **1,411 qualified players** out of 2,464.
 
 ## Whimsy ranking (12-month half-life, missed months = 0, top 25)
 
-The primary ranking scores each player on a monthly timeline. A month with no submission is a zero, so gaps and inactivity reduce the score; months before the player's first submission are excluded.
+The primary ranking scores each player on a monthly timeline. A month with no submission from the player is a zero, so gaps and inactivity reduce the score; months before the first submission are excluded.
 
 | Rank | Player | 12-month whimsy | Career whimsy | Submissions | Months | Missed | Novel decks | Solo novel decks | Monthly avg | Avg prior uses |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -133,7 +133,7 @@ For context, these are the decks that spread most widely. The first submitter(s)
 
 - **Exact deck identity.** Two decks that differ by even one card are treated as different decks. This matches the brief's 'that deck' wording, but it means small card substitutions count as whimsy.
 - **Same-month co-discovery.** If several players submit the same new deck in the same month, the joint novel deck's 1.5 total credit is split equally rather than given in full to each player. Solo novel decks remain worth 1.0, so a solo novel deck is still the best single-submission score. Only 6.8% of decks had more than one submitter in their first month.
-- **Missed months.** The monthly window uses the months in which the league had submissions. A month with submissions but none from the player is a zero, so inactivity is penalized. Months before the player's first submission are excluded; the workbook does not show league membership before that first submission.
+- **Missed months.** The monthly window uses the months in which the league had submissions. A league month with no submission from the player is a zero, so inactivity is penalized. Months before the first submission are excluded; the workbook does not show league membership before that first submission.
 - **Recency choice.** The 12-month half-life is a deliberate current-form choice. The career view is unweighted and favors early pioneers because the card pool was smaller.
 - **Total, not a rate.** The score is a recency-weighted total, not a monthly average and not a confidence-adjusted estimate. It rewards sustained novel output; the rate view is available separately.
 - **All leagues included.** Novice, Aspirant, Contender, and Exemplar submissions are pooled. The `current_group` column in the player CSV gives each player's most recent league group.

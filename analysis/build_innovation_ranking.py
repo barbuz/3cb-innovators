@@ -274,8 +274,8 @@ def monthly_score_metrics(submissions: pd.DataFrame) -> pd.DataFrame:
 
     The timeline starts at the player's first submission month and runs through
     the latest data month. Every league month in that window is one observation.
-    A month with submissions but none from the player has novelty 0; months
-    before the first submission are excluded.
+    A month with no submission from the player has novelty 0; months before the
+    first submission are excluded.
     """
     latest = submissions["month"].max()
     first_month = (
@@ -616,7 +616,7 @@ def write_report(
         "used by every view.",
         "- **Monthly timeline.** From a player's first submission month through the "
         "latest data month, every month is one observation. A month with no submission "
-        "scores `0`; months before the player's first submission are excluded.",
+        "from the player scores `0`; months before the first submission are excluded.",
         "- **Main whimsy score.** The primary score is the 12-month weighted total "
         "over those monthly observations: "
         "`sum(w_m * monthly_score_m)`, where `w_m = 0.5 ** (months_ago / 12)` and "
@@ -631,8 +631,8 @@ def write_report(
         "## Whimsy ranking (12-month half-life, missed months = 0, top 25)",
         "",
         "The primary ranking scores each player on a monthly timeline. A month with no "
-        "submission is a zero, so gaps and inactivity reduce the score; months before "
-        "the player's first submission are excluded.",
+        "submission from the player is a zero, so gaps and inactivity reduce the score; "
+        "months before the first submission are excluded.",
         "",
         _markdown_table(
             top_main,
@@ -828,10 +828,9 @@ def write_report(
         f"novel deck is still the best single-submission score. Only {co_discovery_share:.1%} "
         "of decks had more than one submitter in their first month.",
         "- **Missed months.** The monthly window uses the months in which the league "
-        "had submissions. A month with submissions but none from the player is a zero, "
-        "so inactivity is penalized. Months before the player's first submission are "
-        "excluded; the workbook does not show league membership before that first "
-        "submission.",
+        "had submissions. A league month with no submission from the player is a zero, "
+        "so inactivity is penalized. Months before the first submission are excluded; "
+        "the workbook does not show league membership before that first submission.",
         "- **Recency choice.** The 12-month half-life is a deliberate current-form "
         "choice. The career view is unweighted and favors early pioneers because the "
         "card pool was smaller.",

@@ -53,7 +53,7 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 1. **Normalize deck identity.** Split the `Decklist` field on `|`, trim whitespace, lowercase, and sort the three cards. The source lists are already canonical, but this prevents ordering or capitalization from creating false novelty.
 2. **Count prior uses.** For each submission, count submissions of the same normalized deck in strictly earlier calendar months by any player. Same-month submissions do not count as prior uses.
 3. **Assign deck novelty.** A solo novel deck is worth 1.0. A joint novel deck is worth 1.5 in total, split equally among the *k* players who submitted that deck in its first month. A later submission is worth `1 / (prior_uses + current_month_submissions)`. Then multiply each submission's novelty by `win_rate / 0.5` when that deck's win rate is below 50%; at or above 50%, it is unchanged. This adjusted novelty is the individual score used by every view.
-4. **Build the monthly timeline.** The workbook has one submission per player per league-month. From a player's first submission month through the latest data month, every league month is one observation. A month with submissions but none from the player scores `0`; months before the first submission are excluded.
+4. **Build the monthly timeline.** The workbook has one submission per player per league-month. From a player's first submission month through the latest data month, every league month is one observation. A month with no submission from the player scores `0`; months before the first submission are excluded.
 5. **Score with a 12-month half-life.** Each month gets `w = 0.5 ** (months_ago / 12)`. The main score is the weighted total over monthly observations:
 
    ```text
@@ -98,7 +98,7 @@ The first script downloads `3CardBlind.twb`, unpacks its Hyper extracts into `wb
 ## Caveats
 
 - **Exact deck identity.** A one-card change makes a new deck. This matches the brief's "that deck" wording, but small substitutions count as whimsy.
-- **Missed months.** The monthly window uses the months in which the league had submissions. A month with submissions but none from the player is a zero, so gaps and inactivity are penalized. Months before the first submission are excluded; the workbook does not show league membership before that first submission.
+- **Missed months.** The monthly window uses the months in which the league had submissions. A league month with no submission from the player is a zero, so gaps and inactivity are penalized. Months before the first submission are excluded; the workbook does not show league membership before that first submission.
 - **Recency choice.** The 12-month half-life is a deliberate current-form choice. The career score is unweighted and rewards early pioneers because the card pool was smaller.
 - **Total, not a rate.** The score is a recency-weighted total, not a monthly average and not a confidence-adjusted estimate. It rewards sustained novel output; the rate view is available separately.
 - **All leagues pooled.** Novice, Aspirant, Contender, and Exemplar submissions are included. The `current_group` column gives each player's most recent league group.
