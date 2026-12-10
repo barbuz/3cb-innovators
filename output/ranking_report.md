@@ -8,8 +8,8 @@ Each row in the source data is a player-month submission of a three-card deck. F
 
 - **Deck whimsy.** A solo novel deck is worth `1.0`. A joint novel deck is worth `1.5` in total, split equally among everyone who submitted that deck in its first month. A later submission is worth `1 / (prior_uses + current_month_submissions)`, where `prior_uses` counts submissions of the same deck in strictly earlier months and `current_month_submissions` includes the submission itself.
 - **Monthly timeline.** From a player's first submission month through the latest data month, every month is one observation. A month with no submission scores `0`; months before the player's first submission are excluded.
-- **Main whimsy score.** The primary score is a 12-month weighted lower bound over those monthly observations: `sum(w_m * monthly_score_m) - 1.645 * SD(monthly_score_m) * sqrt(sum(w_m^2))`, where `w_m = 0.5 ** (months_ago / 12)` and `monthly_score_m` is the month's novelty or 0. The standard error uses every month, including zero months.
-- **Career total.** The unweighted version, `sum(monthly_score_m) - 1.645 * SD(monthly_score_m) * sqrt(months)`, uses the same monthly window and is kept as a secondary view for long-run contribution.
+- **Main whimsy score.** The primary score is the 12-month weighted total over those monthly observations: `sum(w_m * monthly_score_m)`, where `w_m = 0.5 ** (months_ago / 12)` and `monthly_score_m` is the month's novelty or 0. It is a descriptive total, not a confidence-adjusted estimate.
+- **Career total.** The unweighted `sum(monthly_score_m)` uses the same monthly window and is kept as a secondary view for long-run contribution.
 - Players need at least **2 submissions** to be ranked. That leaves **1,411 qualified players** out of 2,464.
 
 ## Whimsy ranking (12-month half-life, missed months = 0, top 25)
@@ -18,31 +18,31 @@ The primary ranking scores each player on a monthly timeline. A month with no su
 
 | Rank | Player | 12-month whimsy | Career whimsy | Submissions | Months | Missed | Novel decks | Solo novel decks | Monthly avg | Avg prior uses |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Storm Crow Go | 8.909 | 12.000 | 12 | 12 | 0 | 12 | 12 | 1.000 | 0.000 |
-| 2 | SuperYahoo | 7.903 | 17.781 | 30 | 30 | 0 | 17 | 16 | 0.700 | 2.067 |
-| 3 | Meriadoctor | 7.049 | 14.172 | 28 | 30 | 2 | 17 | 14 | 0.598 | 5.214 |
-| 4 | Izzle42 | 6.902 | 11.133 | 20 | 20 | 0 | 13 | 10 | 0.689 | 0.700 |
-| 5 | possibility-storm | 6.400 | 8.372 | 10 | 10 | 0 | 10 | 8 | 0.925 | 0.000 |
-| 6 | ChesseTheWasp | 6.359 | 17.842 | 31 | 39 | 8 | 17 | 17 | 0.567 | 1.065 |
-| 7 | Dryad of the Cycle | 6.294 | 12.650 | 21 | 23 | 2 | 14 | 12 | 0.679 | 0.524 |
-| 8 | Lucassis | 5.757 | 13.820 | 23 | 27 | 4 | 16 | 13 | 0.639 | 0.739 |
-| 9 | Sea-Kay | 5.662 | 17.501 | 42 | 42 | 0 | 20 | 11 | 0.508 | 2.452 |
-| 10 | Mercury Mercury | 5.615 | 6.961 | 9 | 9 | 0 | 8 | 7 | 0.898 | 0.222 |
-| 11 | Cyrcle | 5.006 | 9.444 | 25 | 30 | 5 | 13 | 11 | 0.451 | 6.440 |
-| 12 | Ploop102 | 4.978 | 7.931 | 25 | 25 | 0 | 10 | 7 | 0.444 | 4.080 |
-| 13 | spideroi | 4.927 | 11.068 | 34 | 35 | 1 | 12 | 11 | 0.430 | 5.676 |
-| 14 | N | 4.877 | 6.727 | 15 | 16 | 1 | 10 | 9 | 0.610 | 2.133 |
-| 15 | shamu | 4.847 | 6.840 | 12 | 12 | 0 | 9 | 7 | 0.739 | 0.833 |
-| 16 | Books | 4.814 | 9.240 | 23 | 27 | 4 | 12 | 10 | 0.483 | 4.478 |
-| 17 | Brangus | 4.785 | 7.130 | 13 | 13 | 0 | 9 | 7 | 0.713 | 0.538 |
-| 18 | Qvaak | 4.784 | 15.712 | 35 | 36 | 1 | 20 | 15 | 0.549 | 3.429 |
-| 19 | JoMo | 4.753 | 7.726 | 13 | 15 | 2 | 9 | 8 | 0.683 | 0.462 |
-| 20 | JoeKell | 4.684 | 6.442 | 13 | 13 | 0 | 9 | 6 | 0.660 | 0.615 |
-| 21 | yumyum36 | 4.628 | 15.569 | 32 | 41 | 9 | 20 | 15 | 0.492 | 1.875 |
-| 22 | RandomPachi | 4.616 | 7.650 | 21 | 21 | 0 | 10 | 5 | 0.488 | 3.000 |
-| 23 | Beanslinger2 | 4.586 | 8.403 | 21 | 21 | 0 | 10 | 7 | 0.536 | 2.714 |
-| 24 | oozoq | 4.527 | 6.726 | 27 | 27 | 0 | 9 | 5 | 0.359 | 6.444 |
-| 25 | billie_alpaca | 4.434 | 7.515 | 16 | 16 | 0 | 9 | 6 | 0.613 | 2.750 |
+| 1 | SuperYahoo | 9.659 | 21.010 | 30 | 30 | 0 | 17 | 16 | 0.700 | 2.067 |
+| 2 | Meriadoctor | 9.093 | 17.930 | 28 | 30 | 2 | 17 | 14 | 0.598 | 5.214 |
+| 3 | Storm Crow Go | 8.909 | 12.000 | 12 | 12 | 0 | 12 | 12 | 1.000 | 0.000 |
+| 4 | Izzle42 | 8.597 | 13.772 | 20 | 20 | 0 | 13 | 10 | 0.689 | 0.700 |
+| 5 | ChesseTheWasp | 8.424 | 22.126 | 31 | 39 | 8 | 17 | 17 | 0.567 | 1.065 |
+| 6 | Dryad of the Cycle | 8.099 | 15.617 | 21 | 23 | 2 | 14 | 12 | 0.679 | 0.524 |
+| 7 | Lucassis | 7.711 | 17.250 | 23 | 27 | 4 | 16 | 13 | 0.639 | 0.739 |
+| 8 | Sea-Kay | 7.455 | 21.355 | 42 | 42 | 0 | 20 | 11 | 0.508 | 2.452 |
+| 9 | Cyrcle | 7.231 | 13.533 | 25 | 30 | 5 | 13 | 11 | 0.451 | 6.440 |
+| 10 | possibility-storm | 7.096 | 9.250 | 10 | 10 | 0 | 10 | 8 | 0.925 | 0.000 |
+| 11 | N | 6.981 | 9.755 | 15 | 16 | 1 | 10 | 9 | 0.610 | 2.133 |
+| 12 | Books | 6.974 | 13.032 | 23 | 27 | 4 | 12 | 10 | 0.483 | 4.478 |
+| 13 | spideroi | 6.941 | 15.038 | 34 | 35 | 1 | 12 | 11 | 0.430 | 5.676 |
+| 14 | Ploop102 | 6.838 | 11.092 | 25 | 25 | 0 | 10 | 7 | 0.444 | 4.080 |
+| 15 | Qvaak | 6.813 | 19.764 | 35 | 36 | 1 | 20 | 15 | 0.549 | 3.429 |
+| 16 | yumyum36 | 6.785 | 20.152 | 32 | 41 | 9 | 20 | 15 | 0.492 | 1.875 |
+| 17 | ThePrimalPrime | 6.690 | 13.000 | 13 | 41 | 28 | 13 | 13 | 0.317 | 0.000 |
+| 18 | JoMo | 6.543 | 10.250 | 13 | 15 | 2 | 9 | 8 | 0.683 | 0.462 |
+| 19 | Mercury Mercury | 6.525 | 8.083 | 9 | 9 | 0 | 8 | 7 | 0.898 | 0.222 |
+| 20 | Xenon | 6.433 | 15.597 | 25 | 31 | 6 | 15 | 13 | 0.503 | 2.920 |
+| 21 | Beanslinger2 | 6.382 | 11.251 | 21 | 21 | 0 | 10 | 7 | 0.536 | 2.714 |
+| 22 | shamu | 6.381 | 8.867 | 12 | 12 | 0 | 9 | 7 | 0.739 | 0.833 |
+| 23 | Brangus | 6.367 | 9.267 | 13 | 13 | 0 | 9 | 7 | 0.713 | 0.538 |
+| 24 | Arctuiss | 6.304 | 13.500 | 17 | 38 | 21 | 12 | 11 | 0.355 | 0.412 |
+| 25 | Reptare | 6.277 | 8.919 | 19 | 19 | 0 | 8 | 7 | 0.469 | 4.000 |
 
 ## Career total (unweighted, top 15)
 
@@ -50,21 +50,21 @@ This is the all-time view over the same monthly window: every month counts equal
 
 | Rank | Player | Career whimsy | 12-month whimsy | Submissions | Months | Missed | Novel decks | Solo novel decks | Monthly avg |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | ChesseTheWasp | 17.842 | 6.359 | 31 | 39 | 8 | 17 | 17 | 0.567 |
-| 2 | SuperYahoo | 17.781 | 7.903 | 30 | 30 | 0 | 17 | 16 | 0.700 |
-| 3 | Sea-Kay | 17.501 | 5.662 | 42 | 42 | 0 | 20 | 11 | 0.508 |
-| 4 | Qvaak | 15.712 | 4.784 | 35 | 36 | 1 | 20 | 15 | 0.549 |
-| 5 | yumyum36 | 15.569 | 4.628 | 32 | 41 | 9 | 20 | 15 | 0.492 |
-| 6 | cerel | 14.384 | 3.599 | 36 | 38 | 2 | 15 | 15 | 0.496 |
-| 7 | Meriadoctor | 14.172 | 7.049 | 28 | 30 | 2 | 17 | 14 | 0.598 |
-| 8 | AurebeshX | 13.910 | 0.841 | 22 | 51 | 29 | 19 | 16 | 0.379 |
-| 9 | Lucassis | 13.820 | 5.757 | 23 | 27 | 4 | 16 | 13 | 0.639 |
-| 10 | Telph | 13.396 | 3.767 | 31 | 40 | 9 | 14 | 13 | 0.446 |
-| 11 | Dryad of the Cycle | 12.650 | 6.294 | 21 | 23 | 2 | 14 | 12 | 0.679 |
-| 12 | Storm Crow Go | 12.000 | 8.909 | 12 | 12 | 0 | 12 | 12 | 1.000 |
-| 13 | Xenon | 11.471 | 4.220 | 25 | 31 | 6 | 15 | 13 | 0.503 |
-| 14 | Izzle42 | 11.133 | 6.902 | 20 | 20 | 0 | 13 | 10 | 0.689 |
-| 15 | Ikorn | 11.124 | 3.112 | 40 | 40 | 0 | 12 | 5 | 0.360 |
+| 1 | ChesseTheWasp | 22.126 | 8.424 | 31 | 39 | 8 | 17 | 17 | 0.567 |
+| 2 | Sea-Kay | 21.355 | 7.455 | 42 | 42 | 0 | 20 | 11 | 0.508 |
+| 3 | SuperYahoo | 21.010 | 9.659 | 30 | 30 | 0 | 17 | 16 | 0.700 |
+| 4 | yumyum36 | 20.152 | 6.785 | 32 | 41 | 9 | 20 | 15 | 0.492 |
+| 5 | Qvaak | 19.764 | 6.813 | 35 | 36 | 1 | 20 | 15 | 0.549 |
+| 6 | AurebeshX | 19.333 | 3.136 | 22 | 51 | 29 | 19 | 16 | 0.379 |
+| 7 | cerel | 18.837 | 5.772 | 36 | 38 | 2 | 15 | 15 | 0.496 |
+| 8 | Meriadoctor | 17.930 | 9.093 | 28 | 30 | 2 | 17 | 14 | 0.598 |
+| 9 | Telph | 17.837 | 5.882 | 31 | 40 | 9 | 14 | 13 | 0.446 |
+| 10 | Lucassis | 17.250 | 7.711 | 23 | 27 | 4 | 16 | 13 | 0.639 |
+| 11 | Draper | 16.179 | 2.790 | 23 | 51 | 28 | 14 | 14 | 0.317 |
+| 12 | Dryad of the Cycle | 15.617 | 8.099 | 21 | 23 | 2 | 14 | 12 | 0.679 |
+| 13 | Xenon | 15.597 | 6.433 | 25 | 31 | 6 | 15 | 13 | 0.503 |
+| 14 | Tarvis | 15.271 | 1.516 | 19 | 51 | 32 | 15 | 13 | 0.299 |
+| 15 | spideroi | 15.038 | 6.941 | 34 | 35 | 1 | 12 | 11 | 0.430 |
 
 ## Highest monthly whimsy average (top 10, minimum 2 submissions)
 
@@ -80,12 +80,12 @@ This view ranks by average monthly whimsy from first submission through the late
 | 6 | Peridette | 1.000 | 2 | 0 | 2 | 2 | 2 | 1.944 |
 | 7 | Wraith of Wrath | 1.000 | 2 | 0 | 2 | 2 | 2 | 1.944 |
 | 8 | tyduncanson | 1.000 | 2 | 0 | 2 | 2 | 2 | 1.944 |
-| 9 | possibility-storm | 0.925 | 10 | 0 | 10 | 10 | 8 | 6.400 |
-| 10 | Griffim | 0.900 | 5 | 0 | 5 | 4 | 4 | 3.232 |
+| 9 | possibility-storm | 0.925 | 10 | 0 | 10 | 10 | 8 | 7.096 |
+| 10 | Griffim | 0.900 | 5 | 0 | 5 | 4 | 4 | 3.969 |
 
 ## What the missed-month rule changes
 
-The zero rule separates sustained participation from sparse hit-and-run records. ThePrimalPrime has 13 novel decks in 13 active months, but the 41-month window contains 28 missed months, so the main score is 4.35 and the rank is 26. AurebeshX has 22 submissions across 51 league months with 29 missed, so the 12-month whimsy is 0.84 (rank 221) even though the career whimsy of 13.91 ranks 8th. SuperYahoo, by contrast, submitted in all 30 months of their window and ranks 2nd. The monthly rate view is the purest expression of the zero rule, but it favors short records: H2ph is 3-for-3 and ranks 2nd on rate, yet 68th on the 12-month whimsy because three months is thin evidence.
+The zero rule separates sustained participation from sparse hit-and-run records. Long gaps add zeros to the main weighted total, while the rate view can still reward a player's active months. The rate view is the purest expression of the zero rule, but it favors short records: a player with only a few perfect months can top the rate table while ranking much lower on the weighted total. The main ranking deliberately rewards a longer record of novel submissions.
 
 ## Submission threshold sensitivity
 
@@ -93,13 +93,13 @@ Scores are unchanged by the threshold; the threshold only changes who is eligibl
 
 | Threshold | Ranked players | Top 3 |
 |---|---:|---|
-| None (1+) | 2,464 | Storm Crow Go (8.91); SuperYahoo (7.90); Meriadoctor (7.05) |
-| >= 2 | 1,411 | Storm Crow Go (8.91); SuperYahoo (7.90); Meriadoctor (7.05) |
-| >= 3 | 1,004 | Storm Crow Go (8.91); SuperYahoo (7.90); Meriadoctor (7.05) |
-| >= 5 | 614 | Storm Crow Go (8.91); SuperYahoo (7.90); Meriadoctor (7.05) |
-| >= 10 | 280 | Storm Crow Go (8.91); SuperYahoo (7.90); Meriadoctor (7.05) |
+| None (1+) | 2,464 | SuperYahoo (9.66); Meriadoctor (9.09); Storm Crow Go (8.91) |
+| >= 2 | 1,411 | SuperYahoo (9.66); Meriadoctor (9.09); Storm Crow Go (8.91) |
+| >= 3 | 1,004 | SuperYahoo (9.66); Meriadoctor (9.09); Storm Crow Go (8.91) |
+| >= 5 | 614 | SuperYahoo (9.66); Meriadoctor (9.09); Storm Crow Go (8.91) |
+| >= 10 | 280 | SuperYahoo (9.66); Meriadoctor (9.09); Storm Crow Go (8.91) |
 
-Across these thresholds the top 10 is not stable. The practical effect is mostly on the size and noise of the mid-table: 1,053 players have exactly one submission, and their scores are not evidence of a repeatable whimsy record.
+Across these thresholds the top 10 is unchanged. The practical effect is mostly on the size and noise of the mid-table: 1,053 players have exactly one submission, and their scores are not evidence of a repeatable whimsy record.
 
 
 ## Most-submitted decks (top 10)
@@ -124,7 +124,7 @@ For context, these are the decks that spread most widely. The first submitter(s)
 1. **Unit of analysis.** A submission is one player's deck in one league-month. The workbook's `Decklist` field identifies the three cards; I normalize whitespace, lowercase the names, and sort the cards so that ordering and capitalization cannot create false novelty.
 2. **Prior uses.** Submissions are grouped by normalized deck and month. `prior_uses` is the number of rows for the same deck in earlier months. Same-month submissions do not count as prior uses, following the brief's wording.
 3. **Per-deck novelty.** A solo novel deck is worth 1.0. A joint novel deck is worth 1.5 in total, split equally among the k players who submitted it that month. A later submission is worth `1 / (prior_uses + current_month_submissions)`: for example, 0.5 after one earlier-month use if submitted alone that month, or 0.1 if nine other players also submit it that month. This keeps the best single-submission score at 1.0, gives joint discoverers a modest bonus, and prevents later copies from being worth more than a joint novel deck.
-4. **Monthly player aggregation.** For each player, the timeline runs from their first submission month through the latest data month. A month with a submission has that submission's novelty; a month without one has novelty 0. Months before the first submission are excluded. Each month gets `w = 0.5 ** (months_ago / 12)`. The main score is the 95% one-sided lower bound on the weighted monthly sum. For independent months with common variance, the standard error is `SD(monthly_score) * sqrt(sum(w^2))`; the effective sample size is `(sum(w)^2) / sum(w^2)`. The career whimsy uses the unweighted `sum(monthly_score) - 1.645 * SD(monthly_score) * sqrt(months)`.
+4. **Monthly player aggregation.** For each player, the timeline runs from their first submission month through the latest data month. A month with a submission has that submission's novelty; a month without one has novelty 0. Months before the first submission are excluded. Each month gets `w = 0.5 ** (months_ago / 12)`. The main score is the weighted total `sum(w * monthly_score)`. The career whimsy is the unweighted `sum(monthly_score)`. Both are descriptive totals; no uncertainty penalty is applied.
 5. **Tie-breakers.** Ties are broken by solo novel deck count, total novel deck count, weighted monthly average, submission count, then username. The career view uses the unweighted monthly average; the rate view uses monthly average first.
 6. **League tier.** Each player's tier is the first word of their most recent league group. It reflects where the player is now, not their most frequent group or a whimsy-based promotion.
 
@@ -134,7 +134,7 @@ For context, these are the decks that spread most widely. The first submitter(s)
 - **Same-month co-discovery.** If several players submit the same new deck in the same month, the joint novel deck's 1.5 total credit is split equally rather than given in full to each player. Solo novel decks remain worth 1.0, so a solo novel deck is still the best single-submission score. Only 6.8% of decks had more than one submitter in their first month.
 - **Missed months.** The monthly window uses the months in which the league had submissions. A month with submissions but none from the player is a zero, so inactivity is penalized. Months before the player's first submission are excluded; the workbook does not show league membership before that first submission.
 - **Recency choice.** The 12-month half-life is a deliberate current-form choice. The career view is unweighted and favors early pioneers because the card pool was smaller.
-- **Weighted uncertainty.** The weighted standard error assumes independent monthly observations with common variance. That is a conservative approximation, not an exact confidence interval; novelty is bounded and player behavior changes.
+- **Total, not a rate.** The score is a recency-weighted total, not a monthly average and not a confidence-adjusted estimate. It rewards sustained novel output; the rate view is available separately.
 - **All leagues included.** Novice, Aspirant, Contender, and Exemplar submissions are pooled. The `current_group` column in the player CSV gives each player's most recent league group.
 - **No legality filter.** Decks are scored as submitted. Cards that were banned later are not removed retroactively.
 

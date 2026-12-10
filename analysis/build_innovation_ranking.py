@@ -29,7 +29,6 @@ OUTPUT_DIR = ROOT / "output"
 
 MIN_SUBMISSIONS = 2
 RECENCY_HALF_LIFE_MONTHS = 12
-Z_ONE_SIDED_95 = 1.645
 
 SUBMISSION_COLUMNS = [
     "submission_id",
@@ -314,18 +313,8 @@ def monthly_score_metrics(submissions: pd.DataFrame) -> pd.DataFrame:
         monthly["monthly_recency_weight_sum"] ** 2
         / monthly["monthly_recency_weight_sq_sum"]
     )
-    monthly["career_innovation_score"] = (
-        monthly["monthly_novelty_points"]
-        - Z_ONE_SIDED_95
-        * monthly["monthly_novelty_std"]
-        * np.sqrt(monthly["months_since_start"])
-    )
-    monthly["innovation_score"] = (
-        monthly["monthly_decayed_novelty_points"]
-        - Z_ONE_SIDED_95
-        * monthly["monthly_novelty_std"]
-        * np.sqrt(monthly["monthly_recency_weight_sq_sum"])
-    )
+    monthly["career_innovation_score"] = monthly["monthly_novelty_points"]
+    monthly["innovation_score"] = monthly["monthly_decayed_novelty_points"]
     return monthly
 
 
@@ -614,14 +603,13 @@ def write_report(
         "- **Monthly timeline.** From a player's first submission month through the "
         "latest data month, every month is one observation. A month with no submission "
         "scores `0`; months before the player's first submission are excluded.",
-        "- **Main whimsy score.** The primary score is a 12-month weighted lower "
-        "bound over those monthly observations: "
-        "`sum(w_m * monthly_score_m) - 1.645 * SD(monthly_score_m) * sqrt(sum(w_m^2))`, "
-        "where `w_m = 0.5 ** (months_ago / 12)` and `monthly_score_m` is the month's "
-        "novelty or 0. The standard error uses every month, including zero months.",
-        "- **Career total.** The unweighted version, "
-        "`sum(monthly_score_m) - 1.645 * SD(monthly_score_m) * sqrt(months)`, uses the "
-        "same monthly window and is kept as a secondary view for long-run contribution.",
+        "- **Main whimsy score.** The primary score is the 12-month weighted total "
+        "over those monthly observations: "
+        "`sum(w_m * monthly_score_m)`, where `w_m = 0.5 ** (months_ago / 12)` and "
+        "`monthly_score_m` is the month's novelty or 0. It is a descriptive total, "
+        "not a confidence-adjusted estimate.",
+        "- **Career total.** The unweighted `sum(monthly_score_m)` uses the same "
+        "monthly window and is kept as a secondary view for long-run contribution.",
         f"- Players need at least **{MIN_SUBMISSIONS} submissions** to be ranked. "
         f"That leaves **{len(qualified):,} qualified players** out of "
         f"{len(players):,}.",
@@ -731,14 +719,12 @@ def write_report(
         "## What the missed-month rule changes",
         "",
         "The zero rule separates sustained participation from sparse hit-and-run "
-        "records. ThePrimalPrime has 13 novel decks in 13 active months, but the "
-        "41-month window contains 28 missed months, so the main score is 4.35 and the "
-        "rank is 26. AurebeshX has 22 submissions across 51 league months with 29 "
-        "missed, so the 12-month whimsy is 0.84 (rank 221) even though the career whimsy "
-        "of 13.91 ranks 8th. SuperYahoo, by contrast, submitted in all 30 months of "
-        "their window and ranks 2nd. The monthly rate view is the purest expression of "
-        "the zero rule, but it favors short records: H2ph is 3-for-3 and ranks 2nd on "
-        "rate, yet 68th on the 12-month whimsy because three months is thin evidence.",
+        "records. Long gaps add zeros to the main weighted total, while the rate view "
+        "can still reward a player's active months. The rate view is the purest "
+        "expression of the zero rule, but it favors short records: a player with only "
+        "a few perfect months can top the rate table while ranking much lower on the "
+        "weighted total. The main ranking deliberately rewards a longer record of "
+        "novel submissions.",
         "",
         "## Submission threshold sensitivity",
         "",
@@ -801,11 +787,10 @@ def write_report(
         "their first submission month through the latest data month. A month with a "
         "submission has that submission's novelty; a month without one has novelty 0. "
         "Months before the first submission are excluded. Each month gets "
-        "`w = 0.5 ** (months_ago / 12)`. The main score is the 95% one-sided lower "
-        "bound on the weighted monthly sum. For independent months with common "
-        "variance, the standard error is `SD(monthly_score) * sqrt(sum(w^2))`; the "
-        "effective sample size is `(sum(w)^2) / sum(w^2)`. The career whimsy uses the "
-        "unweighted `sum(monthly_score) - 1.645 * SD(monthly_score) * sqrt(months)`.",
+        "`w = 0.5 ** (months_ago / 12)`. The main score is the weighted total "
+        "`sum(w * monthly_score)`. The career whimsy is the unweighted "
+        "`sum(monthly_score)`. Both are descriptive totals; no uncertainty penalty is "
+        "applied.",
         "5. **Tie-breakers.** Ties are broken by solo novel deck count, total novel deck count, "
         "weighted monthly average, submission count, then username. The career view "
         "uses the unweighted monthly average; the rate view uses monthly average first.",
@@ -831,10 +816,9 @@ def write_report(
         "- **Recency choice.** The 12-month half-life is a deliberate current-form "
         "choice. The career view is unweighted and favors early pioneers because the "
         "card pool was smaller.",
-        "- **Weighted uncertainty.** The weighted standard error assumes independent "
-        "monthly observations with common variance. That is a conservative "
-        "approximation, not an exact confidence interval; novelty is bounded and "
-        "player behavior changes.",
+        "- **Total, not a rate.** The score is a recency-weighted total, not a "
+        "monthly average and not a confidence-adjusted estimate. It rewards sustained "
+        "novel output; the rate view is available separately.",
         "- **All leagues included.** Novice, Aspirant, Contender, and Exemplar "
         "submissions are pooled. The `current_group` column in the player CSV gives "
         "each player's most recent league group.",
@@ -877,7 +861,7 @@ def write_charts(players: pd.DataFrame) -> None:
         fig, ax = plt.subplots(figsize=(11, 7))
         colors = plt.cm.viridis(np.linspace(0.15, 0.85, len(top)))
         bars = ax.barh(top["username"], top[score], color=colors, height=0.72)
-        ax.set_xlabel("Whimsy score (95% lower bound on monthly whimsy)")
+        ax.set_xlabel("Whimsy score (12-month weighted novelty total)")
         ax.set_title(title, loc="left", fontsize=15, fontweight="bold")
         ax.spines[["top", "right"]].set_visible(False)
         ax.grid(axis="x", alpha=0.25, linewidth=0.8)
@@ -902,9 +886,9 @@ def write_charts(players: pd.DataFrame) -> None:
         fig.text(
             0.01,
             0.01,
-            f"Minimum {MIN_SUBMISSIONS} submissions. Main score uses a 12-month "
-            "half-life over monthly observations; missed months after a player's "
-            "first submission count as zero.",
+            f"Minimum {MIN_SUBMISSIONS} submissions. Main score is the sum of "
+            "monthly novelty weighted by a 12-month half-life; missed months after a "
+            "player's first submission count as zero.",
             fontsize=8,
             color="#666666",
         )
@@ -915,7 +899,7 @@ def write_charts(players: pd.DataFrame) -> None:
     chart(
         qualified,
         "innovation_score",
-        "3 Card Blind — Top 15 innovators, 12-month half-life (missed months = 0)",
+        "3 Card Blind — Top 15 whimsy, 12-month weighted total (missed months = 0)",
         OUTPUT_DIR / "top_innovators.png",
     )
     chart(
@@ -1076,7 +1060,7 @@ def main() -> None:
         f"and {len(decks):,} decks."
     )
     print(f"Qualified players (>= {MIN_SUBMISSIONS} submissions): {len(qualified):,}")
-    print("\nTop 10 whimsy (12-month half-life, missed months = 0):")
+    print("\nTop 10 whimsy (12-month weighted total, missed months = 0):")
     print(
         qualified.sort_values("rank")
         .head(10)[

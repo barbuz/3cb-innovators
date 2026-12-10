@@ -175,8 +175,7 @@ def main() -> None:
         "minSubmissions": 2,
         "soloDebutCredit": 1.0,
         "jointDebutCredit": 1.5,
-        "confidenceLevel": 95,
-        "zOneSided95": 1.645,
+        "scoreMethod": "weighted_sum",
         "source": "https://public.tableau.com/workbooks/3CardBlind.twb",
     }
     write_json(WEB_DATA_DIR / "meta.json", meta)

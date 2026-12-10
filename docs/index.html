@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Unofficial 3CB Whimsy Ranking</title>
-  <meta name="description" content="A data-driven ranking of the players who bring the most whimsy to 3 Card Blind — first-ever three-card decks, conservative scoring, and a very unofficial crown.">
+  <meta name="description" content="A data-driven ranking of the players who bring the most whimsy to 3 Card Blind — first-ever three-card decks, recency-weighted scoring, and a very unofficial crown.">
   <meta name="theme-color" content="#0a0e17">
   <meta name="author" content="barbuz">
   <link rel="icon" href="favicon.svg?v=whimsy22" type="image/svg+xml">
@@ -85,7 +85,7 @@
           <p class="section-index section-index--whimsy">01 / The whimsy</p>
           <h2 id="rankings-title">Who is bringing the whimsy?</h2>
         </div>
-        <p class="section-note">Players rise by submitting three-card decks nobody has played before. The score is deliberately conservative: recent months count more, missed months count as zero, and one lucky deck is not enough.</p>
+        <p class="section-note">Players rise by submitting three-card decks nobody has played before. The score is deliberately simple: recent months count more, missed months count as zero, and one lucky deck is not enough.</p>
       </div>
 
       <div class="toolbar" role="search">
@@ -138,7 +138,7 @@
           <p class="section-index">02 / The method</p>
           <h2 id="method-title">How the whimsy is scored.</h2>
         </div>
-        <p class="section-note">3cb is whimsy. The math is deliberately boring: exact deck identity, prior sightings, and a conservative monthly score.</p>
+        <p class="section-note">3cb is whimsy. The math is deliberately boring: exact deck identity, prior sightings, and a simple monthly total.</p>
       </div>
 
       <div class="method-grid">
@@ -159,8 +159,8 @@
         </article>
         <article class="method-card">
           <span class="method-num">04</span>
-          <h3>Score conservatively</h3>
-          <p>Each month is weighted by a <span data-stat="halfLifeMonths">—</span>-month half-life. The score is a <span data-stat="confidenceLevel">—</span>% one-sided lower bound: <code>Σwx − <span data-stat="zOneSided95">—</span> × SD(x) × √(Σw²)</code>, where <code>x</code> is the month's novelty or 0. Players need at least <strong><span data-stat="minSubmissions">—</span> submissions</strong>; ties break on solo novel decks, novel decks, monthly average, then volume.</p>
+          <h3>Weight the recent record</h3>
+          <p>Each month is weighted by a <span data-stat="halfLifeMonths">—</span>-month half-life. The score is the sum of those weighted monthly novelty scores, so recent discovery counts more and missed months count as zero. Players need at least <strong><span data-stat="minSubmissions">—</span> submissions</strong>; ties break on solo novel decks, novel decks, monthly average, then volume.</p>
         </article>
       </div>
 
@@ -217,6 +217,6 @@
     <div class="noscript">This explorer needs JavaScript to load the ranking data. The CSV files in the repository contain the same results.</div>
   </noscript>
 
-  <script src="app.js?v=whimsy36"></script>
+  <script src="app.js?v=whimsy37"></script>
 </body>
 </html>

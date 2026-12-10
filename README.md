@@ -54,14 +54,14 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 2. **Count prior uses.** For each submission, count submissions of the same normalized deck in strictly earlier calendar months by any player. Same-month submissions do not count as prior uses.
 3. **Assign deck novelty.** A solo novel deck is worth 1.0. A joint novel deck is worth 1.5 in total, split equally among the *k* players who submitted that deck in its first month. A later submission is worth `1 / (prior_uses + current_month_submissions)`.
 4. **Build the monthly timeline.** The workbook has one submission per player per league-month. From a player's first submission month through the latest data month, every league month is one observation. A month with submissions but none from the player scores `0`; months before the first submission are excluded.
-5. **Score with a 12-month half-life.** Each month gets `w = 0.5 ** (months_ago / 12)`. The main score is a conservative weighted total over monthly observations:
+5. **Score with a 12-month half-life.** Each month gets `w = 0.5 ** (months_ago / 12)`. The main score is the weighted total over monthly observations:
 
    ```text
-   innovation_score = sum(w * monthly_score) - 1.645 * SD(monthly_score) * sqrt(sum(w^2))
+   innovation_score = sum(w * monthly_score)
    ```
 
-   `monthly_score` is the month's novelty or 0. The standard error uses every month, including zero months. The effective sample size is `(sum(w)^2) / sum(w^2)`.
-6. **Keep a career score.** The unweighted `sum(monthly_score) - 1.645 * SD(monthly_score) * sqrt(months)` is shown as a secondary career ranking over the same window.
+   `monthly_score` is the month's novelty or 0. This is a descriptive total, not a confidence-adjusted estimate.
+6. **Keep a career score.** The unweighted `sum(monthly_score)` is shown as a secondary career ranking over the same window.
 7. **Rank.** Ties are broken by solo novel deck count, total novel deck count, weighted monthly average, submission count, then username. The career score uses unweighted monthly average; the mean score uses monthly average first. Players with one submission appear in the CSV but are not ranked by default.
 
 ### Why split novel-deck credit?
@@ -99,7 +99,7 @@ The first script downloads `3CardBlind.twb`, unpacks its Hyper extracts into `wb
 - **Exact deck identity.** A one-card change makes a new deck. This matches the brief's "that deck" wording, but small substitutions count as whimsy.
 - **Missed months.** The monthly window uses the months in which the league had submissions. A month with submissions but none from the player is a zero, so gaps and inactivity are penalized. Months before the first submission are excluded; the workbook does not show league membership before that first submission.
 - **Recency choice.** The 12-month half-life is a deliberate current-form choice. The career score is unweighted and rewards early pioneers because the card pool was smaller.
-- **Weighted uncertainty.** The weighted standard error assumes independent monthly observations with common variance. That is a conservative approximation, not an exact confidence interval.
+- **Total, not a rate.** The score is a recency-weighted total, not a monthly average and not a confidence-adjusted estimate. It rewards sustained novel output; the rate view is available separately.
 - **All leagues pooled.** Novice, Aspirant, Contender, and Exemplar submissions are included. The `current_group` column gives each player's most recent league group.
 - **No retroactive legality filter.** Decks are scored as submitted; cards banned later are not removed.
 - **Exact names only.** Alternate card names, functional equivalents, and reprints with different names are not merged.

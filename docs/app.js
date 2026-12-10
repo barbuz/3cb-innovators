@@ -336,8 +336,6 @@
       minSubmissions: formatNumber(meta.minSubmissions),
       soloDebutCredit: formatNumber(meta.soloDebutCredit, 1),
       jointDebutCredit: formatNumber(meta.jointDebutCredit, 1),
-      confidenceLevel: formatNumber(meta.confidenceLevel),
-      zOneSided95: formatNumber(meta.zOneSided95, 3),
     };
     Object.entries(values).forEach(([key, value]) => {
       $$(`[data-stat="${key}"]`).forEach((element) => {
