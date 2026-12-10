@@ -52,7 +52,7 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 
 1. **Normalize deck identity.** Split the `Decklist` field on `|`, trim whitespace, lowercase, and sort the three cards. The source lists are already canonical, but this prevents ordering or capitalization from creating false novelty.
 2. **Count prior uses.** For each submission, count submissions of the same normalized deck in strictly earlier calendar months by any player. Same-month submissions do not count as prior uses.
-3. **Assign deck novelty.** A solo novel deck is worth 1.0. A joint novel deck is worth 1.5 in total, split equally among the *k* players who submitted that deck in its first month. A later submission is worth `1 / (prior_uses + current_month_submissions)`.
+3. **Assign deck novelty.** A solo novel deck is worth 1.0. A joint novel deck is worth 1.5 in total, split equally among the *k* players who submitted that deck in its first month. A later submission is worth `1 / (prior_uses + current_month_submissions)`. Then multiply each submission's novelty by `win_rate / 0.5` when that deck's win rate is below 50%; at or above 50%, it is unchanged. This adjusted novelty is the individual score used by every view.
 4. **Build the monthly timeline.** The workbook has one submission per player per league-month. From a player's first submission month through the latest data month, every league month is one observation. A month with submissions but none from the player scores `0`; months before the first submission are excluded.
 5. **Score with a 12-month half-life.** Each month gets `w = 0.5 ** (months_ago / 12)`. The main score is the weighted total over monthly observations:
 
@@ -60,15 +60,14 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
    innovation_score = sum(w * monthly_score)
    ```
 
-   `monthly_score` is the month's novelty or 0. This is a descriptive total, not a confidence-adjusted estimate.
+   `monthly_score` is the month's win-rate-adjusted novelty or 0. This is a descriptive total, not a confidence-adjusted estimate.
 6. **Keep a career score.** The unweighted `sum(monthly_score)` is shown as a secondary career ranking over the same window.
-7. **Add the win-adjusted comparison.** `win_adjusted_innovation_score` applies the same weighted total, but multiplies each submission's novelty by `win_rate / 0.5` when win rate is below 50%; submissions at or above 50% are unchanged. It is shown for comparison, not used for the main ranking.
-8. **Keep the rate view.** Mean whimsy is the unweighted average of monthly novelty over the same window, including missed months as zero. It is used by the rate view, not the main ranking.
-9. **Rank.** Ties are broken by solo novel deck count, total novel deck count, weighted monthly average, submission count, then username. Career ties use the unweighted monthly average; rate ties use monthly average first. Players with one submission appear in the CSV but are not ranked by default.
+7. **Keep the rate view.** Mean whimsy is the unweighted average of monthly novelty over the same window, including missed months as zero. It is used by the rate view, not the main ranking.
+8. **Rank.** Ties are broken by solo novel deck count, total novel deck count, weighted monthly average, submission count, then username. Career ties use the unweighted monthly average; rate ties use monthly average first. Players with one submission appear in the CSV but are not ranked by default.
 
 ### Why split novel-deck credit?
 
-If ten players submit the same brand-new deck in the same month, giving each a full first-ever point would reward copying. A solo novel deck stays at 1.0; a joint novel deck is worth 1.5 in total, split equally. That gives co-discoverers a modest boost without letting a large group create unbounded credit. Joint debuts are uncommon, so this is a small correction, but it makes the ranking more defensible.
+If ten players submit the same brand-new deck in the same month, giving each a full first-ever point would reward copying. Before the win-rate penalty, a solo novel deck stays at 1.0; a joint novel deck is worth 1.5 in total, split equally. That gives co-discoverers a modest boost without letting a large group create unbounded credit. Joint debuts are uncommon, so this is a small correction, but it makes the ranking more defensible.
 
 ## Files
 
@@ -78,7 +77,7 @@ If ten players submit the same brand-new deck in the same month, giving each a f
 - `docs/` — the GitHub Pages site: rankings, player cards (best whimsy, pod, win rate, and missed months included), methodology, shareable player links, and downloadable PNG player badges.
 - `output/ranking_report.md` — methodology, top 25 12-month, career total, monthly-rate leaders, threshold sensitivity, caveats.
 - `output/player_innovation_ranking.csv` — one row per player with ranks and all supporting metrics.
-- `output/submissions_scored.csv` — one row per submission with prior-use counts, novelty weights, win-rate adjustment, pod, and win rate.
+- `output/submissions_scored.csv` — one row per submission with prior-use counts, base and win-rate-adjusted novelty, pod, and win rate.
 - `output/decks.csv` — one row per distinct deck with first appearance, reuse counts, and first submitter(s).
 - `output/monthly_summary.csv` — submissions, unique decks, and novel share by month.
 - `output/top_innovators.png` — 12-month top 15 chart.

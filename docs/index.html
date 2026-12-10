@@ -116,7 +116,7 @@
           <table class="data-table" id="ranking-table">
             <thead id="ranking-thead"></thead>
             <tbody id="ranking-tbody">
-              <tr><td class="table-loading" colspan="12">Loading the ranking…</td></tr>
+              <tr><td class="table-loading" colspan="11">Loading the ranking…</td></tr>
             </tbody>
           </table>
         </div>
@@ -138,7 +138,7 @@
           <p class="section-index">02 / The method</p>
           <h2 id="method-title">How the whimsy is scored.</h2>
         </div>
-        <p class="section-note">3cb is whimsy. The math is deliberately boring: exact deck identity, prior sightings, and a simple monthly total.</p>
+        <p class="section-note">3cb is whimsy. The math is deliberately boring: exact deck identity, prior sightings, win rate, and a simple monthly total.</p>
       </div>
 
       <div class="method-grid">
@@ -150,28 +150,28 @@
         <article class="method-card">
           <span class="method-num">02</span>
           <h3>Reward the first sighting</h3>
-          <p>A solo novel deck is worth <code><span data-stat="soloDebutCredit">—</span></code>. A joint novel deck is worth <code><span data-stat="jointDebutCredit">—</span></code> in total, split among everyone who submitted it that month. A later sighting is worth <code>1 / (prior uses + submissions that month)</code>.</p>
+          <p>Before the win-rate penalty, a solo novel deck is worth <code><span data-stat="soloDebutCredit">—</span></code>. A joint novel deck is worth <code><span data-stat="jointDebutCredit">—</span></code> in total, split among everyone who submitted it that month. A later sighting is worth <code>1 / (prior uses + submissions that month)</code>.</p>
         </article>
         <article class="method-card">
           <span class="method-num">03</span>
-          <h3>Keep the zeros</h3>
-          <p>From a player's first submission through the latest league month, every league month is one observation. A month with submissions but none from the player scores <strong>0</strong>; months before the first submission are excluded.</p>
+          <h3>Penalize low win rates</h3>
+          <p>Each submission's novelty is multiplied by <code>win rate % / 50</code> when that deck's win rate is below 50%. At or above 50%, the score is unchanged. A 40% win rate keeps 80% of the novelty; a 20% win rate keeps 40%.</p>
         </article>
         <article class="method-card">
           <span class="method-num">04</span>
-          <h3>Weight the recent record</h3>
-          <p>Each month is weighted by a <span data-stat="halfLifeMonths">—</span>-month half-life. The score is the sum of those weighted monthly novelty scores, so recent discovery counts more and missed months count as zero. Players need at least <strong><span data-stat="minSubmissions">—</span> submissions</strong>; ties break on solo novel decks, novel decks, monthly average, then volume.</p>
+          <h3>Keep the zeros, weight the recent</h3>
+          <p>From a player's first submission through the latest league month, every league month is one observation. A month with submissions but none from the player scores <strong>0</strong>; months before the first submission are excluded. Each month is weighted by a <span data-stat="halfLifeMonths">—</span>-month half-life, and the score is the sum of those weighted monthly novelty scores. Players need at least <strong><span data-stat="minSubmissions">—</span> submissions</strong>; ties break on solo novel decks, novel decks, monthly average, then volume.</p>
         </article>
       </div>
 
       <div class="method-notes">
         <div>
           <h3>What counts as whimsy</h3>
-          <p>It means <em>first to a list</em>, not “best deck.” A player can be extremely whimsical with a losing deck. The ranking measures discovery and diffusion, not win rate.</p>
+          <p>It means <em>first to a list</em>, not “best deck.” A player can be extremely whimsical with a losing deck, but low-win-rate decks keep less of their novelty. The ranking measures discovery and diffusion, then discounts poor performance.</p>
         </div>
         <div>
           <h3>The whimsy score views</h3>
-          <p><strong>Whimsy score</strong> is the recency-weighted total used for the main ranking. <strong>Career whimsy</strong> is the unweighted total over the same monthly window. <strong>Mean whimsy</strong> is the average monthly novelty over that window, including missed months as zero. <strong>Win-adj. whimsy</strong> uses the same weighted total, but multiplies each submission's novelty by <code>win rate % / 50</code> when that win rate is below 50%. Career, mean, and win-adjusted are comparison views; only the unadjusted weighted total decides the main rank.</p>
+          <p><strong>Whimsy score</strong> is the recency-weighted total of win-rate-adjusted monthly novelty, and decides the main ranking. <strong>Career whimsy</strong> is the unweighted total over the same monthly window. <strong>Mean whimsy</strong> is the average monthly novelty over that window, including missed months as zero. All three use the same win-rate-adjusted submission scores; career and mean are secondary views.</p>
         </div>
       </div>
 
@@ -221,6 +221,6 @@
     <div class="noscript">This explorer needs JavaScript to load the ranking data. The CSV files in the repository contain the same results.</div>
   </noscript>
 
-  <script src="app.js?v=whimsy38"></script>
+  <script src="app.js?v=whimsy39"></script>
 </body>
 </html>

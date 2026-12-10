@@ -175,11 +175,16 @@ def add_prior_use_counts(submissions: pd.DataFrame) -> pd.DataFrame:
     of prior submissions. Subtracting the within-month cumulative count removes
     same-month submissions, because the prompt defines "previous months".
 
-    A solo novel deck is worth 1.0. A joint novel deck is worth 1.5 in total,
-    split equally among the players who submitted that deck in its first month. This
-    gives co-discoverers a modest bonus without letting a large group create
-    unbounded credit. Later submissions are diluted by everyone who submitted
-    the same deck that month, so a copy is never worth more than a joint novel deck.
+    A solo novel deck is worth 1.0 before the win-rate penalty. A joint novel
+    deck is worth 1.5 in total, split equally among the players who submitted
+    that deck in its first month. This gives co-discoverers a modest bonus
+    without letting a large group create unbounded credit. Later submissions are
+    diluted by everyone who submitted the same deck that month, so a copy is
+    never worth more than a joint novel deck.
+
+    The final novelty is multiplied by ``win_rate / 0.5`` when the deck's win
+    rate is below 50%; at or above 50% it is unchanged. This adjusted value is
+    the individual score used by every downstream metric.
     """
     frame = submissions.copy()
     frame["deck_norm"] = frame["decklist"].map(normalize_deck)
@@ -220,18 +225,18 @@ def add_prior_use_counts(submissions: pd.DataFrame) -> pd.DataFrame:
     frame["is_solo_debut"] = frame["is_debut"] & (
         frame["same_month_submissions"] == 1
     )
-    frame["novelty"] = np.where(
+    frame["base_novelty"] = np.where(
         frame["is_debut"],
         np.where(frame["is_solo_debut"], 1.0, 1.5)
         / frame["same_month_submissions"],
         1.0 / (frame["prior_any"] + frame["same_month_submissions"]),
     )
-    frame["personal_novelty"] = 1.0 / (1.0 + frame["prior_self"])
-    frame["debut_credit"] = np.where(frame["is_debut"], frame["novelty"], 0.0)
     frame["win_rate_factor"] = np.where(
         frame["win_rate"] < 0.5, frame["win_rate"] / 0.5, 1.0
     )
-    frame["win_adjusted_novelty"] = frame["novelty"] * frame["win_rate_factor"]
+    frame["novelty"] = frame["base_novelty"] * frame["win_rate_factor"]
+    frame["personal_novelty"] = 1.0 / (1.0 + frame["prior_self"])
+    frame["debut_credit"] = np.where(frame["is_debut"], frame["novelty"], 0.0)
 
     return frame.sort_values(["month", "submission_id"]).reset_index(drop=True)
 
@@ -249,9 +254,6 @@ def add_recency_weights(submissions: pd.DataFrame) -> pd.DataFrame:
     )
     frame["recency_weight_sq"] = frame["recency_weight"] ** 2
     frame["decayed_novelty"] = frame["novelty"] * frame["recency_weight"]
-    frame["decayed_win_adjusted_novelty"] = (
-        frame["win_adjusted_novelty"] * frame["recency_weight"]
-    )
     return frame
 
 
@@ -285,12 +287,11 @@ def monthly_score_metrics(submissions: pd.DataFrame) -> pd.DataFrame:
     grid = first_month.reset_index().merge(months, how="cross")
     grid = grid[grid["month"] >= grid["first_month"]]
     panel = grid.merge(
-        submissions[["player_id", "month", "novelty", "win_adjusted_novelty"]],
+        submissions[["player_id", "month", "novelty"]],
         on=["player_id", "month"],
         how="left",
     )
     panel["novelty"] = panel["novelty"].fillna(0.0)
-    panel["win_adjusted_novelty"] = panel["win_adjusted_novelty"].fillna(0.0)
     panel["months_ago"] = (
         (latest.year - panel["month"].dt.year) * 12
         + (latest.month - panel["month"].dt.month)
@@ -300,9 +301,6 @@ def monthly_score_metrics(submissions: pd.DataFrame) -> pd.DataFrame:
     )
     panel["recency_weight_sq"] = panel["recency_weight"] ** 2
     panel["decayed_novelty"] = panel["novelty"] * panel["recency_weight"]
-    panel["decayed_win_adjusted_novelty"] = (
-        panel["win_adjusted_novelty"] * panel["recency_weight"]
-    )
 
     monthly = panel.groupby("player_id").agg(
         months_since_start=("month", "size"),
@@ -311,14 +309,9 @@ def monthly_score_metrics(submissions: pd.DataFrame) -> pd.DataFrame:
         monthly_novelty_points=("novelty", "sum"),
         monthly_novelty_mean=("novelty", "mean"),
         monthly_novelty_std=("novelty", "std"),
-        monthly_win_adjusted_novelty_points=("win_adjusted_novelty", "sum"),
         monthly_recency_weight_sum=("recency_weight", "sum"),
         monthly_recency_weight_sq_sum=("recency_weight_sq", "sum"),
         monthly_decayed_novelty_points=("decayed_novelty", "sum"),
-        monthly_decayed_win_adjusted_novelty_points=(
-            "decayed_win_adjusted_novelty",
-            "sum",
-        ),
     )
     monthly["monthly_novelty_std"] = monthly["monthly_novelty_std"].fillna(0.0)
     monthly["monthly_weighted_novelty_mean"] = (
@@ -331,9 +324,6 @@ def monthly_score_metrics(submissions: pd.DataFrame) -> pd.DataFrame:
     )
     monthly["career_innovation_score"] = monthly["monthly_novelty_points"]
     monthly["innovation_score"] = monthly["monthly_decayed_novelty_points"]
-    monthly["win_adjusted_innovation_score"] = monthly[
-        "monthly_decayed_win_adjusted_novelty_points"
-    ]
     return monthly
 
 
@@ -350,14 +340,9 @@ def aggregate_players(submissions: pd.DataFrame) -> pd.DataFrame:
         novelty_points=("novelty", "sum"),
         novelty_mean=("novelty", "mean"),
         novelty_std=("novelty", "std"),
-        win_adjusted_novelty_points=("win_adjusted_novelty", "sum"),
         recency_weight_sum=("recency_weight", "sum"),
         recency_weight_sq_sum=("recency_weight_sq", "sum"),
         decayed_novelty_points=("decayed_novelty", "sum"),
-        decayed_win_adjusted_novelty_points=(
-            "decayed_win_adjusted_novelty",
-            "sum",
-        ),
         avg_prior_uses=("prior_any", "mean"),
         median_prior_uses=("prior_any", "median"),
         avg_prior_self=("prior_self", "mean"),
@@ -615,29 +600,30 @@ def write_report(
         "",
         "Each row in the source data is a player-month submission of a three-card deck. "
         "For every submission I count how many earlier-month submissions used the exact "
-        "same three-card list. A deck that had never appeared before is maximally "
-        "whimsical; a deck that had already been submitted many times is not.",
+        "same three-card list. A deck that had never appeared before earns the most "
+        "base novelty; a deck that had already been submitted many times earns little. "
+        "Win rate then scales the result.",
         "",
-        "- **Deck whimsy.** A solo novel deck is worth `1.0`. A joint novel deck is worth "
-        "`1.5` in total, split equally among everyone who submitted that deck in its "
-        "first month. A later submission is worth "
+        "- **Deck whimsy.** Before the win-rate penalty, a solo novel deck is worth "
+        "`1.0`. A joint novel deck is worth `1.5` in total, split equally among "
+        "everyone who submitted that deck in its first month. A later submission is worth "
         "`1 / (prior_uses + current_month_submissions)`, where `prior_uses` counts "
         "submissions of the same deck in strictly earlier months and "
         "`current_month_submissions` includes the submission itself.",
+        "- **Win-rate penalty.** Each submission's novelty is multiplied by "
+        "`win_rate / 0.5` when the deck's win rate is below 50%; submissions at or "
+        "above 50% are unchanged. This adjusted novelty is the individual score "
+        "used by every view.",
         "- **Monthly timeline.** From a player's first submission month through the "
         "latest data month, every month is one observation. A month with no submission "
         "scores `0`; months before the player's first submission are excluded.",
         "- **Main whimsy score.** The primary score is the 12-month weighted total "
         "over those monthly observations: "
         "`sum(w_m * monthly_score_m)`, where `w_m = 0.5 ** (months_ago / 12)` and "
-        "`monthly_score_m` is the month's novelty or 0. It is a descriptive total, "
-        "not a confidence-adjusted estimate.",
+        "`monthly_score_m` is the month's win-rate-adjusted novelty or 0. It is a "
+        "descriptive total, not a confidence-adjusted estimate.",
         "- **Career total.** The unweighted `sum(monthly_score_m)` uses the same "
         "monthly window and is kept as a secondary view for long-run contribution.",
-        "- **Win-adjusted comparison.** `win_adjusted_innovation_score` uses the "
-        "same weighted total, but multiplies each submission's novelty by "
-        "`win_rate / 0.5` when win rate is below 50%; submissions at or above 50% "
-        "are unchanged. It is a comparison column, not the main ranking.",
         f"- Players need at least **{MIN_SUBMISSIONS} submissions** to be ranked. "
         f"That leaves **{len(qualified):,} qualified players** out of "
         f"{len(players):,}.",
@@ -654,7 +640,6 @@ def write_report(
                 "rank",
                 "username",
                 "innovation_score",
-                "win_adjusted_innovation_score",
                 "career_innovation_score",
                 "submissions",
                 "months_since_start",
@@ -668,7 +653,6 @@ def write_report(
                 "Rank",
                 "Player",
                 "12-month whimsy",
-                "Win-adj. whimsy",
                 "Career whimsy",
                 "Submissions",
                 "Months",
@@ -810,19 +794,21 @@ def write_report(
         "1.5 in total, split equally among the k players who submitted it that month. "
         "A later submission is worth `1 / (prior_uses + current_month_submissions)`: "
         "for example, 0.5 after one earlier-month use if submitted alone that month, "
-        "or 0.1 if nine other players also submit it that month. This keeps the best "
-        "single-submission score at 1.0, gives joint discoverers a modest bonus, and "
-        "prevents later copies from being worth more than a joint novel deck.",
+        "or 0.1 if nine other players also submit it that month. Before the win-rate "
+        "penalty, this keeps the best single-submission score at 1.0, gives joint "
+        "discoverers a modest bonus, and prevents later copies from being worth more "
+        "than a joint novel deck. The "
+        "value is then multiplied by `win_rate / 0.5` when the deck's win rate is "
+        "below 50%; at or above 50% it is unchanged. This adjusted value is the "
+        "submission's novelty score.",
         "4. **Monthly player aggregation.** For each player, the timeline runs from "
         "their first submission month through the latest data month. A month with a "
-        "submission has that submission's novelty; a month without one has novelty 0. "
-        "Months before the first submission are excluded. Each month gets "
-        "`w = 0.5 ** (months_ago / 12)`. The main score is the weighted total "
-        "`sum(w * monthly_score)`. The career whimsy is the unweighted "
+        "submission has that submission's win-rate-adjusted novelty; a month without "
+        "one has novelty 0. Months before the first submission are excluded. Each "
+        "month gets `w = 0.5 ** (months_ago / 12)`. The main score is the weighted "
+        "total `sum(w * monthly_score)`. The career whimsy is the unweighted "
         "`sum(monthly_score)`. Mean whimsy is the unweighted average of "
-        "`monthly_score` over the same window, including missed months as zero. "
-        "Win-adjusted whimsy repeats the weighted total after multiplying each "
-        "submission's novelty by `win_rate / 0.5` when win rate is below 50%. All "
+        "`monthly_score` over the same window, including missed months as zero. All "
         "views are descriptive; no uncertainty penalty is applied.",
         "5. **Tie-breakers.** Ties are broken by solo novel deck count, total novel deck count, "
         "weighted monthly average, submission count, then username. The career view "
@@ -990,15 +976,14 @@ def main() -> None:
         "same_month_copies",
         "is_solo_debut",
         "debut_credit",
+        "base_novelty",
+        "win_rate_factor",
         "novelty",
         "personal_novelty",
-        "win_rate_factor",
-        "win_adjusted_novelty",
         "months_ago",
         "recency_weight",
         "recency_weight_sq",
         "decayed_novelty",
-        "decayed_win_adjusted_novelty",
         "deck_total_submissions",
         "deck_later_uses",
     ]
@@ -1009,7 +994,6 @@ def main() -> None:
         "player_id",
         "username",
         "innovation_score",
-        "win_adjusted_innovation_score",
         "career_innovation_score",
         "submissions",
         "unique_decks",
@@ -1032,8 +1016,6 @@ def main() -> None:
         "career_rank",
         "rate_rank",
         "decayed_novelty_points",
-        "win_adjusted_novelty_points",
-        "decayed_win_adjusted_novelty_points",
         "recency_weight_sum",
         "recency_weight_sq_sum",
         "weighted_novelty_mean",
@@ -1044,13 +1026,11 @@ def main() -> None:
         "monthly_novelty_points",
         "monthly_novelty_mean",
         "monthly_novelty_std",
-        "monthly_win_adjusted_novelty_points",
         "monthly_weighted_novelty_mean",
         "monthly_effective_months",
         "monthly_recency_weight_sum",
         "monthly_recency_weight_sq_sum",
         "monthly_decayed_novelty_points",
-        "monthly_decayed_win_adjusted_novelty_points",
     ]
     deck_columns = [
         "deck_norm",

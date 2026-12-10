@@ -47,7 +47,7 @@
     drawerTimer: null,
     toastTimer: null,
     lastFocused: null,
-    maxima: { score: 1, winAdjustedScore: 1, careerScore: 1 },
+    maxima: { score: 1, careerScore: 1 },
   };
 
   function escapeHTML(value) {
@@ -144,7 +144,6 @@
         { key: "rank", label: "#", type: "rank", value: (p) => p.rank, sortable: false, defaultDir: "asc", className: "col-rank" },
         { key: "name", label: "Player", type: "player", value: (p) => p.name, sortable: false, defaultDir: "asc", className: "col-player" },
         { key: "score", label: "Whimsy score", type: "score", value: (p) => p.score, format: 2, barMax: maxima.score, primary: true, sortable: true, defaultDir: "desc", className: "col-score" },
-        { key: "winAdjustedScore", label: "Win-adj. whimsy", title: "Novelty scaled by win rate when below 50%", type: "score", value: (p) => p.winAdjustedScore, format: 2, barMax: maxima.winAdjustedScore, sortable: true, defaultDir: "desc", className: "col-score" },
         { key: "careerScore", label: "Career whimsy", type: "score", value: (p) => p.careerScore, format: 2, barMax: maxima.careerScore, sortable: true, defaultDir: "desc", className: "col-score" },
         { key: "avgNovelty", label: "Mean whimsy", type: "score", value: (p) => p.avgNovelty, format: 3, barMax: 1, sortable: true, defaultDir: "desc", className: "col-score" },
         { key: "submissions", label: "Subs", type: "number", value: (p) => p.submissions, sortable: true, defaultDir: "desc", className: "col-num col-mobile-hide" },
@@ -255,12 +254,11 @@
       const ariaSort = active
         ? ` aria-sort="${state.sort.dir === "asc" ? "ascending" : "descending"}"`
         : "";
-      const title = column.title ? ` title="${escapeHTML(column.title)}"` : "";
       if (column.sortable === false) {
-        return `<th class="${column.className || ""}"${ariaSort}${title}>${column.label}</th>`;
+        return `<th class="${column.className || ""}"${ariaSort}>${column.label}</th>`;
       }
       const icon = active ? (state.sort.dir === "asc" ? "↑" : "↓") : "↕";
-      return `<th class="${column.className || ""}"${ariaSort}${title}><button class="sort-btn" type="button" data-sort-key="${column.key}">${column.label}<span class="sort-icon" aria-hidden="true">${icon}</span></button></th>`;
+      return `<th class="${column.className || ""}"${ariaSort}><button class="sort-btn" type="button" data-sort-key="${column.key}">${column.label}<span class="sort-icon" aria-hidden="true">${icon}</span></button></th>`;
     }).join("")}</tr>`;
   }
 
@@ -1008,7 +1006,7 @@
     console.error(error);
     const tbody = $("#ranking-tbody");
     if (tbody) {
-      tbody.innerHTML = '<tr><td class="table-loading" colspan="12">Could not load the ranking data. If you opened this file directly, serve it through a local web server or GitHub Pages.</td></tr>';
+      tbody.innerHTML = '<tr><td class="table-loading" colspan="11">Could not load the ranking data. If you opened this file directly, serve it through a local web server or GitHub Pages.</td></tr>';
     }
     const count = $("#ranking-count");
     if (count) count.textContent = "Data unavailable.";
@@ -1030,7 +1028,6 @@
       state.months = monthly.map((row) => row.month).sort();
       state.maxima = {
         score: Math.max(1, ...players.map((player) => Number(player.score) || 0)),
-        winAdjustedScore: Math.max(1, ...players.map((player) => Number(player.winAdjustedScore) || 0)),
         careerScore: Math.max(1, ...players.map((player) => Number(player.careerScore) || 0)),
       };
       renderLeader();
