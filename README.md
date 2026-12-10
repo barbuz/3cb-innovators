@@ -62,7 +62,8 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 
    `monthly_score` is the month's novelty or 0. This is a descriptive total, not a confidence-adjusted estimate.
 6. **Keep a career score.** The unweighted `sum(monthly_score)` is shown as a secondary career ranking over the same window.
-7. **Rank.** Ties are broken by solo novel deck count, total novel deck count, weighted monthly average, submission count, then username. The career score uses unweighted monthly average; the mean score uses monthly average first. Players with one submission appear in the CSV but are not ranked by default.
+7. **Keep the rate view.** Mean whimsy is the unweighted average of monthly novelty over the same window, including missed months as zero. It is used by the rate view, not the main ranking.
+8. **Rank.** Ties are broken by solo novel deck count, total novel deck count, weighted monthly average, submission count, then username. Career ties use the unweighted monthly average; rate ties use monthly average first. Players with one submission appear in the CSV but are not ranked by default.
 
 ### Why split novel-deck credit?
 

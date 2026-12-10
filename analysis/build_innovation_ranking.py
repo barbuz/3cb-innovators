@@ -789,8 +789,9 @@ def write_report(
         "Months before the first submission are excluded. Each month gets "
         "`w = 0.5 ** (months_ago / 12)`. The main score is the weighted total "
         "`sum(w * monthly_score)`. The career whimsy is the unweighted "
-        "`sum(monthly_score)`. Both are descriptive totals; no uncertainty penalty is "
-        "applied.",
+        "`sum(monthly_score)`. Mean whimsy is the unweighted average of "
+        "`monthly_score` over the same window, including missed months as zero. All "
+        "three are descriptive; no uncertainty penalty is applied.",
         "5. **Tie-breakers.** Ties are broken by solo novel deck count, total novel deck count, "
         "weighted monthly average, submission count, then username. The career view "
         "uses the unweighted monthly average; the rate view uses monthly average first.",
