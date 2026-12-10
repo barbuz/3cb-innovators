@@ -116,7 +116,7 @@
           <table class="data-table" id="ranking-table">
             <thead id="ranking-thead"></thead>
             <tbody id="ranking-tbody">
-              <tr><td class="table-loading" colspan="11">Loading the ranking…</td></tr>
+              <tr><td class="table-loading" colspan="12">Loading the ranking…</td></tr>
             </tbody>
           </table>
         </div>
@@ -170,8 +170,8 @@
           <p>It means <em>first to a list</em>, not “best deck.” A player can be extremely whimsical with a losing deck. The ranking measures discovery and diffusion, not win rate.</p>
         </div>
         <div>
-          <h3>The three whimsy scores</h3>
-          <p><strong>Whimsy score</strong> is the recency-weighted total used for the main ranking. <strong>Career whimsy</strong> is the unweighted total over the same monthly window. <strong>Mean whimsy</strong> is the average monthly novelty over that window, including missed months as zero. Career and mean are secondary views; only the weighted total decides the main rank.</p>
+          <h3>The whimsy score views</h3>
+          <p><strong>Whimsy score</strong> is the recency-weighted total used for the main ranking. <strong>Career whimsy</strong> is the unweighted total over the same monthly window. <strong>Mean whimsy</strong> is the average monthly novelty over that window, including missed months as zero. <strong>Win-adj. whimsy</strong> uses the same weighted total, but multiplies each submission's novelty by <code>win rate % / 50</code> when that win rate is below 50%. Career, mean, and win-adjusted are comparison views; only the unadjusted weighted total decides the main rank.</p>
         </div>
       </div>
 
@@ -221,6 +221,6 @@
     <div class="noscript">This explorer needs JavaScript to load the ranking data. The CSV files in the repository contain the same results.</div>
   </noscript>
 
-  <script src="app.js?v=whimsy37"></script>
+  <script src="app.js?v=whimsy38"></script>
 </body>
 </html>

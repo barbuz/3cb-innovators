@@ -73,6 +73,7 @@ def main() -> None:
         "rankAll": "rank_all",
         "qualified": "qualified",
         "score": "innovation_score",
+        "winAdjustedScore": "win_adjusted_innovation_score",
         "careerScore": "career_innovation_score",
         "careerRank": "career_rank",
         "rateRank": "rate_rank",
@@ -176,6 +177,7 @@ def main() -> None:
         "soloDebutCredit": 1.0,
         "jointDebutCredit": 1.5,
         "scoreMethod": "weighted_sum",
+        "winAdjustedScoreMethod": "novelty * min(1, win_rate / 0.5)",
         "source": "https://public.tableau.com/workbooks/3CardBlind.twb",
     }
     write_json(WEB_DATA_DIR / "meta.json", meta)

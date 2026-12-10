@@ -62,8 +62,9 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 
    `monthly_score` is the month's novelty or 0. This is a descriptive total, not a confidence-adjusted estimate.
 6. **Keep a career score.** The unweighted `sum(monthly_score)` is shown as a secondary career ranking over the same window.
-7. **Keep the rate view.** Mean whimsy is the unweighted average of monthly novelty over the same window, including missed months as zero. It is used by the rate view, not the main ranking.
-8. **Rank.** Ties are broken by solo novel deck count, total novel deck count, weighted monthly average, submission count, then username. Career ties use the unweighted monthly average; rate ties use monthly average first. Players with one submission appear in the CSV but are not ranked by default.
+7. **Add the win-adjusted comparison.** `win_adjusted_innovation_score` applies the same weighted total, but multiplies each submission's novelty by `win_rate / 0.5` when win rate is below 50%; submissions at or above 50% are unchanged. It is shown for comparison, not used for the main ranking.
+8. **Keep the rate view.** Mean whimsy is the unweighted average of monthly novelty over the same window, including missed months as zero. It is used by the rate view, not the main ranking.
+9. **Rank.** Ties are broken by solo novel deck count, total novel deck count, weighted monthly average, submission count, then username. Career ties use the unweighted monthly average; rate ties use monthly average first. Players with one submission appear in the CSV but are not ranked by default.
 
 ### Why split novel-deck credit?
 
@@ -77,7 +78,7 @@ If ten players submit the same brand-new deck in the same month, giving each a f
 - `docs/` — the GitHub Pages site: rankings, player cards (best whimsy, pod, win rate, and missed months included), methodology, shareable player links, and downloadable PNG player badges.
 - `output/ranking_report.md` — methodology, top 25 12-month, career total, monthly-rate leaders, threshold sensitivity, caveats.
 - `output/player_innovation_ranking.csv` — one row per player with ranks and all supporting metrics.
-- `output/submissions_scored.csv` — one row per submission with prior-use counts, novelty weights, pod, and win rate.
+- `output/submissions_scored.csv` — one row per submission with prior-use counts, novelty weights, win-rate adjustment, pod, and win rate.
 - `output/decks.csv` — one row per distinct deck with first appearance, reuse counts, and first submitter(s).
 - `output/monthly_summary.csv` — submissions, unique decks, and novel share by month.
 - `output/top_innovators.png` — 12-month top 15 chart.
