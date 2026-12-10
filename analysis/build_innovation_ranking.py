@@ -613,7 +613,7 @@ def write_report(
         "- **Functional-deck reward.** Decks with at least a 50% win rate keep their "
         "full novelty. Below 50%, novelty is scaled by `win_rate / 0.5`: a 40% deck "
         "keeps 80%, and a 20% deck keeps 40%. This adjusted novelty is the individual "
-        "score used by every view, which keeps a difference between being whimsical "
+        "score used by every view because there's a difference between being whimsical "
         "and being just bad.",
         "- **Monthly timeline.** From a player's first submission month through the "
         "latest data month, every month is one observation. A month with no submission "
