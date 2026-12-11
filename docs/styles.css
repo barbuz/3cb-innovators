@@ -323,7 +323,8 @@ main {
   content: "3CB";
   position: absolute;
   top: 1rem;
-  right: -1rem;
+  /* Clear the leader card so the B stays fully visible. */
+  right: 44%;
   z-index: -1;
   color: transparent;
   font-family: var(--font-display);
@@ -2128,6 +2129,10 @@ code {
   .hero {
     grid-template-columns: 1fr;
     min-height: auto;
+  }
+
+  .hero::before {
+    right: 0;
   }
 
   .leader-wrap {
