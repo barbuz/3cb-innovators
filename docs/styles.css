@@ -27,6 +27,7 @@
   --font-display: "Exo 2", system-ui, sans-serif;
   --font-body: "Exo 2", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-watermark: "Audiowide", var(--font-display);
   --max: 1240px;
   --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
@@ -327,7 +328,7 @@ main {
   right: 44%;
   z-index: -1;
   color: transparent;
-  font-family: var(--font-display);
+  font-family: var(--font-watermark);
   font-size: clamp(10rem, 24vw, 24rem);
   font-weight: 800;
   line-height: 0.7;
@@ -2133,6 +2134,7 @@ code {
 
   .hero::before {
     right: 0;
+    font-size: clamp(6.5rem, 24vw, 24rem);
   }
 
   .leader-wrap {
