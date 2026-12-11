@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Unofficial 3CB Whimsy Ranking</title>
-  <meta name="description" content="A data-driven ranking of the players who bring the most whimsy to 3 Card Blind — first-ever three-card decks, recency-weighted scoring, and a very unofficial crown.">
+  <meta name="description" content="An unofficial 3 Card Blind ranking of the players who play three-card decks nobody has played before — the whimsiest of them all.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="3CB Whimsy">
   <meta property="og:title" content="The Unofficial 3CB Whimsy Ranking">
-  <meta property="og:description" content="A data-driven ranking of the players who bring the most whimsy to 3 Card Blind — first-ever three-card decks, recency-weighted scoring, and a very unofficial crown.">
+  <meta property="og:description" content="An unofficial 3 Card Blind ranking of the players who play three-card decks nobody has played before — the whimsiest of them all.">
   <meta property="og:url" content="https://barbuz.github.io/3cb-whimsy/">
   <meta property="og:image" content="https://barbuz.github.io/3cb-whimsy/og-image.png">
   <meta property="og:image:type" content="image/png">
@@ -17,7 +17,7 @@
   <meta property="og:image:alt" content="3 Card Blind whimsy triangle mark">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="The Unofficial 3CB Whimsy Ranking">
-  <meta name="twitter:description" content="A data-driven ranking of the players who bring the most whimsy to 3 Card Blind — first-ever three-card decks, recency-weighted scoring, and a very unofficial crown.">
+  <meta name="twitter:description" content="An unofficial 3 Card Blind ranking of the players who play three-card decks nobody has played before — the whimsiest of them all.">
   <meta name="twitter:image" content="https://barbuz.github.io/3cb-whimsy/og-image.png">
   <meta name="twitter:image:alt" content="3 Card Blind whimsy triangle mark">
   <meta name="theme-color" content="#0a0e17">
@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Exo+2:wght@100..900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=whimsy42">
+  <link rel="stylesheet" href="styles.css?v=whimsy43">
 </head>
 <body>
   <a class="skip-link" href="#rankings">Skip to rankings</a>
@@ -66,7 +66,7 @@
       <div class="hero-copy">
         <p class="eyebrow"><span class="eyebrow-dot"></span> 3 Card Blind · Unofficial whimsy dept. <span class="eyebrow-tail"><span class="eyebrow-sep">·</span> <span data-stat="dateRange">—</span></span></p>
         <h1 id="hero-title"><span class="hero-title-small">The unofficial</span>3cb <em>whimsy</em><br>ranking</h1>
-        <p class="lede">Who keeps 3 Card Blind weird? This ranking rewards players who submit three-card decks nobody has played before — and keeps score even when they vanish for a month.</p>
+        <p class="lede">Who keeps 3 Card Blind weird? This ranking finds out — one first-ever three-card deck at a time.</p>
         <div class="hero-actions">
           <a class="button button-primary" id="hero-primary" href="#rankings">Meet the whimsical <span aria-hidden="true">↓</span></a>
           <div class="mwp-cta" id="mwp-cta"></div>
@@ -98,9 +98,9 @@
       <div class="section-head">
         <div>
           <p class="section-index section-index--whimsy">01 / The whimsy</p>
-          <h2 id="rankings-title">Who is bringing the whimsy?</h2>
+          <h2 id="rankings-title">Who’s bringing the whimsy?</h2>
         </div>
-        <p class="section-note">Players rise by submitting three-card decks nobody has played before. The score is deliberately simple: recent months count more, missed months count as zero, and one lucky deck is not enough.</p>
+        <p class="section-note">Players climb by submitting three-card decks nobody has played before. Recent months count more, missed months count as zero, and a bad deck won’t take you far.</p>
       </div>
 
       <div class="toolbar" role="search">
@@ -144,7 +144,7 @@
           </div>
         </div>
       </div>
-      <p class="fine-print">Click a player to open their card. Use “Copy player link” to share a record, or “Download badge” to post a PNG on Discord. One-submission players are unranked but still searchable.</p>
+      <p class="fine-print">Click a player to open their card. <em>Whimsy score</em> is the recency-weighted total that decides the main ranking. <em>Career whimsy</em> is the same monthly scores without recency weighting. <em>Mean whimsy</em> is the average monthly score. All three use the same win-rate-adjusted submission scores; missed months count as zero.</p>
     </section>
 
     <section class="section method" id="method" aria-labelledby="method-title">
@@ -153,41 +153,30 @@
           <p class="section-index">02 / The method</p>
           <h2 id="method-title">How the whimsy is scored.</h2>
         </div>
-        <p class="section-note">3cb is whimsy. The math is deliberately boring: exact deck identity, prior sightings, win rate, and a simple monthly total.</p>
+        <p class="section-note">3CB runs on whimsy. The math is deliberately boring: exact deck identity, earlier sightings, win rate, and a recency-weighted monthly total.</p>
       </div>
 
       <div class="method-grid">
         <article class="method-card">
           <span class="method-num">01</span>
           <h3>Count earlier sightings</h3>
-          <p>For every submission, count earlier-month submissions of the exact same three-card list. Same-month copies do not count as prior uses.</p>
+          <p>For each submission, count earlier-month submissions of the exact same three-card list. Same-month copies don’t count.</p>
         </article>
         <article class="method-card">
           <span class="method-num">02</span>
           <h3>Reward the first sighting</h3>
-          <p>Before the win-rate adjustment, a solo novel deck is worth <code><span data-stat="soloDebutCredit">—</span></code>. A joint novel deck is worth <code><span data-stat="jointDebutCredit">—</span></code> in total, split among everyone who submitted it that month. A later sighting is worth <code>1 / (prior uses + submissions that month)</code>.</p>
+          <p>Before the win-rate adjustment, a solo novel deck is worth <code><span data-stat="soloDebutCredit">—</span></code>. A joint novel deck is worth <code><span data-stat="jointDebutCredit">—</span></code> total, split among everyone who submitted it that month. A later sighting is worth <code>1 / (earlier uses + submissions that month)</code>.</p>
         </article>
         <article class="method-card">
           <span class="method-num">03</span>
           <h3>Reward functional decks</h3>
-          <p>Decks with at least a 50% win rate keep their full novelty score. Below 50%, novelty is scaled by <code>win rate % / 50</code>: a 40% deck keeps 80%, and a 20% deck keeps 40%. Because there's a difference between being whimsical and being just bad.</p>
+          <p>Decks with at least a 50% win rate keep their full novelty score. Below 50%, novelty is scaled by <code>win rate ÷ 50</code>: a 40% deck keeps 80%, a 20% deck keeps 40%. Because there’s a difference between being whimsy and being just bad.</p>
         </article>
         <article class="method-card">
           <span class="method-num">04</span>
           <h3>Keep the zeros, weight the recent</h3>
-          <p>From a player's first submission through the latest league month, every league month is one observation. A month with no submission from the player scores <strong>0</strong>; months before the first submission are excluded. Each month is weighted by a <span data-stat="halfLifeMonths">—</span>-month half-life, and the score is the sum of those weighted monthly novelty scores. Players need at least <strong><span data-stat="minSubmissions">—</span> submissions</strong>; ties break on solo novel decks, novel decks, monthly average, then volume.</p>
+          <p>From a player’s first submission to the latest league month, every month counts. A skipped month scores <strong>0</strong>; months before the first submission don’t count. Each month is weighted by a <span data-stat="halfLifeMonths">—</span>-month half-life, and the total is the sum of those weighted monthly novelty scores. Players need at least <strong><span data-stat="minSubmissions">—</span> submissions</strong>; ties break on solo novel decks, novel decks, monthly average, then volume.</p>
         </article>
-      </div>
-
-      <div class="method-notes">
-        <div>
-          <h3>What counts as whimsy</h3>
-          <p>It means <em>first to a list</em>, not “best deck.” A player can be extremely whimsical with a losing deck, but a deck below 50% win rate keeps only part of its novelty. The ranking measures discovery and diffusion, then rewards decks that actually worked.</p>
-        </div>
-        <div>
-          <h3>The whimsy score views</h3>
-          <p><strong>Whimsy score</strong> is the recency-weighted total of win-rate-adjusted monthly novelty, and decides the main ranking. <strong>Career whimsy</strong> is the unweighted total over the same monthly window. <strong>Mean whimsy</strong> is the average monthly novelty over that window, including missed months as zero. All three use the same win-rate-adjusted submission scores; career and mean are secondary views.</p>
-        </div>
       </div>
 
       <div class="method-links">
@@ -200,7 +189,7 @@
   <footer class="site-footer">
     <div>
       <span class="footer-mark"><span class="mini-triangle" aria-hidden="true"></span> 3CB / Whimsy</span>
-      <p>Built from the public 3 Card Blind Tableau workbook. Data snapshot: <span data-stat="snapshot">—</span>. Very unofficial.</p>
+      <p>Built from the public 3 Card Blind Tableau workbook. Data snapshot: <span data-stat="snapshot">—</span>.</p>
     </div>
     <div class="footer-right">
       <div class="footer-barbuz">

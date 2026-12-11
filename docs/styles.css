@@ -1837,32 +1837,6 @@ code {
   font-size: 0.82em;
 }
 
-.method-notes {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
-  margin-top: 2rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--line);
-}
-
-.method-notes > div {
-  max-width: 48rem;
-}
-
-.method-notes h3 {
-  margin: 0 0 0.5rem;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 700;
-}
-
-.method-notes p {
-  color: var(--ink-2);
-  font-size: 0.88rem;
-}
-
 .method-links {
   display: flex;
   flex-wrap: wrap;
