@@ -316,7 +316,7 @@
       : "—";
     const badge = showcase.solo
       ? "Never seen before"
-      : showcase.debut ? "First sighting" : "Novel deck";
+      : showcase.debut ? "First sighting" : "Rarely played";
     container.innerHTML = `
       <div class="showcase-top">
         <span class="showcase-kicker"><span class="showcase-kicker-mark" aria-hidden="true">◆</span> Whimsy of the month</span>
