@@ -23,6 +23,9 @@
   const requestedParams = new URLSearchParams(window.location.search);
   const requestedView = requestedParams.get("view");
   const requestedPlayer = requestedParams.get("player");
+  const requestedMwp = requestedParams.get("mwp");
+  const mwpStyle = ["strip", "above", "tile", "inline", "cta", "cta-split"].includes(requestedMwp) ? requestedMwp : "cta";
+  document.body.classList.add(`mwp-style-${mwpStyle}`);
   const legacyViewSort = {
     career: { key: "careerScore", dir: "desc" },
     rate: { key: "avgNovelty", dir: "desc" },
@@ -31,6 +34,7 @@
   const state = {
     players: [],
     meta: null,
+    showcase: null,
     cardImages: {},
     submissions: [],
     submissionsLoaded: false,
@@ -280,38 +284,130 @@
     if (!total) {
       count.textContent = "No players match those filters.";
     } else {
-      const noun = state.includeUnranked ? "players" : "ranked players";
-      count.textContent = `Showing ${formatNumber(start + 1)}–${formatNumber(start + shown)} of ${formatNumber(total)} ${noun}`;
+      count.textContent = `Showing ${formatNumber(start + 1)}–${formatNumber(start + shown)} of ${formatNumber(total)} players`;
     }
     $("#page-label").textContent = `Page ${state.page} of ${pageCount}`;
     $("#page-prev").disabled = state.page <= 1;
     $("#page-next").disabled = state.page >= pageCount;
   }
 
-  function renderLeader() {
-    const leader = state.players.find((player) => Number(player.rank) === 1) || state.players[0];
-    const container = $("#leader-card");
-    if (!leader) return;
+  function showcaseCardMarkup(name, image) {
+    const visual = image
+      ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="eager" decoding="async">`
+      : `<span class="showcase-card-missing">${escapeHTML(name)}</span>`;
+    return `<figure class="showcase-card-item">${visual}</figure>`;
+  }
+
+  function renderShowcase() {
+    const showcase = state.showcase;
+    const container = $("#showcase-card");
+    if (!container) return;
+    if (!showcase) {
+      container.innerHTML = '<p class="showcase-empty">No deck showcase yet.</p>';
+      return;
+    }
+    const cards = String(showcase.deck || "").split(" | ").filter(Boolean).slice(0, 3);
+    const images = state.cardImages || {};
+    const cardsHTML = cards
+      .map((name) => showcaseCardMarkup(name, images[name.toLowerCase()]))
+      .join("");
+    const record = showcase.games != null
+      ? `${formatNumber(showcase.wins)}–${formatNumber(showcase.ties)}–${formatNumber(showcase.losses)}`
+      : "—";
+    const badge = showcase.solo
+      ? "Never seen before"
+      : showcase.debut ? "First sighting" : "Novel deck";
     container.innerHTML = `
-      <div class="leader-top">
-        <span class="leader-kicker">Most Whimsical Player</span>
-        <span class="leader-rank">01</span>
+      <div class="showcase-top">
+        <span class="showcase-kicker"><span class="showcase-kicker-mark" aria-hidden="true">◆</span> Whimsy of the month</span>
+        <span class="showcase-month">${formatMonth(showcase.month, true)}</span>
       </div>
-      <h2 class="leader-name">${escapeHTML(leader.name)}</h2>
-      <p class="leader-group">${escapeHTML(leader.group)} · ${formatNumber(leader.submissions)} submissions</p>
-      <div class="leader-score">
-        <span>${formatNumber(leader.score, 2)}</span>
-        <small>whimsy score</small>
+      <div class="showcase-cards">${cardsHTML}</div>
+      <h2 class="showcase-title">${cards.map(escapeHTML).join('<span class="showcase-sep" aria-hidden="true"> / </span>')}</h2>
+      <p class="showcase-byline">by <a href="?player=${showcase.playerId}" data-player="${showcase.playerId}">${escapeHTML(showcase.playerName)}</a> <span aria-hidden="true">·</span> ${escapeHTML(showcase.playerGroup)}</p>
+      <div class="showcase-stats">
+        <div><b>${formatNumber(showcase.novelty, 2)}</b><span>whimsy</span></div>
+        <div><b>${formatPct(showcase.winRate)}</b><span>win rate</span></div>
+        <div><b>${record}</b><span>record</span></div>
       </div>
-      <div class="leader-stats">
-        <div><b>${formatNumber(leader.soloDebuts)}</b><span>solo novel decks</span></div>
-        <div><b>${formatNumber(leader.debuts)}</b><span>novel decks</span></div>
-        <div><b>${formatNumber(leader.avgPrior, 2)}</b><span>avg prior uses</span></div>
+      <div class="showcase-foot">
+        <span class="showcase-tag">${badge}</span>
+        <span class="showcase-context">from ${formatNumber(showcase.monthSubmissions)} submissions · ${formatNumber(showcase.monthDecks)} decks</span>
       </div>
-      <p class="leader-note">Peak whimsy: ${formatNumber(leader.soloDebuts)} solo discoveries across ${formatNumber(leader.submissions)} submissions — first to ${formatNumber(leader.debuts)} decks. ${formatNumber(leader.months)} tracked months, ${formatNumber(leader.missedMonths)} missed.</p>
-      <a class="text-link" href="?player=${leader.id}" data-player="${leader.id}">View player card →</a>
-      <div class="leader-stamp" role="img" aria-label="Most Whimsical Player"><span class="stamp-text" aria-hidden="true">M<span class="stamp-dot">.</span>W<span class="stamp-dot">.</span>P<span class="stamp-dot">.</span></span></div>
     `;
+  }
+
+  function renderMostWhimsical() {
+    const leader = state.players.find((player) => Number(player.rank) === 1) || state.players[0];
+    if (!leader) {
+      document.body.classList.add("mwp-no-leader");
+      return;
+    }
+    const name = escapeHTML(leader.name);
+    const score = formatNumber(leader.score, 2);
+    const href = `?player=${leader.id}`;
+    const link = (className, label, extra = "") =>
+      `<a class="${className}" href="${href}" data-player="${leader.id}"${extra}>${label}</a>`;
+
+    const strip = $("#mwp-strip");
+    if (strip) {
+      strip.innerHTML = `
+        <span class="rank-badge rank-1" aria-hidden="true">01</span>
+        <span class="mwp-strip-copy">
+          <span class="mwp-strip-kicker">Most whimsical player</span>
+          ${link("mwp-strip-name", name)}
+        </span>
+        <span class="mwp-strip-score"><b>${score}</b><small>whimsy</small></span>
+        ${link("mwp-strip-arrow", "→", ` aria-label="View ${name}'s player card"`)}
+      `;
+    }
+
+    const tile = $("#mwp-tile");
+    if (tile) {
+      tile.innerHTML = `
+        <span class="stat-value">${score}</span>
+        <span class="stat-label">most whimsical · ${link("", name)}</span>
+      `;
+    }
+
+    const inline = $("#mwp-inline");
+    if (inline) {
+      inline.innerHTML = `
+        <span class="hero-mwp-label">Most whimsical player</span>
+        ${link("hero-mwp-name", name)}
+        <span class="hero-mwp-score">${score}</span>
+        <span class="hero-mwp-arrow" aria-hidden="true">→</span>
+      `;
+    }
+
+    const cta = $("#mwp-cta");
+    if (cta) {
+      if (mwpStyle === "cta") {
+        cta.innerHTML = `
+          <a class="mwp-cta-button" href="#rankings" aria-label="See the full ranking. Current most whimsical player: ${name}, ${score} whimsy.">
+            <span class="rank-badge rank-1" aria-hidden="true">01</span>
+            <span class="mwp-cta-copy">
+              <span class="mwp-cta-kicker">Most whimsical player</span>
+              <span class="mwp-cta-name">${name} <span class="mwp-cta-score">${score}</span></span>
+            </span>
+            <span class="mwp-cta-invite">See ranking <span aria-hidden="true">↓</span></span>
+          </a>
+        `;
+      } else if (mwpStyle === "cta-split") {
+        cta.innerHTML = `
+          <div class="mwp-cta-split">
+            <a class="mwp-cta-leader" href="${href}" data-player="${leader.id}" aria-label="View ${name}'s player card">
+              <span class="rank-badge rank-1" aria-hidden="true">01</span>
+              <span class="mwp-cta-copy">
+                <span class="mwp-cta-kicker">Most whimsical player</span>
+                <span class="mwp-cta-name">${name} <span class="mwp-cta-score">${score}</span></span>
+              </span>
+            </a>
+            <a class="mwp-cta-ranking" href="#rankings">Ranking <span aria-hidden="true">↓</span></a>
+          </div>
+        `;
+      }
+    }
   }
 
   function renderStats() {
@@ -328,7 +424,6 @@
       submissions: formatNumber(meta.submissions),
       players: formatNumber(meta.players),
       decks: formatNumber(meta.decks),
-      qualified: formatNumber(meta.qualified),
       debutShare: formatPct(meta.debutShare),
       dateRange,
       snapshot,
@@ -936,9 +1031,13 @@
 
     document.addEventListener("error", (event) => {
       const image = event.target;
-      if (!(image instanceof HTMLImageElement) || !image.closest(".best-card")) return;
+      if (!(image instanceof HTMLImageElement)) return;
+      const card = image.closest(".best-card, .showcase-card-item");
+      if (!card) return;
       const fallback = document.createElement("span");
-      fallback.className = "best-card-missing";
+      fallback.className = card.classList.contains("showcase-card-item")
+        ? "showcase-card-missing"
+        : "best-card-missing";
       fallback.textContent = image.alt;
       image.replaceWith(fallback);
     }, true);
@@ -1016,21 +1115,24 @@
     bindEvents();
     setupReveal();
     try {
-      const [players, meta, monthly, cardImages] = await Promise.all([
+      const [players, meta, monthly, cardImages, showcase] = await Promise.all([
         fetchJSON("data/players.json"),
         fetchJSON("data/meta.json"),
         fetchJSON("data/monthly.json"),
         fetchJSON("data/card-images.json").catch(() => ({})),
+        fetchJSON("data/showcase.json").catch(() => null),
       ]);
       state.players = players;
       state.meta = meta;
       state.cardImages = cardImages;
+      state.showcase = showcase;
       state.months = monthly.map((row) => row.month).sort();
       state.maxima = {
         score: Math.max(1, ...players.map((player) => Number(player.score) || 0)),
         careerScore: Math.max(1, ...players.map((player) => Number(player.careerScore) || 0)),
       };
-      renderLeader();
+      renderShowcase();
+      renderMostWhimsical();
       renderStats();
       renderRankings();
       const playerId = Number(requestedPlayer);

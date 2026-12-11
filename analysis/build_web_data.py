@@ -45,6 +45,60 @@ def write_json(path: Path, payload) -> None:
     )
 
 
+POD_TIER_ORDER = {"Exemplar": 0, "Contender": 1, "Aspirant": 2, "Novice": 3}
+ROMAN_VALUES = {
+    "I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6,
+    "VII": 7, "VIII": 8, "IX": 9, "X": 10,
+}
+
+
+def pod_sort_key(pod) -> tuple[int, int]:
+    parts = str(pod or "").split()
+    tier = parts[0] if parts else ""
+    numeral = parts[1] if len(parts) > 1 else ""
+    return POD_TIER_ORDER.get(tier, 99), ROMAN_VALUES.get(numeral, 0)
+
+
+def best_whimsy_submission(frame: pd.DataFrame) -> pd.Series:
+    """Mirror the player spotlight ordering in docs/app.js."""
+    ordered = frame.copy()
+    ordered["_novelty"] = ordered["novelty"].fillna(0)
+    ordered["_win_rate"] = ordered["win_rate"].fillna(-1)
+    pods = ordered["grp"].map(pod_sort_key)
+    ordered["_pod_tier"] = pods.map(lambda value: value[0])
+    ordered["_pod_numeral"] = pods.map(lambda value: value[1])
+    return ordered.sort_values(
+        ["_novelty", "_win_rate", "_pod_tier", "_pod_numeral", "month"],
+        ascending=[False, False, True, True, True],
+    ).iloc[0]
+
+
+def build_showcase(players: pd.DataFrame, submissions: pd.DataFrame) -> dict:
+    latest_month = submissions["month"].max()
+    month_submissions = submissions[submissions["month"] == latest_month]
+    best = best_whimsy_submission(month_submissions)
+    player = players.loc[players["player_id"] == best["player_id"]].iloc[0]
+    return {
+        "month": latest_month.strftime("%Y-%m"),
+        "deck": best["decklist"],
+        "playerId": int(best["player_id"]),
+        "playerName": player["username"],
+        "playerGroup": player["current_group"],
+        "novelty": clean(best["novelty"]),
+        "winRate": clean(best["win_rate"]),
+        "pod": best["grp"],
+        "games": clean(best["games"]),
+        "wins": clean(best["wins"]),
+        "ties": clean(best["ties"]),
+        "losses": clean(best["losses"]),
+        "prior": clean(best["prior_any"]),
+        "debut": bool(best["is_debut"]),
+        "solo": bool(best["is_solo_debut"]),
+        "monthSubmissions": int(len(month_submissions)),
+        "monthDecks": int(month_submissions["decklist"].nunique()),
+    }
+
+
 def main() -> None:
     WEB_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -65,6 +119,11 @@ def main() -> None:
 
     players["tier"] = players["current_group"].str.split().str[0]
     players = players.sort_values(["rank_all", "username"])
+
+    write_json(
+        WEB_DATA_DIR / "showcase.json",
+        build_showcase(players, submissions),
+    )
 
     player_fields = {
         "id": "player_id",

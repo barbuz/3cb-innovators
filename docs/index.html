@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Exo+2:wght@100..900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=whimsy34">
+  <link rel="stylesheet" href="styles.css?v=whimsy41">
 </head>
 <body>
   <a class="skip-link" href="#rankings">Skip to rankings</a>
@@ -56,18 +56,21 @@
         <h1 id="hero-title"><span class="hero-title-small">The unofficial</span>3cb <em>whimsy</em><br>ranking</h1>
         <p class="lede">Who keeps 3 Card Blind weird? This ranking rewards players who submit three-card decks nobody has played before — and keeps score even when they vanish for a month.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="#rankings">Meet the whimsical <span aria-hidden="true">↓</span></a>
+          <a class="button button-primary" id="hero-primary" href="#rankings">Meet the whimsical <span aria-hidden="true">↓</span></a>
+          <div class="mwp-cta" id="mwp-cta"></div>
           <a class="button button-quiet" href="#method">How it works</a>
         </div>
-        <p class="hero-footnote"><span data-stat="submissions">—</span> submissions · <span data-stat="decks">—</span> decks · <span data-stat="qualified">—</span> ranked players</p>
+        <p class="hero-footnote"><span data-stat="submissions">—</span> submissions · <span data-stat="decks">—</span> decks</p>
+        <p class="hero-mwp" id="mwp-inline" aria-label="Most whimsical player"></p>
       </div>
 
-      <aside class="leader-wrap" aria-label="Most Whimsical Player">
-        <div class="leader-card" id="leader-card">
-          <div class="leader-skeleton" aria-hidden="true">
+      <aside class="showcase-wrap" aria-label="Whimsy of the month">
+        <div class="showcase-card" id="showcase-card">
+          <div class="showcase-skeleton" aria-hidden="true">
             <span></span><span></span><span></span>
           </div>
         </div>
+        <div class="mwp-strip" id="mwp-strip" aria-label="Most whimsical player"></div>
       </aside>
     </section>
 
@@ -75,8 +78,8 @@
       <div class="stat"><span class="stat-value" data-stat="submissions">—</span><span class="stat-label">submissions</span></div>
       <div class="stat"><span class="stat-value" data-stat="players">—</span><span class="stat-label">players</span></div>
       <div class="stat"><span class="stat-value" data-stat="decks">—</span><span class="stat-label">distinct decks</span></div>
-      <div class="stat"><span class="stat-value" data-stat="qualified">—</span><span class="stat-label">ranked players</span></div>
       <div class="stat"><span class="stat-value" data-stat="debutShare">—</span><span class="stat-label">novel share</span></div>
+      <div class="stat stat-mwp" id="mwp-tile" aria-label="Most whimsical player"></div>
     </section>
 
     <section class="section" id="rankings" aria-labelledby="rankings-title">
@@ -224,6 +227,6 @@
     <div class="noscript">This explorer needs JavaScript to load the ranking data. The CSV files in the repository contain the same results.</div>
   </noscript>
 
-  <script src="app.js?v=whimsy39"></script>
+  <script src="app.js?v=whimsy41"></script>
 </body>
 </html>

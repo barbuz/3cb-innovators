@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MWP treatment review · 3CB Whimsy</title>
+  <meta name="description" content="Wide-screen and mobile screenshots of three compact Most Whimsical Player treatments for the 3CB Whimsy Ranking.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@100..900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0e17;
+      --surface: #111726;
+      --surface-2: #161d2e;
+      --surface-3: #1b2438;
+      --ink: #e7eaf2;
+      --ink-2: #c3cad8;
+      --muted: #8a94aa;
+      --line: #232c40;
+      --line-strong: #35415c;
+      --blue: #3d7bff;
+      --ice: #8fb3ff;
+      --ice-soft: rgba(143, 179, 255, 0.14);
+      --pink: #ff4fa3;
+      --pink-soft: rgba(255, 79, 163, 0.16);
+      --font-display: "Exo 2", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --max: 1500px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 2rem;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(90% 60% at 85% -10%, rgba(61, 123, 255, 0.16), transparent 60%),
+        radial-gradient(60% 50% at 0% 100%, rgba(255, 79, 163, 0.06), transparent 60%),
+        var(--bg);
+      font-family: var(--font-display);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(120, 150, 220, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(120, 150, 220, 0.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .page {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem) 5rem;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin: 0 0 1rem;
+      color: var(--ice);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow-dot {
+      width: 0.5rem;
+      height: 0.46rem;
+      background: var(--pink);
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      box-shadow: 0 0 0 4px var(--pink-soft);
+    }
+
+    h1 {
+      max-width: 18ch;
+      margin: 0;
+      font-size: clamp(2.6rem, 6vw, 5rem);
+      font-weight: 800;
+      line-height: 0.94;
+      letter-spacing: -0.06em;
+    }
+
+    h1 em {
+      color: var(--pink);
+      font-style: normal;
+      text-shadow: 0 0 34px rgba(255, 79, 163, 0.2);
+    }
+
+    .lede {
+      max-width: 58ch;
+      margin: 1.4rem 0 0;
+      color: var(--ink-2);
+      font-size: clamp(1rem, 1.3vw, 1.18rem);
+      line-height: 1.6;
+    }
+
+    .lede strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+      gap: clamp(2rem, 5vw, 4rem);
+      align-items: end;
+      margin-top: 1rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .jump {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: flex-end;
+    }
+
+    .jump a {
+      padding: 0.55rem 0.7rem;
+      color: var(--ink-2);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .jump a:hover {
+      color: var(--ink);
+      border-color: var(--blue);
+      transform: translateY(-2px);
+    }
+
+    .summary {
+      margin-top: 2rem;
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th,
+    td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    td {
+      color: var(--ink-2);
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td:first-child {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.45rem;
+      color: var(--ice);
+      background: var(--ice-soft);
+      border: 1px solid rgba(143, 179, 255, 0.3);
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .pill-pink {
+      color: var(--pink);
+      background: var(--pink-soft);
+      border-color: rgba(255, 79, 163, 0.35);
+    }
+
+    .option {
+      margin-top: clamp(4rem, 8vw, 7rem);
+    }
+
+    .option-head {
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: start;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .option-index {
+      color: var(--ice);
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -0.05em;
+    }
+
+    .option-head h2 {
+      margin: 0;
+      font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .option-head p {
+      max-width: 62ch;
+      margin: 0.55rem 0 0;
+      color: var(--ink-2);
+      font-size: 0.95rem;
+    }
+
+    .option-tag {
+      justify-self: end;
+    }
+
+    .previews {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: clamp(1.5rem, 3vw, 3rem);
+      align-items: start;
+      margin-top: 1.5rem;
+    }
+
+    .wide-col {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    figure {
+      margin: 0;
+    }
+
+    .browser-frame {
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    }
+
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.7rem;
+      background: var(--surface-3);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .browser-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      background: var(--line-strong);
+      border-radius: 50%;
+    }
+
+    .browser-dot:first-child {
+      background: var(--pink);
+    }
+
+    .browser-url {
+      margin-left: 0.5rem;
+      overflow: hidden;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.52rem;
+      letter-spacing: 0.04em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .browser-frame a,
+    .phone a {
+      display: block;
+    }
+
+    .browser-frame a:hover img,
+    .phone a:hover img {
+      opacity: 0.92;
+    }
+
+    .browser-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .phone {
+      position: relative;
+      padding: 0.65rem;
+      background: #05080f;
+      border: 1px solid var(--line-strong);
+      border-radius: 2.2rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(143, 179, 255, 0.12);
+    }
+
+    .phone::before {
+      content: "";
+      position: absolute;
+      top: 0.9rem;
+      left: 50%;
+      width: 34%;
+      height: 0.35rem;
+      background: #05080f;
+      border-radius: 999px;
+      transform: translateX(-50%);
+      z-index: 1;
+    }
+
+    .phone img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 1.65rem;
+    }
+
+    figcaption {
+      margin-top: 0.55rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .verdict {
+      padding: 1.2rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 2px solid var(--pink);
+    }
+
+    .verdict h3 {
+      margin: 0 0 0.45rem;
+      color: var(--pink);
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .verdict p {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 0.9rem;
+    }
+
+    .verdict ul {
+      margin: 0.8rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .verdict li {
+      position: relative;
+      padding-left: 1rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .verdict li + li {
+      margin-top: 0.3rem;
+    }
+
+    .verdict li::before {
+      content: "";
+      position: absolute;
+      top: 0.55em;
+      left: 0;
+      width: 0.35rem;
+      height: 0.35rem;
+      background: var(--ice);
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+
+    .recommendation {
+      margin-top: clamp(4rem, 8vw, 7rem);
+      padding: clamp(1.4rem, 3vw, 2.2rem);
+      background: linear-gradient(160deg, #151f34 0%, #0b111d 72%);
+      border: 1px solid var(--ice-line, rgba(143, 179, 255, 0.36));
+      box-shadow: 12px 12px 0 rgba(143, 179, 255, 0.14);
+    }
+
+    .recommendation h2 {
+      margin: 0 0 0.6rem;
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      letter-spacing: -0.04em;
+    }
+
+    .recommendation p {
+      max-width: 70ch;
+      margin: 0;
+      color: var(--ink-2);
+    }
+
+    .recommendation strong {
+      color: var(--ink);
+    }
+
+    .urls {
+      display: grid;
+      gap: 0.45rem;
+      margin-top: 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+    }
+
+    .urls code {
+      color: var(--ice);
+      overflow-wrap: anywhere;
+    }
+
+    .foot {
+      margin-top: 4rem;
+      padding-top: 1.2rem;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 1100px) {
+      .top-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .jump {
+        justify-content: flex-start;
+      }
+
+      .previews {
+        grid-template-columns: minmax(0, 1fr) 250px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .previews {
+        grid-template-columns: 1fr;
+      }
+
+      .phone {
+        max-width: 310px;
+      }
+
+      .option-head {
+        grid-template-columns: 3rem minmax(0, 1fr);
+      }
+
+      .option-tag {
+        grid-column: 2;
+        justify-self: start;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .jump a {
+        flex: 1 1 auto;
+        text-align: center;
+      }
+
+      .option-head {
+        grid-template-columns: 1fr;
+      }
+
+      .option-index {
+        font-size: 1.8rem;
+      }
+
+      .option-tag {
+        grid-column: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <p class="eyebrow"><span class="eyebrow-dot"></span> Design review · 3CB Whimsy</p>
+      <h1>MWP treatment <em>options</em></h1>
+      <p class="lede">The <strong>Whimsy of the Month</strong> now owns the hero. These are six ways to keep the <strong>Most Whimsical Player</strong> visible: four placements and two button replacements. <strong>Option 05 is now the default.</strong> Every screenshot is from the real site build, with the real November 2026 data.</p>
+    </header>
+
+    <div class="top-grid">
+      <div class="summary" aria-label="Option comparison">
+        <table>
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Where the MWP lives</th>
+              <th>Hero space</th>
+              <th>Player visibility</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>01 · Strip below</td>
+              <td>Under the deck showcase</td>
+              <td>~64 px</td>
+              <td><span class="pill pill-pink">High</span></td>
+            </tr>
+            <tr>
+              <td>02 · Strip above</td>
+              <td>Above the deck showcase</td>
+              <td>~64 px</td>
+              <td><span class="pill pill-pink">High</span></td>
+            </tr>
+            <tr>
+              <td>03 · Stat tile</td>
+              <td>Dataset stat strip below the hero</td>
+              <td>0 px</td>
+              <td><span class="pill pill">Medium</span></td>
+            </tr>
+            <tr>
+              <td>04 · Inline line</td>
+              <td>Inside the hero copy</td>
+              <td>~24 px</td>
+              <td><span class="pill pill">Low</span></td>
+            </tr>
+            <tr>
+              <td>05 · Leader button</td>
+              <td>In the primary hero CTA</td>
+              <td>Replaces CTA</td>
+              <td><span class="pill pill-pink">High</span></td>
+            </tr>
+            <tr>
+              <td>06 · Split button</td>
+              <td>In the primary hero CTA</td>
+              <td>Replaces CTA</td>
+              <td><span class="pill pill-pink">High</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <nav class="jump" aria-label="Jump to option">
+        <a href="#strip">01 · Strip below</a>
+        <a href="#above">02 · Strip above</a>
+        <a href="#tile">03 · Stat tile</a>
+        <a href="#inline">04 · Inline line</a>
+        <a href="#cta">05 · Leader button</a>
+        <a href="#cta-split">06 · Split button</a>
+      </nav>
+    </div>
+
+    <section class="option" id="strip" aria-labelledby="strip-title">
+      <header class="option-head">
+        <span class="option-index">01</span>
+        <div>
+          <h2 id="strip-title">Champion strip below</h2>
+          <p>A slim bar sits under the Whimsy of the Month: rank badge, “Most Whimsical Player”, name, score, and an arrow to the player card.</p>
+        </div>
+        <span class="pill pill option-tag">Placement</span>
+      </header>
+      <div class="previews">
+        <div class="wide-col">
+          <figure>
+            <div class="browser-frame">
+              <div class="browser-bar">
+                <span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span>
+                <span class="browser-url">3cb-whimsy preview · ?mwp=strip</span>
+              </div>
+              <a href="screenshots/wide-strip.png" target="_blank" rel="noopener"><img loading="lazy" src="screenshots/wide-strip.png" alt="Wide-screen screenshot of the Champion strip below MWP treatment" width="1600" height="1150"></a>
+            </div>
+            <figcaption>Wide screen · 1600 × 1150</figcaption>
+          </figure>
+          <div class="verdict">
+            <h3>Trade-off</h3>
+            <p>Keeps the player crown in the hero while making the deck the clear headline. The MWP still reads as a real award, not a dataset stat.</p>
+            <ul>
+              <li>Best balance of prominence and space</li>
+              <li>Player name and score stay visible above the fold</li>
+              <li>Adds one compact row under the deck card</li>
+            </ul>
+          </div>
+        </div>
+        <figure class="mobile">
+          <div class="phone">
+            <a href="screenshots/mobile-strip.png" target="_blank" rel="noopener"><img loading="lazy" src="screenshots/mobile-strip.png" alt="Mobile screenshot of the Champion strip below MWP treatment" width="390" height="1600"></a>
+          </div>
+          <figcaption>Mobile · 390 × 1600</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="option" id="above" aria-labelledby="above-title">
+      <header class="option-head">
+        <span class="option-index">02</span>
+        <div>
+          <h2 id="above-title">Champion strip above</h2>
+          <p>The same champion strip moves above the Whimsy of the Month, so the current leader is the first thing you see before the deck.</p>
+        </div>
+        <span class="pill pill option-tag">Player first</span>
+      </header>
+      <div class="previews">
+        <div class="wide-col">
+          <figure>
+            <div class="browser-frame">
+              <div class="browser-bar">
+                <span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span>
+                <span class="browser-url">3cb-whimsy preview · ?mwp=above</span>
+              </div>
+              <a href="screenshots/wide-above.png" target="_blank" rel="noopener"><img loading="lazy" src="screenshots/wide-above.png" alt="Wide-screen screenshot of the Champion strip above MWP treatment" width="1600" height="1150"></a>
+            </div>
+            <figcaption>Wide screen · 1600 × 1150</figcaption>
+          </figure>
+          <div class="verdict">
+            <h3>Trade-off</h3>
+            <p>Makes the player award the opening note. The deck still owns the visual weight, but the strip pushes it down and competes a little with the deck kicker.</p>
+            <ul>
+              <li>Player award is the first thing on the page</li>
+              <li>Deck still gets the card art and the larger panel</li>
+              <li>Adds a row above the deck instead of below it</li>
+            </ul>
+          </div>
+        </div>
+        <figure class="mobile">
+          <div class="phone">
+            <a href="screenshots/mobile-above.png" target="_blank" rel="noopener"><img loading="lazy" src="screenshots/mobile-above.png" alt="Mobile screenshot of the Champion strip above MWP treatment" width="390" height="1600"></a>
+          </div>
+          <figcaption>Mobile · 390 × 1600</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="option" id="tile" aria-labelledby="tile-title">
+      <header class="option-head">
+        <span class="option-index">03</span>
+        <div>
+          <h2 id="tile-title">Stat tile</h2>
+          <p>The MWP becomes a sixth tile in the dataset stat strip. The deck showcase keeps the entire prominent spot.</p>
+        </div>
+        <span class="pill pill option-tag">Most compact</span>
+      </header>
+      <div class="previews">
+        <div class="wide-col">
+          <figure>
+            <div class="browser-frame">
+              <div class="browser-bar">
+                <span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span>
+                <span class="browser-url">3cb-whimsy preview · ?mwp=tile</span>
+              </div>
+              <a href="screenshots/wide-tile.png" target="_blank" rel="noopener"><img loading="lazy" src="screenshots/wide-tile.png" alt="Wide-screen screenshot of the Stat tile MWP treatment" width="1600" height="1150"></a>
+            </div>
+            <figcaption>Wide screen · 1600 × 1150</figcaption>
+          </figure>
+          <div class="verdict">
+            <h3>Trade-off</h3>
+            <p>Removes the MWP from the hero entirely. It becomes a number in the dataset summary, which is the cleanest layout but the least celebratory.</p>
+            <ul>
+              <li>Zero hero space used by the MWP</li>
+              <li>Deck showcase gets full visual weight</li>
+              <li>MWP is easy to miss below the fold</li>
+            </ul>
+          </div>
+        </div>
+        <figure class="mobile">
+          <div class="phone">
+            <a href="screenshots/mobile-tile.png" target="_blank" rel="noopener"><img loading="lazy" src="screenshots/mobile-tile.png" alt="Mobile screenshot of the Stat tile MWP treatment" width="390" height="1600"></a>
+          </div>
+          <figcaption>Mobile · 390 × 1600</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="option" id="inline" aria-labelledby="inline-title">
+      <header class="option-head">
+        <span class="option-index">04</span>
+        <div>
+          <h2 id="inline-title">Inline line</h2>
+          <p>A single line in the hero copy: “Most whimsical player · Meriadoctor · 8.31 →”.</p>
+        </div>
+        <span class="pill pill option-tag">Most understated</span>
+      </header>
+      <div class="previews">
+        <div class="wide-col">
+          <figure>
+            <div class="browser-frame">
+              <div class="browser-bar">
+                <span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span>
+                <span class="browser-url">3cb-whimsy preview · ?mwp=inline</span>
+              </div>
+              <a href="screenshots/wide-inline.png" target="_blank" rel="noopener"><img loading="lazy" src="screenshots/wide-inline.png" alt="Wide-screen screenshot of the Inline line MWP treatment" width="1600" height="1150"></a>
+            </div>
+            <figcaption>Wide screen · 1600 × 1150</figcaption>
+          </figure>
+          <div class="verdict">
+            <h3>Trade-off</h3>
+            <p>The lightest touch. It keeps the MWP in the hero without adding another card or panel, but it reads more like a footnote than a title.</p>
+            <ul>
+              <li>Nearly zero visual weight</li>
+              <li>Works well if the deck should be the only hero</li>
+              <li>Easiest to overlook while scanning</li>
+            </ul>
+          </div>
+        </div>
+        <figure class="mobile">
+          <div class="phone">
+            <a href="screenshots/mobile-inline.png" target="_blank" rel="noopener"><img loading="lazy" src="screenshots/mobile-inline.png" alt="Mobile screenshot of the Inline line MWP treatment" width="390" height="1600"></a>
+          </div>
+          <figcaption>Mobile · 390 × 1600</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="option" id="cta" aria-labelledby="cta-title">
+      <header class="option-head">
+        <span class="option-index">05</span>
+        <div>
+          <h2 id="cta-title">Leader button</h2>
+          <p>The “Meet the whimsical” button becomes a leader button: rank badge, current leader, score, and “See ranking ↓”. Clicking anywhere jumps to the ranking.</p>
+        </div>
+        <span class="pill pill-pink option-tag">Chosen</span>
+      </header>
+      <div class="previews">
+        <div class="wide-col">
+          <figure>
+            <div class="browser-frame">
+              <div class="browser-bar">
+                <span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span>
+                <span class="browser-url">3cb-whimsy preview · ?mwp=cta</span>
+              </div>
+              <a href="screenshots/wide-cta.png" target="_blank" rel="noopener"><img loading="lazy" src="screenshots/wide-cta.png" alt="Wide-screen screenshot of the Leader button MWP treatment" width="1600" height="1150"></a>
+            </div>
+            <figcaption>Wide screen · 1600 × 1150</figcaption>
+          </figure>
+          <div class="verdict">
+            <h3>Trade-off</h3>
+            <p>Turns a generic invitation into a concrete one. The leader is visible and the button still sends people to the ranking, but the leader name itself is not a separate player-card link.</p>
+            <ul>
+              <li>Keeps the existing two-button action row</li>
+              <li>Shows the leader without adding a new panel</li>
+              <li>Whole button goes to the ranking, not the player card</li>
+            </ul>
+          </div>
+        </div>
+        <figure class="mobile">
+          <div class="phone">
+            <a href="screenshots/mobile-cta.png" target="_blank" rel="noopener"><img loading="lazy" src="screenshots/mobile-cta.png" alt="Mobile screenshot of the Leader button MWP treatment" width="390" height="1600"></a>
+          </div>
+          <figcaption>Mobile · 390 × 1600</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="option" id="cta-split" aria-labelledby="cta-split-title">
+      <header class="option-head">
+        <span class="option-index">06</span>
+        <div>
+          <h2 id="cta-split-title">Split leader button</h2>
+          <p>The primary CTA splits in two: the leader half opens the player card, the dark half jumps to the ranking. It shows the leader and invites people to the rest of the ranking.</p>
+        </div>
+        <span class="pill pill-pink option-tag">Two actions</span>
+      </header>
+      <div class="previews">
+        <div class="wide-col">
+          <figure>
+            <div class="browser-frame">
+              <div class="browser-bar">
+                <span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span>
+                <span class="browser-url">3cb-whimsy preview · ?mwp=cta-split</span>
+              </div>
+              <a href="screenshots/wide-cta-split.png" target="_blank" rel="noopener"><img loading="lazy" src="screenshots/wide-cta-split.png" alt="Wide-screen screenshot of the Split leader button MWP treatment" width="1600" height="1150"></a>
+            </div>
+            <figcaption>Wide screen · 1600 × 1150</figcaption>
+          </figure>
+          <div class="verdict">
+            <h3>Trade-off</h3>
+            <p>Gives both actions: inspect the leader or jump to the ranking. It is more useful but visually busier and uses more horizontal space than a single button.</p>
+            <ul>
+              <li>Leader name links to the player card</li>
+              <li>Ranking half links to the full table</li>
+              <li>Busier than the single leader button</li>
+            </ul>
+          </div>
+        </div>
+        <figure class="mobile">
+          <div class="phone">
+            <a href="screenshots/mobile-cta-split.png" target="_blank" rel="noopener"><img loading="lazy" src="screenshots/mobile-cta-split.png" alt="Mobile screenshot of the Split leader button MWP treatment" width="390" height="1600"></a>
+          </div>
+          <figcaption>Mobile · 390 × 1600</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="recommendation" aria-labelledby="recommendation-title">
+      <h2 id="recommendation-title">Recommendation</h2>
+      <p><strong>Option 05 (leader button)</strong> is now implemented as the default. <strong>Option 01 (strip below)</strong> remains the best alternative if you want the deck to stay the only hero visual while the MWP stays a visible award. <strong>Option 02 (strip above)</strong> is the player-first version of the same idea. <strong>Option 06 (split button)</strong> is there if you want the leader name and the full ranking to be separate destinations.</p>
+      <div class="urls">
+        <span>Live previews:</span>
+        <code>?mwp=strip</code>
+        <code>?mwp=above</code>
+        <code>?mwp=tile</code>
+        <code>?mwp=inline</code>
+        <code>?mwp=cta (default)</code>
+        <code>?mwp=cta-split</code>
+      </div>
+    </section>
+
+    <footer class="foot">
+      Screenshots captured from the local site build at 1600 × 1150 (wide) and 390 × 1600 (mobile). Click any screenshot to open the full-size PNG. Data snapshot: November 2026. The only difference between options is the MWP treatment.
+    </footer>
+  </main>
+</body>
+</html>

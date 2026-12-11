@@ -12,10 +12,31 @@ The interactive explorer lives in [`docs/`](docs/) and is published at <https://
 
 It uses the barbuz night palette and Exo 2/JetBrains Mono type system, with 3 Card Blind's triangle mark, a cool blue base, and a sparing hot-pink whimsy accent. It includes:
 
+- A **Whimsy of the Month** hero showcase: the most whimsical deck played in the latest league month, with Scryfall card art and the pilot's credit
+- A compact **Most Whimsical Player** treatment (champion strip, stat tile, inline line, or leader button)
 - Sortable 12-month, career-total, and monthly-rate whimsy rankings
 - Search, league-tier, and one-submission-player filters
 - Player cards with whimsy profiles and full submission histories
 - Shareable player card links (`?player=<id>`)
+
+### Whimsy of the Month
+
+The hero showcase uses the same ordering as a player's best-whimsy spotlight: highest novelty first, then win rate, then pod. The difference is the pool: it looks at every submission in the latest league month instead of one player's submissions. The generated `docs/data/showcase.json` carries the winner, so the page does not need to load the full submission table to render the hero.
+
+### Most Whimsical Player treatments
+
+The MWP no longer takes a full hero card. Six treatments are available for review with the `mwp` query parameter:
+
+```text
+?mwp=strip      # champion strip under the Whimsy of the Month
+?mwp=above      # champion strip above the Whimsy of the Month
+?mwp=tile       # MWP tile in the dataset stat strip
+?mwp=inline     # single line in the hero copy
+?mwp=cta        # leader button replacing the primary hero CTA (default)
+?mwp=cta-split  # split leader button: leader card + ranking link
+```
+
+The `cta` variants replace the "Meet the whimsical" button and render from the current rank-1 player. The default is the single leader button.
 
 ### Linking to a player
 
@@ -71,11 +92,11 @@ If ten players submit the same brand-new deck in the same month, giving each a f
 
 - `analysis/build_innovation_ranking.py` — end-to-end pipeline: download, unpack, score, rank, report, charts.
 - `analysis/build_web_data.py` — builds the compact JSON files used by the static explorer.
-- `analysis/fetch_scryfall_images.py` — resolves card names to Scryfall image URLs for the best-whimsy deck showcase. It reuses the committed cache and fetches only new names; pass `--refresh` to re-fetch every card.
+- `analysis/fetch_scryfall_images.py` — resolves card names to Scryfall image URLs for the Whimsy of the Month and player-card best-whimsy showcases. It reuses the committed cache and fetches only new names; pass `--refresh` to re-fetch every card.
 - `analysis/check_tableau_update.py` — compares the workbook's `lastUpdateDate` with `analysis/tableau_state.json` and reports whether a rebuild is needed. The refresh workflow calls it; it is not part of a manual rebuild.
 - `analysis/tableau_state.json` — the workbook update timestamp recorded by the last refresh.
-- `docs/` — the GitHub Pages site: rankings, player cards (best whimsy, pod, win rate, and missed months included), methodology, shareable player links, and downloadable PNG player badges.
-- `docs/data/` — generated JSON the site loads at runtime: `meta.json`, `players.json`, `submissions.json`, `decks.json`, `monthly.json`, and `card-images.json`.
+- `docs/` — the GitHub Pages site: Whimsy of the Month hero, compact MWP, rankings, player cards (best whimsy, pod, win rate, and missed months included), methodology, shareable player links, and downloadable PNG player badges.
+- `docs/data/` — generated JSON the site loads at runtime: `meta.json`, `players.json`, `submissions.json`, `decks.json`, `monthly.json`, `showcase.json`, and `card-images.json`.
 - `output/ranking_report.md` — methodology, top 25 12-month, career total, monthly-rate leaders, threshold sensitivity, caveats.
 - `output/player_innovation_ranking.csv` — one row per player with ranks and all supporting metrics.
 - `output/submissions_scored.csv` — one row per submission with prior-use counts, base and win-rate-adjusted novelty, pod, and win rate.
