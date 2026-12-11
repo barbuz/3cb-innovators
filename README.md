@@ -1,23 +1,21 @@
 # The Unofficial 3CB Whimsy Ranking
 
+**Live site: <https://barbuz.github.io/3cb-whimsy/>**
+
 This project turns the [3 Card Blind Tableau Public workbook](https://public.tableau.com/workbooks/3CardBlind.twb) into a player whimsy ranking.
 
 A **submission** is one player's three-card deck in one league-month. A deck is whimsical when few earlier-month submissions used the exact same three-card list. Players rise by submitting novel decks; months they miss after their first submission are scored as zero.
 
 ## Explore the whimsy
 
-The interactive explorer is in [`docs/`](docs/) and is ready to publish with GitHub Pages. It uses the barbuz night palette and Exo 2/JetBrains Mono type system, with 3 Card Blind's triangle mark, a cool blue base, and a sparing hot-pink whimsy accent. It includes:
+The interactive explorer lives in [`docs/`](docs/) and is published at <https://barbuz.github.io/3cb-whimsy/>. GitHub Pages serves the `main` branch's `/docs` folder and redeploys on every push, so updating the site means committing to `docs/`.
 
-- 12-month, career-total, and monthly-rate whimsy rankings
-- Search and league-tier filters
+It uses the barbuz night palette and Exo 2/JetBrains Mono type system, with 3 Card Blind's triangle mark, a cool blue base, and a sparing hot-pink whimsy accent. It includes:
+
+- Sortable 12-month, career-total, and monthly-rate whimsy rankings
+- Search, league-tier, and one-submission-player filters
 - Player cards with whimsy profiles and full submission histories
 - Shareable player card links (`?player=<id>`)
-
-To publish it, make the repository public, then open **Settings → Pages**, set **Source** to **Deploy from a branch**, choose **Branch: `main`** and **Folder: `/docs`**, and save. The site will be available at:
-
-```text
-https://barbuz.github.io/3cb-whimsy/
-```
 
 ### Linking to a player
 
@@ -46,7 +44,7 @@ The workbook is downloaded automatically. The packaged `.twb` contains a Tableau
 
 ## Automated refresh
 
-`.github/workflows/refresh-data.yml` runs daily and checks the public Tableau workbook metadata. When the workbook's `lastUpdateDate` changes, it rebuilds the ranking, regenerates the web JSON, refreshes any new Scryfall card images, and commits the generated files. Run the workflow manually with `force` enabled to rebuild without waiting for a Tableau update.
+`.github/workflows/refresh-data.yml` runs daily and checks the public Tableau workbook metadata. When the workbook's `lastUpdateDate` changes, it rebuilds the ranking, regenerates the web JSON, refreshes any new Scryfall card images, and commits the generated files. The commit to `docs/` then triggers a GitHub Pages deploy. Run the workflow manually with `force` enabled to rebuild without waiting for a Tableau update.
 
 ## How it works
 
@@ -74,7 +72,10 @@ If ten players submit the same brand-new deck in the same month, giving each a f
 - `analysis/build_innovation_ranking.py` — end-to-end pipeline: download, unpack, score, rank, report, charts.
 - `analysis/build_web_data.py` — builds the compact JSON files used by the static explorer.
 - `analysis/fetch_scryfall_images.py` — resolves card names to Scryfall image URLs for the best-whimsy deck showcase. It reuses the committed cache and fetches only new names; pass `--refresh` to re-fetch every card.
+- `analysis/check_tableau_update.py` — compares the workbook's `lastUpdateDate` with `analysis/tableau_state.json` and reports whether a rebuild is needed. The refresh workflow calls it; it is not part of a manual rebuild.
+- `analysis/tableau_state.json` — the workbook update timestamp recorded by the last refresh.
 - `docs/` — the GitHub Pages site: rankings, player cards (best whimsy, pod, win rate, and missed months included), methodology, shareable player links, and downloadable PNG player badges.
+- `docs/data/` — generated JSON the site loads at runtime: `meta.json`, `players.json`, `submissions.json`, `decks.json`, `monthly.json`, and `card-images.json`.
 - `output/ranking_report.md` — methodology, top 25 12-month, career total, monthly-rate leaders, threshold sensitivity, caveats.
 - `output/player_innovation_ranking.csv` — one row per player with ranks and all supporting metrics.
 - `output/submissions_scored.csv` — one row per submission with prior-use counts, base and win-rate-adjusted novelty, pod, and win rate.
