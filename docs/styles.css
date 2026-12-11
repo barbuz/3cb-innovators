@@ -318,6 +318,9 @@ main {
   min-height: min(780px, calc(100vh - 80px));
   padding: clamp(4rem, 8vw, 7rem) 0 clamp(3rem, 6vw, 5rem);
   isolation: isolate;
+  container-type: inline-size;
+  /* Space between the hero's left edge and the viewport edge. */
+  --hero-gutter: calc(max(0px, (100vw - var(--max)) / 2) + clamp(1rem, 4vw, 3rem));
 }
 
 .hero::before {
@@ -329,7 +332,9 @@ main {
   z-index: -1;
   color: transparent;
   font-family: var(--font-watermark);
-  font-size: clamp(10rem, 24vw, 24rem);
+  /* Wide monitors have page margin for the mark to bleed into; on narrower ones
+     cap the size so the left edge stays on screen (the mark is ~1.95em wide). */
+  font-size: clamp(5rem, min(33.6cqw, calc((56cqw + var(--hero-gutter) - 12px) / 1.95)), 24rem);
   font-weight: 800;
   line-height: 0.7;
   letter-spacing: -0.08em;
@@ -2130,11 +2135,6 @@ code {
   .hero {
     grid-template-columns: 1fr;
     min-height: auto;
-  }
-
-  .hero::before {
-    right: 0;
-    font-size: clamp(6.5rem, 24vw, 24rem);
   }
 
   .leader-wrap {
